@@ -53,7 +53,7 @@ A contract gets its own extraction: parties with requisites, subject, price and 
 
 ![Contract review](docs/screenshots/en/18-contract-review.png)
 
-Approved contracts form a registry sorted by end date, with their state: active, expiring soon, expired or open-ended. Invoices are then checked against the supplier's contracts: an invoice dated outside every contract's term, in another currency or pushing the total invoiced under a contract above its price goes to review; a supplier without a contract and a buyer other than the contract's customer are flagged as warnings.
+Approved contracts form a registry sorted by end date, with their state: active, expiring soon, expired or open-ended. Invoices are then checked against the supplier's contracts. The contract an invoice names ("Основание: договор № 15 от 13.02.2023", also in UPD and TORG-12 forms and acts) is matched by number, otherwise the most recent contract in force is used; an invoice naming a contract missing from the registry, dated outside the contract's term, in another currency or pushing the total invoiced under a contract above its price goes to review; a supplier without a contract and a buyer other than the contract's customer are flagged as warnings.
 
 ![Contracts](docs/screenshots/en/19-contracts.png)
 
