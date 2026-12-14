@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from app.modules.extraction.schemas import Invoice
 from app.shared.llm import ContentPart, LLMRequest, TextPart
 
-PROMPT_VERSION = "documents-v5"
+PROMPT_VERSION = "documents-v6"
 CONTRACT_PROMPT_VERSION = "contract-v2"
 SUPPLIER_MEMORY_SUFFIX = "+supplier"
 
@@ -51,8 +51,16 @@ For an act, UPD or waybill: supplier = the party that performed the work or ship
 goods (исполнитель, продавец, грузоотправитель); buyer = the customer or consignee; number \
 and issue_date are those of this document itself; lines are the services or goods rows.
 - Take the parties from the labelled fields as printed: supplier = Поставщик, Продавец, \
-Исполнитель, Подрядчик or Грузоотправитель; buyer = Покупатель, Плательщик, Заказчик or \
-Грузополучатель.
+Исполнитель or Подрядчик, and Грузоотправитель only when none of these is printed; buyer = \
+Покупатель, Плательщик or Заказчик, and Грузополучатель only when none of these is printed. \
+Each of the party's fields (name, tax_id, address, bank_account) comes from that party's own \
+labelled field: the consignee's address is not the buyer's address.
+- A return document (возврат, the goods go back to the seller) is read the same way: take \
+each party from its label, never swap them because of the direction of the goods.
+- In a ТОРГ-12 the party details may be printed apart from their labels, as a block of \
+organisation lines; they follow the labels' order: грузоотправитель (top line), \
+Грузополучатель, Поставщик, Плательщик. name is the organisation's name only, without the \
+address, phones and bank details printed after it.
 - Copy values exactly as printed; never compute, guess or fix a value. Use null for anything \
 that is not in the document.
 - An amount is a JSON string with a dot as the decimal separator and no thousands separators: \
@@ -66,14 +74,18 @@ gross_amount only from a column that holds that amount: "Сумма без НД�
 single amount column ("Сумма") fills only one of them, decided by the totals block: VAT added \
 on top (Итого, then НДС, then Всего) or no VAT at all ("Без НДС", "НДС не облагается") → \
 net_amount, gross_amount null; "в том числе НДС" with a VAT amount → gross_amount, net_amount \
-null.
+null. A table with both columns (UPD, счёт-фактура, ТОРГ-12: "без налога" and "с налогом") \
+fills each amount from its own column whenever a value is printed there, also when there is \
+no VAT and both columns hold the same amount. This applies only to a table that prints both \
+columns; a single amount column and the totals follow the rules above and below.
 - gross_total is the final amount to pay ("Всего к оплате", "Всего", "Итого к оплате"), also \
 when there is no VAT; a document with a single total has only gross_total. net_total is a total \
 without VAT printed separately: the "Итого" line above the VAT line and "Всего к оплате", or \
 the total of the "без налога" column.
 - "в том числе НДС" / "including VAT" means the printed total already contains that VAT: put it \
 in gross_total and leave net_total null, even if the row is labelled "Итого", unless a separate \
-total without VAT is printed.
+total without VAT is printed. "В том числе НДС: Без НДС" means there is no VAT, not an \
+included one.
 - contract_number and contract_date identify the contract the document is issued under, \
 wherever it is printed: the "Основание" or "Основание передачи (сдачи) / получения (приемки)" \
 field, the title ("к договору № 5 от 15.03.2020"), the text ("по договору № 12 от \
