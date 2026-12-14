@@ -12,6 +12,8 @@ export interface InvoiceInput {
   issue_date?: string | null;
   due_date?: string | null;
   currency?: string | null;
+  contract_number?: string | null;
+  contract_date?: string | null;
   supplier?: Party;
   buyer?: Party;
   lines?: InvoiceLineInput[];

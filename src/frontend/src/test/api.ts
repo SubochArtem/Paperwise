@@ -78,6 +78,8 @@ export function makeInvoice(overrides: Partial<InvoiceOutput> = {}): InvoiceOutp
     number: 'INV-7',
     issue_date: '2026-11-30',
     due_date: null,
+    contract_number: null,
+    contract_date: null,
     currency: 'BYN',
     supplier: { name: 'Paper Yard', tax_id: '190000001', address: null, bank_account: null },
     buyer: { name: 'Acme', tax_id: null, address: null, bank_account: null },

@@ -168,6 +168,8 @@ export const en = {
       number: 'Number',
       issue_date: 'Issue date',
       due_date: 'Due date',
+      contract_number: 'Contract number',
+      contract_date: 'Contract date',
       currency: 'Currency',
       net_total: 'Net total',
       vat_total: 'VAT total',
@@ -216,7 +218,9 @@ export const en = {
         'Tax ID {{actual}} differs from {{expected}} registered for {{name}}.',
       counterparty_fuzzy_match: 'Supplier {{name}} was matched to {{matched}} by a similar name.',
       no_contract: 'There is no approved contract with supplier {{name}}.',
-      contract_not_in_force: 'No contract with the supplier is in force on {{date}}.',
+      contract_not_in_force: 'Contract No. {{number}} is not in force on {{date}}.',
+      contract_reference_unknown:
+        'The document refers to contract No. {{number}}, which is not among the approved contracts with the supplier.',
       contract_currency_mismatch:
         'Invoice currency {{actual}} differs from {{expected}} in contract No. {{number}}.',
       contract_buyer_mismatch:
@@ -645,6 +649,7 @@ export const en = {
         counterparty_fuzzy_match: 'Supplier matched by similar name',
         no_contract: 'No contract with supplier',
         contract_not_in_force: 'Contract not in force',
+        contract_reference_unknown: 'Unknown contract reference',
         contract_currency_mismatch: 'Currency differs from contract',
         contract_buyer_mismatch: 'Buyer differs from contract',
         contract_amount_exceeded: 'Contract price exceeded',
