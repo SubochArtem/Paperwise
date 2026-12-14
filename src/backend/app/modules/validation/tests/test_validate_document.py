@@ -370,6 +370,7 @@ async def add_contract(
     supplier_name: str = "OOO Romashka",
     total_amount: str | None = "500.00",
     owner_id: UUID | None = None,
+    number: str = "17/2026",
 ) -> UUID:
     document_id = await insert_document(session, owner_id=owner_id, status="approved")
     await session.execute(
@@ -377,11 +378,12 @@ async def add_contract(
             "INSERT INTO contracts.contracts"
             " (document_id, number, supplier_name, supplier_tax_key, supplier_name_key,"
             "  currency, total_amount, start_date, end_date, approved_at)"
-            " VALUES (:id, '17/2026', :name, :tax_key, :name_key, 'RUB', :total,"
+            " VALUES (:id, :number, :name, :tax_key, :name_key, 'RUB', :total,"
             "  '2026-01-01', '2026-12-31', now())"
         ),
         {
             "id": document_id,
+            "number": number,
             "name": supplier_name,
             "tax_key": supplier_tax_key,
             "name_key": supplier_name.lower(),
@@ -410,6 +412,19 @@ async def test_invoice_is_linked_to_the_supplier_contract(session: AsyncSession)
     validation_run = await latest_run(session, document_id)
     assert validation_run.contract_document_id == contract_id
     assert str(validation_run.net_total) == "200.00"
+
+
+async def test_invoice_is_linked_to_the_contract_it_refers_to(session: AsyncSession) -> None:
+    referenced = await add_contract(session, number="5-П")
+    await add_contract(session)
+
+    document_id = await run(session, {**INVOICE, "contract_number": "№ 5-п"})
+    unknown = await run(session, {**INVOICE, "number": "INV-43", "contract_number": "99"})
+
+    assert await issue_rules(session, document_id) == []
+    assert (await latest_run(session, document_id)).contract_document_id == referenced
+    assert await issue_rules(session, unknown) == ["contract_reference_unknown"]
+    assert (await latest_run(session, unknown)).contract_document_id is None
 
 
 async def test_supplier_without_a_contract_gets_a_warning(session: AsyncSession) -> None:

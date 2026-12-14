@@ -22,8 +22,8 @@ from app.modules.validation.domain import (
     PriorInvoice,
     SupplierContracts,
     contract_amount,
-    contract_in_force,
     decide,
+    invoice_contract,
     invoice_key,
     invoice_net_total,
     validate,
@@ -86,7 +86,7 @@ async def validate_document(
         else None
     )
     contract = (
-        contract_in_force(supplier_contracts.contracts, invoice.issue_date)
+        invoice_contract(supplier_contracts.contracts, invoice)
         if supplier_contracts is not None and invoice is not None
         else None
     )
@@ -156,7 +156,7 @@ async def _supplier_contracts(
     found = await contracts.supplier_contracts(
         session, owner_id, invoice.supplier.name, invoice.supplier.tax_id
     )
-    contract = contract_in_force(found, invoice.issue_date)
+    contract = invoice_contract(found, invoice)
     if contract is None:
         return SupplierContracts(found)
     run = _latest_runs_of_other_documents(document_id, owner_id)

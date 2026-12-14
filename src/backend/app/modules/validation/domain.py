@@ -52,6 +52,7 @@ class Rule(StrEnum):
     COUNTERPARTY_TAX_ID_MISMATCH = "counterparty_tax_id_mismatch"
     COUNTERPARTY_FUZZY_MATCH = "counterparty_fuzzy_match"
     NO_CONTRACT = "no_contract"
+    CONTRACT_REFERENCE_UNKNOWN = "contract_reference_unknown"
     CONTRACT_NOT_IN_FORCE = "contract_not_in_force"
     CONTRACT_CURRENCY_MISMATCH = "contract_currency_mismatch"
     CONTRACT_BUYER_MISMATCH = "contract_buyer_mismatch"
@@ -472,15 +473,31 @@ def check_contract(invoice: Invoice, supplier: SupplierContracts | None) -> list
                 {"name": invoice.supplier.name or invoice.supplier.tax_id or ""},
             )
         ]
-    contract = contract_in_force(supplier.contracts, invoice.issue_date)
-    if contract is None:
+    contract = invoice_contract(supplier.contracts, invoice)
+    if contract is None and number_key(invoice.contract_number):
+        return [
+            Issue(
+                Rule.CONTRACT_REFERENCE_UNKNOWN,
+                Severity.ERROR,
+                f"The document refers to contract {invoice.contract_number}, which is not"
+                " among the approved contracts with the supplier",
+                "contract_number",
+                {
+                    "number": invoice.contract_number or "",
+                    "date": _iso(invoice.contract_date),
+                },
+            )
+        ]
+    if contract is None or (
+        invoice.issue_date is not None and not _in_force(contract, invoice.issue_date)
+    ):
         assert invoice.issue_date is not None
-        nearest = _latest(supplier.contracts)
+        nearest = contract or _latest(supplier.contracts)
         return [
             Issue(
                 Rule.CONTRACT_NOT_IN_FORCE,
                 Severity.ERROR,
-                f"No contract with the supplier is in force on {invoice.issue_date}",
+                f"Contract {nearest.number or ''} is not in force on {invoice.issue_date}",
                 "issue_date",
                 {
                     "date": invoice.issue_date.isoformat(),
@@ -544,6 +561,33 @@ def check_contract(invoice: Invoice, supplier: SupplierContracts | None) -> list
                 )
             )
     return issues
+
+
+def invoice_contract(contracts: Sequence[ContractTerms], invoice: Invoice) -> ContractTerms | None:
+    """The contract an invoice is issued under: the one it refers to, otherwise the most
+    recent one in force on its date. None when the referenced contract is not registered."""
+    reference = referenced_contract(contracts, invoice.contract_number, invoice.contract_date)
+    if reference is not None or number_key(invoice.contract_number):
+        return reference
+    return contract_in_force(contracts, invoice.issue_date)
+
+
+def referenced_contract(
+    contracts: Sequence[ContractTerms], number: str | None, signed: date | None
+) -> ContractTerms | None:
+    """Matched by number; the date only narrows several contracts with the same number, or
+    identifies the contract when the reference has no number."""
+    key = number_key(number)
+    if key is not None:
+        candidates = [c for c in contracts if number_key(c.number) == key]
+    elif signed is not None:
+        candidates = [c for c in contracts if c.signed_date == signed]
+    else:
+        return None
+    if signed is not None and len(candidates) > 1:
+        dated = [c for c in candidates if c.signed_date == signed]
+        candidates = dated or candidates
+    return _latest(candidates) if candidates else None
 
 
 def contract_in_force(
