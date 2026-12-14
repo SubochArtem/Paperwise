@@ -1,7 +1,14 @@
 import type { InvoiceInput, InvoiceLineOutput, InvoiceOutput, Party } from '@/api/generated/model'
 
 export const partyFields = ['name', 'tax_id', 'address', 'bank_account'] as const
-export const headerFields = ['number', 'issue_date', 'due_date', 'currency'] as const
+export const headerFields = [
+  'number',
+  'issue_date',
+  'due_date',
+  'currency',
+  'contract_number',
+  'contract_date',
+] as const
 export const totalFields = ['net_total', 'vat_total', 'gross_total'] as const
 export const lineFields = [
   'description',

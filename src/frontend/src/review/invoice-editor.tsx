@@ -29,7 +29,7 @@ interface Props {
   onChange?: (form: InvoiceForm) => void
 }
 
-const dateFields = new Set<string>(['issue_date', 'due_date'])
+const dateFields = new Set<string>(['issue_date', 'due_date', 'contract_date'])
 const wideLineFields = new Set<LineField>(['description'])
 
 export function InvoiceEditor({ form, original, issues, serverErrors, onChange }: Props) {

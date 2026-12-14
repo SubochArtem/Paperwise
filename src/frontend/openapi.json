@@ -4994,6 +4994,29 @@
             ],
             "title": "Currency"
           },
+          "contract_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Number"
+          },
+          "contract_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Date"
+          },
           "supplier": {
             "$ref": "#/components/schemas/Party"
           },
@@ -5101,6 +5124,29 @@
               }
             ],
             "title": "Currency"
+          },
+          "contract_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Number"
+          },
+          "contract_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Date"
           },
           "supplier": {
             "$ref": "#/components/schemas/Party"
@@ -6392,6 +6438,7 @@
           "counterparty_tax_id_mismatch",
           "counterparty_fuzzy_match",
           "no_contract",
+          "contract_reference_unknown",
           "contract_not_in_force",
           "contract_currency_mismatch",
           "contract_buyer_mismatch",

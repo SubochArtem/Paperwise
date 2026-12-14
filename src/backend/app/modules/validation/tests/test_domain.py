@@ -18,6 +18,7 @@ from app.modules.validation.domain import (
     contract_amount,
     contract_in_force,
     decide,
+    invoice_contract,
     invoice_key,
     number_key,
     supplier_key,
@@ -330,6 +331,7 @@ CONTRACT_RULES = {
     Rule.CONTRACT_CURRENCY_MISMATCH,
     Rule.CONTRACT_BUYER_MISMATCH,
     Rule.CONTRACT_AMOUNT_EXCEEDED,
+    Rule.CONTRACT_REFERENCE_UNKNOWN,
 }
 
 
@@ -412,6 +414,51 @@ def test_most_recent_contract_in_force_is_chosen() -> None:
     assert contract_in_force([old, new], date(2026, 3, 1)) == old
     assert contract_in_force([old, new], None) == new
     assert contract_in_force([], None) is None
+
+
+def test_referenced_contract_is_chosen_over_the_latest_in_force() -> None:
+    old = make_contract(number="№ 5-П", start_date=date(2025, 1, 1), end_date=None)
+    new = make_contract(number="2", start_date=date(2026, 6, 1))
+    invoice = make_invoice(issue_date="2026-07-01", contract_number="5-п")
+    assert invoice_contract([old, new], invoice) == old
+
+
+def test_contract_date_tells_apart_contracts_with_the_same_number() -> None:
+    first = make_contract(number="1", signed_date=date(2025, 1, 10), start_date=None)
+    second = make_contract(number="1", signed_date=date(2024, 1, 10), start_date=None)
+    invoice = make_invoice(contract_number="1", contract_date="2024-01-10")
+    assert invoice_contract([first, second], invoice) == second
+    no_match = make_invoice(contract_number="1", contract_date="2023-01-10")
+    assert invoice_contract([first, second], no_match) == first
+
+
+def test_reference_by_date_only() -> None:
+    old = make_contract(number="1", signed_date=date(2025, 1, 10), end_date=None)
+    new = make_contract(number="2", signed_date=date(2026, 1, 10))
+    assert invoice_contract([old, new], make_invoice(contract_date="2025-01-10")) == old
+    assert invoice_contract([old, new], make_invoice(contract_date="2020-01-01")) == new
+
+
+def test_unknown_contract_reference_is_an_error() -> None:
+    invoice = make_invoice(contract_number="99", contract_date="2026-01-10")
+    [issue] = check(invoice, contracts=SupplierContracts([make_contract()]))
+    assert (issue.rule, issue.severity) == (Rule.CONTRACT_REFERENCE_UNKNOWN, Severity.ERROR)
+    assert issue.field_path == "contract_number"
+    assert issue.params == {"number": "99", "date": "2026-01-10"}
+
+
+def test_contract_reference_without_a_registry_is_not_checked() -> None:
+    invoice = make_invoice(contract_number="99")
+    assert contract_rules(invoice) == [(Rule.NO_CONTRACT, Severity.WARNING)]
+
+
+def test_referenced_contract_must_be_in_force() -> None:
+    expired = make_contract(number="1", start_date=date(2025, 1, 1), end_date=date(2025, 12, 31))
+    current = make_contract(number="2")
+    invoice = make_invoice(contract_number="1")
+    [issue] = check(invoice, contracts=SupplierContracts([expired, current]))
+    assert issue.rule == Rule.CONTRACT_NOT_IN_FORCE
+    assert issue.params["number"] == "1"
 
 
 def test_contract_currency_mismatch() -> None:

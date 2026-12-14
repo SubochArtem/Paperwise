@@ -52,6 +52,8 @@ class Invoice(_Model):
     issue_date: date | None = None
     due_date: date | None = None
     currency: str | None = Field(default=None, max_length=3)
+    contract_number: str | None = None
+    contract_date: date | None = None
     supplier: Party = Field(default_factory=Party)
     buyer: Party = Field(default_factory=Party)
     lines: list[InvoiceLine] = Field(default_factory=list)

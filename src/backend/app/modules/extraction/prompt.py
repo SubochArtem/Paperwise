@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from app.modules.extraction.schemas import Invoice
 from app.shared.llm import ContentPart, LLMRequest, TextPart
 
-PROMPT_VERSION = "documents-v4"
+PROMPT_VERSION = "documents-v5"
 CONTRACT_PROMPT_VERSION = "contract-v2"
 SUPPLIER_MEMORY_SUFFIX = "+supplier"
 
@@ -28,6 +28,8 @@ Reply with one JSON object and nothing else:
     "issue_date": "YYYY-MM-DD" | null,
     "due_date": "YYYY-MM-DD" | null,
     "currency": ISO 4217 code such as "EUR", "RUB", "BYN" | null,
+    "contract_number": string | null,
+    "contract_date": "YYYY-MM-DD" | null,
     "supplier": {"name": string | null, "tax_id": string | null, "address": string | null,
                  "bank_account": string | null},
     "buyer": {"name": string | null, "tax_id": string | null, "address": string | null,
@@ -72,6 +74,13 @@ the total of the "без налога" column.
 - "в том числе НДС" / "including VAT" means the printed total already contains that VAT: put it \
 in gross_total and leave net_total null, even if the row is labelled "Итого", unless a separate \
 total without VAT is printed.
+- contract_number and contract_date identify the contract the document is issued under, \
+wherever it is printed: the "Основание" or "Основание передачи (сдачи) / получения (приемки)" \
+field, the title ("к договору № 5 от 15.03.2020"), the text ("по договору № 12 от \
+01.09.2026") or a line description. The number is printed after "№" or "N", or in the \
+"номер" box next to "Основание"; copy it without the "№" sign. The date is the contract's \
+own date ("от 01.09.2025", or the "дата" box next to "Основание"), never the date of a \
+power of attorney or another document listed there. Both null when no contract is named.
 - tax_id is the taxpayer number (INN, UNP, VAT ID) without labels or spaces. "ИНН/КПП \
 7701234567/770101001" gives tax_id "7701234567": the KPP is not part of it.
 - address is the postal address as printed, with its postal code wherever it stands; leave out \

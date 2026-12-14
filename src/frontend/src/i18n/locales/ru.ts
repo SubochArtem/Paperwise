@@ -170,6 +170,8 @@ export const ru: Translation = {
       number: 'Номер',
       issue_date: 'Дата выставления',
       due_date: 'Срок оплаты',
+      contract_number: 'Номер договора',
+      contract_date: 'Дата договора',
       currency: 'Валюта',
       net_total: 'Без НДС',
       vat_total: 'НДС',
@@ -224,7 +226,9 @@ export const ru: Translation = {
       counterparty_fuzzy_match:
         'Поставщик {{name}} сопоставлен с {{matched}} по похожему названию.',
       no_contract: 'С поставщиком {{name}} нет одобренного договора.',
-      contract_not_in_force: 'На {{date}} ни один договор с поставщиком не действует.',
+      contract_not_in_force: 'Договор № {{number}} не действует на {{date}}.',
+      contract_reference_unknown:
+        'Документ ссылается на договор № {{number}}, его нет среди одобренных договоров с поставщиком.',
       contract_currency_mismatch:
         'Валюта счёта {{actual}} отличается от {{expected}} в договоре № {{number}}.',
       contract_buyer_mismatch:
@@ -663,6 +667,7 @@ export const ru: Translation = {
         counterparty_fuzzy_match: 'Поставщик найден по похожему названию',
         no_contract: 'Нет договора с поставщиком',
         contract_not_in_force: 'Договор не действует',
+        contract_reference_unknown: 'Неизвестный договор в ссылке',
         contract_currency_mismatch: 'Валюта не как в договоре',
         contract_buyer_mismatch: 'Покупатель не как в договоре',
         contract_amount_exceeded: 'Превышена цена договора',

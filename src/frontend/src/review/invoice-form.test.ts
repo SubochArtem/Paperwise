@@ -36,6 +36,15 @@ describe('invoice form', () => {
     expect(input.gross_total).toBe('150.00')
   })
 
+  it('keeps the contract reference', () => {
+    const form = toForm(makeInvoice({ contract_number: '17/2026', contract_date: '2026-01-10' }))
+
+    const input = toInput({ ...form, contract_date: '' })
+
+    expect(input.contract_number).toBe('17/2026')
+    expect(input.contract_date).toBeNull()
+  })
+
   it('builds an empty form from a missing invoice', () => {
     const form = toForm(null)
     expect(form.lines).toEqual([])
