@@ -12,7 +12,7 @@ export interface Totals {
   rejected: number;
   stp_rate: number | null;
   avg_corrections: number | null;
-  cost_total: string;
+  cost_total: string | null;
   cost_avg: string | null;
   median_seconds_auto: number | null;
   median_seconds_reviewed: number | null;

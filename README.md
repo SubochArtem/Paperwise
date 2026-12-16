@@ -73,7 +73,7 @@ Every approved document is delivered to each enabled target: an HMAC-signed webh
 
 ### Dashboard
 
-The dashboard shows volume, straight-through rate, LLM cost per document, median processing time and the most frequent validation issues.
+The dashboard shows volume, straight-through rate, LLM cost per document, median processing time and the most frequent validation issues. Demo users see the same statistics for their own documents, without LLM costs, plus how many demo documents they have left.
 
 ![Dashboard](docs/screenshots/en/09-dashboard.png)
 

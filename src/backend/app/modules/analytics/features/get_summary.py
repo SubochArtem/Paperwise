@@ -10,7 +10,7 @@ from sqlalchemy import Date, cast, func, select
 from app.modules.analytics.domain import Outcome, stp_rate
 from app.modules.analytics.models import DocumentMetric
 from app.modules.documents import public as documents
-from app.modules.identity.public import CurrentUserDep, owner_scope
+from app.modules.identity.public import CurrentUserDep, owner_scope, sees_all_data
 from app.modules.validation import public as validation
 from app.shared.db import SessionDep
 
@@ -26,7 +26,7 @@ class Totals(BaseModel):
     rejected: int
     stp_rate: float | None
     avg_corrections: float | None
-    cost_total: Decimal
+    cost_total: Decimal | None
     cost_avg: Decimal | None
     median_seconds_auto: float | None
     median_seconds_reviewed: float | None
@@ -63,7 +63,8 @@ async def get_analytics_summary(
 ) -> AnalyticsSummary:
     """Documents finished (approved or rejected) in the last `days` local days, today included.
 
-    Covers the user's own documents: a demo user's, or the organization's for staff.
+    Covers the user's own documents: a demo user's, or the organization's for staff. LLM costs
+    are shown to staff only (null for demo users).
     """
     try:
         zone = ZoneInfo(tz)
@@ -74,6 +75,7 @@ async def get_analytics_summary(
     since = datetime.combine(first_day, datetime.min.time(), tzinfo=zone).astimezone(UTC)
 
     owner_id = owner_scope(user)
+    show_costs = sees_all_data(user)
     in_range = (DocumentMetric.finished_at >= since) & DocumentMetric.document_id.in_(
         documents.document_ids_owned_by(owner_id)
     )
@@ -130,8 +132,8 @@ async def get_analytics_summary(
             rejected=finished - approved_count,
             stp_rate=stp_rate(auto_count, finished),
             avg_corrections=_float(totals_row[3]),
-            cost_total=totals_row[4],
-            cost_avg=totals_row[5],
+            cost_total=totals_row[4] if show_costs else None,
+            cost_avg=totals_row[5] if show_costs else None,
             median_seconds_auto=_seconds(totals_row[6]),
             median_seconds_reviewed=_seconds(totals_row[7]),
         ),

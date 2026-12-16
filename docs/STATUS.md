@@ -2,18 +2,8 @@
 
 ## Current
 
-- Milestone: **M7 — Evals & analytics** ✅
-- Branch: `main` (public demo merged and deployed: Google sign-in, quotas, per-owner isolation, daily cap)
-- Invoice ↔ contract rules merged (validation imports `contracts.public`, approved by the user).
-- Contract eval set merged (#6).
-- Prompt `documents-v4` from the real-set baseline merged (#7).
-- Invoice → contract reference (`documents-v5`) merged (#8).
-- Prompt `documents-v6` merged (#9).
-- Document page: issues, extraction facts and extracted fields merged (#10).
-- Synthetic invoices with a contract reference (`--contract-reference-rate`, generator v4) merged (#12).
-- Real contract set + order-free penalty scoring + prompt `contract-v3` merged (#15) and deployed. M7 is done.
-- Next step: pick the next milestone with the user (candidates: export contract columns, `pg_trgm` counterparty matching, OpenRouter as an optional LLM provider).
-- DeepSeek key rotated 2026-12-16 (local `.env` and `/opt/paperwise/.env`, api and worker recreated, LLM call from the prod worker checked).
+- Milestone: **M9 — Self-service for demo users** (in progress)
+- M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
 
@@ -94,6 +84,14 @@ Each milestone ends with a user review checkpoint.
   - [x] Invoice → contract reference: `contract_number` / `contract_date` extracted (`documents-v5`), checked against the referenced contract
   - [x] Real contract set (`src/evals/data/real-contracts`, 12 contracts) and `contract-v3`
 - [x] Mailbox polling (IMAP): mailboxes managed in the UI (stored in DB), mailbox opened read-only, last processed UID tracked in DB, history not imported on first start
+
+### M9 — Self-service for demo users
+Goal (user request): non-admin users get their own dashboard without prices and with the remaining quota, link one Telegram account and one mailbox, export to their own Google Sheet; bot messages go only to the document's owner. Ends with a user review (changes ownership rules).
+- [x] Dashboard: costs hidden from demo users (summary + extraction API return null), remaining-quota tile
+- [ ] Notifications only to owners: demo documents → their owner, organization documents → staff
+- [ ] Telegram for demo users: link one chat, intake from the bot owned by the user (quota + daily limit)
+- [ ] One mailbox per demo user (owner on mailboxes, quota, public-host guard)
+- [ ] One Google Sheets target per demo user (owner on targets, export of own documents)
 
 ## Decisions
 
