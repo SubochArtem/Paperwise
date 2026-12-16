@@ -20,6 +20,14 @@ from app.shared.network import is_private_host, is_public_ip
         ("fe80::1%eth0", False),
         ("fd00::1", False),
         ("::ffff:127.0.0.1", False),
+        ("168.63.129.16", False),
+        ("::ffff:168.63.129.16", False),
+        ("64:ff9b::a83f:8110", False),
+        ("64:ff9b::7f00:1", False),
+        ("64:ff9b::808:808", True),
+        ("::a83f:8110", False),
+        ("::", False),
+        ("2002:a83f:8110::1", False),
     ],
 )
 def test_is_public_ip(address: str, public: bool) -> None:
@@ -39,6 +47,7 @@ def test_is_public_ip(address: str, public: bool) -> None:
         ("postgres", True),
         ("10.0.0.1", True),
         ("[::1]", True),
+        ("168.63.129.16", True),
     ],
 )
 def test_is_private_host(host: str, private: bool) -> None:
