@@ -12,12 +12,14 @@ from app.modules.counterparties.domain import (
     tax_id_key,
 )
 from app.modules.counterparties.models import Counterparty
-from app.modules.counterparties.queries import candidates
+from app.modules.counterparties.queries import candidates, visible_to
+from app.modules.identity.public import CurrentUser
 
 __all__ = [
     "CounterpartyMatch",
     "MatchMethod",
     "get_names",
+    "is_visible",
     "match",
     "name_key",
     "tax_id_key",
@@ -38,3 +40,8 @@ async def get_names(session: AsyncSession, ids: Collection[UUID]) -> dict[UUID, 
         select(Counterparty.id, Counterparty.name).where(Counterparty.id.in_(ids))
     )
     return {counterparty_id: name for counterparty_id, name in rows}
+
+
+async def is_visible(session: AsyncSession, user: CurrentUser, counterparty_id: UUID) -> bool:
+    counterparty = await session.get(Counterparty, counterparty_id)
+    return counterparty is not None and visible_to(user, counterparty)

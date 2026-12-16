@@ -71,11 +71,14 @@ async def get_approved_contract(
 
 
 async def approved_documents_for_counterparty(
-    session: AsyncSession, counterparty_id: UUID, limit: int, offset: int
+    session: AsyncSession, counterparty_id: UUID, owner_id: UUID | None, limit: int, offset: int
 ) -> tuple[list[ApprovedInvoice], int]:
-    """Newest first, with the total count."""
+    """Newest first, with the total count. Only documents of the registry's owner (None: the
+    organization's): staff may link an entry of another registry, which must not leak there."""
     query = select(ApprovedDocument).where(
-        ApprovedDocument.counterparty_id == counterparty_id, _INVOICE_SHAPED
+        ApprovedDocument.counterparty_id == counterparty_id,
+        ApprovedDocument.document_id.in_(documents.document_ids_owned_by(owner_id)),
+        _INVOICE_SHAPED,
     )
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
     rows = await session.scalars(

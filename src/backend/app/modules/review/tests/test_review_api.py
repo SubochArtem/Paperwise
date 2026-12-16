@@ -32,10 +32,23 @@ INVOICE: dict[str, Any] = {
 }
 
 
+class FakeCounterpartyAccess:
+    def __init__(self) -> None:
+        self.visible: set[tuple[UUID, UUID]] = set()
+
+    async def __call__(
+        self, session: AsyncSession, user: CurrentUser, counterparty_id: UUID
+    ) -> bool:
+        return (user.id, counterparty_id) in self.visible
+
+
 @asynccontextmanager
-async def client_for(session: AsyncSession, user: CurrentUser) -> AsyncIterator[AsyncClient]:
+async def client_for(
+    session: AsyncSession, user: CurrentUser, access: FakeCounterpartyAccess | None = None
+) -> AsyncIterator[AsyncClient]:
     app = FastAPI()
     app.include_router(router, prefix="/api")
+    app.state.counterparty_access = access or FakeCounterpartyAccess()
 
     async def test_session() -> AsyncIterator[AsyncSession]:
         yield session
@@ -209,6 +222,32 @@ async def test_approve_with_corrections(client: AsyncClient, session: AsyncSessi
     assert (stored.data["number"], stored.counterparty_id) == ("INV-43", None)
     listed = (await client.get("/api/reviews", params={"status": "approved"})).json()
     assert listed["items"][0]["invoice_number"] == "INV-43"
+
+
+async def test_approve_links_only_a_visible_counterparty(session: AsyncSession) -> None:
+    task = await pending_review(session)
+    matched_id, visible_id, hidden_id = task.counterparty_id, uuid7(), uuid7()
+    access = FakeCounterpartyAccess()
+    access.visible.add((REVIEWER.id, visible_id))
+
+    async with client_for(session, REVIEWER, access) as client:
+        hidden = await client.post(
+            f"/api/reviews/{task.id}/approve",
+            json={"invoice": INVOICE, "counterparty_id": str(hidden_id)},
+        )
+        assert hidden.status_code == 422
+        assert await session.get(ApprovedDocument, task.document_id) is None
+
+        body = await approve(client, task.id, invoice=INVOICE, counterparty_id=str(visible_id))
+
+    assert body["counterparty_id"] == str(visible_id)
+    assert body["corrections"] == [
+        {
+            "field_path": "counterparty_id",
+            "old_value": str(matched_id),
+            "new_value": str(visible_id),
+        }
+    ]
 
 
 async def test_reject(client: AsyncClient, session: AsyncSession) -> None:

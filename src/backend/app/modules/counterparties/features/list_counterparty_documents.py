@@ -44,9 +44,9 @@ async def list_counterparty_documents(
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> CounterpartyDocumentList:
-    await get_or_404(session, user, counterparty_id)
+    counterparty = await get_or_404(session, user, counterparty_id)
     approved, total = await review.approved_documents_for_counterparty(
-        session, counterparty_id, limit, offset
+        session, counterparty_id, counterparty.owner_id, limit, offset
     )
     files = await documents.get_documents(session, [a.document_id for a in approved])
     items = []

@@ -7,7 +7,7 @@ from sqlalchemy import func
 
 from app.modules.extraction import public as extraction
 from app.modules.extraction.public import Contract, DocType, Invoice
-from app.modules.review.dependencies import ReviewerDep
+from app.modules.review.dependencies import CounterpartyAccessDep, ReviewerDep
 from app.modules.review.domain import Correction, ReviewStatus, clean_strings, diff_fields
 from app.modules.review.events import DocumentApproved
 from app.modules.review.models import ApprovedDocument, FieldCorrection
@@ -36,12 +36,16 @@ class ApproveRequest(BaseModel):
         status.HTTP_404_NOT_FOUND: {"description": "Review not found"},
         status.HTTP_409_CONFLICT: {"description": "Review is already completed"},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
-            "description": "Body does not match the document type"
+            "description": "Body does not match the document type or the counterparty is unknown"
         },
     },
 )
 async def approve_review(
-    review_id: UUID, body: ApproveRequest, session: SessionDep, reviewer: ReviewerDep
+    review_id: UUID,
+    body: ApproveRequest,
+    session: SessionDep,
+    reviewer: ReviewerDep,
+    counterparty_access: CounterpartyAccessDep,
 ) -> ReviewDetail:
     task = await get_visible_task(session, reviewer, review_id, lock=True)
     if task is None:
@@ -74,6 +78,10 @@ async def approve_review(
         else task.counterparty_id
     )
     if counterparty_id != task.counterparty_id:
+        if counterparty_id is not None and not await counterparty_access(
+            session, reviewer, counterparty_id
+        ):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Counterparty not found")
         corrections.append(
             Correction(
                 COUNTERPARTY_FIELD,

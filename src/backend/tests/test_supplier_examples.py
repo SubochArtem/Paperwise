@@ -35,10 +35,12 @@ async def add_counterparty(session: AsyncSession, owner_id: UUID | None) -> Coun
     return counterparty
 
 
-async def add_approved(session: AsyncSession, counterparty: Counterparty, number: str) -> None:
+async def add_approved(
+    session: AsyncSession, counterparty: Counterparty, number: str, owner_id: UUID | None = None
+) -> None:
     session.add(
         ApprovedDocument(
-            document_id=uuid7(),
+            document_id=await add_document(session, owner_id),
             extraction_id=uuid7(),
             data=Invoice(number=number, supplier=SUPPLIER).model_dump(mode="json"),
             counterparty_id=counterparty.id,
@@ -72,3 +74,13 @@ async def test_uses_only_the_registry_of_the_document_owner(session: AsyncSessio
     demo_document = await add_document(session, uuid7())
 
     assert await finder(session, demo_document, SUPPLIER) == []
+
+
+async def test_ignores_documents_of_other_owners_linked_to_the_entry(session: AsyncSession) -> None:
+    finder = ApprovedSupplierExamples()
+    counterparty = await add_counterparty(session, None)
+    await add_approved(session, counterparty, "1")
+    for number in ("2", "3"):
+        await add_approved(session, counterparty, number, owner_id=uuid7())
+
+    assert await finder(session, await add_document(session, None), SUPPLIER) == []
