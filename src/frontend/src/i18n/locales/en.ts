@@ -478,6 +478,8 @@ export const en = {
     title: 'Mailboxes',
     description:
       'Invoices attached to new emails are imported automatically. Mailboxes are opened read-only; messages already in the folder when a mailbox is added are not imported.',
+    demoDescription:
+      'Connect one mailbox of yours: invoices attached to new emails are imported automatically and count against your demo documents. The mailbox is opened read-only; messages already there are not imported. Only public IMAP servers on ports 993 and 143 are allowed.',
     loading: 'Loading…',
     loadError: 'Could not load mailboxes.',
     empty: 'No mailboxes yet.',
@@ -500,8 +502,13 @@ export const en = {
     lastPolled: 'Last checked {{time}}',
     notPolled: 'Not checked yet',
     lastError: 'Last check failed: {{error}}',
-    invalid: 'Check the fields and try again.',
-    failed: 'Something went wrong. Try again.',
+    errors: {
+      invalid: 'Check the fields and try again.',
+      hostNotPublic: 'The IMAP server must be a public address.',
+      portNotAllowed: 'Only ports 993 (SSL) and 143 are allowed.',
+      exists: 'You already have a mailbox.',
+      failed: 'Something went wrong. Try again.',
+    },
     fields: {
       name: 'Name',
       host: 'IMAP server',

@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from uuid import UUID, uuid7
 
 import pytest
 from httpx import AsyncClient
@@ -7,9 +8,11 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.documents.domain import DocumentSource
-from app.modules.documents.features.poll_mailboxes import PollMailboxes
+from app.modules.documents.features.poll_mailboxes import QUOTA_USED_UP, PollMailboxes
 from app.modules.documents.models import Document, Mailbox
 from app.modules.documents.tests.fakes import FakeMailboxClient, InMemoryFileStorage
+from app.modules.identity.public import CurrentUser, Role
+from app.shared.config import Settings
 from app.shared.mail import (
     MailAttachment,
     MailboxBatch,
@@ -41,13 +44,31 @@ def poll(
     async def same_session() -> AsyncIterator[AsyncSession]:
         yield session
 
-    return PollMailboxes(same_session, mail, storage, MAX_BYTES)
+    settings = Settings(app_env="test", max_upload_bytes=MAX_BYTES, demo_document_quota=1)
+    return PollMailboxes(same_session, mail, storage, settings)
+
+
+async def add_demo_user(session: AsyncSession, *, active: bool = True) -> UUID:
+    user_id = uuid7()
+    await session.execute(
+        text(
+            "INSERT INTO identity.users (id, email, role, is_active) "
+            "VALUES (:id, :email, 'demo', :active)"
+        ),
+        {"id": user_id, "email": f"{user_id}@example.com", "active": active},
+    )
+    return user_id
 
 
 async def add_mailbox(
-    session: AsyncSession, *, last_uid: int | None = None, uid_validity: int | None = None
+    session: AsyncSession,
+    *,
+    last_uid: int | None = None,
+    uid_validity: int | None = None,
+    owner_id: UUID | None = None,
 ) -> Mailbox:
     mailbox = Mailbox(
+        owner_id=owner_id,
         name="Invoices",
         host="imap.example.com",
         port=993,
@@ -199,4 +220,103 @@ async def test_list_and_delete(client: AsyncClient) -> None:
     assert [m["id"] for m in (await client.get("/api/mailboxes")).json()] == [mailbox_id]
     assert (await client.delete(f"/api/mailboxes/{mailbox_id}")).status_code == 204
     assert (await client.delete(f"/api/mailboxes/{mailbox_id}")).status_code == 404
+    assert (await client.get("/api/mailboxes")).json() == []
+
+
+async def test_demo_mailbox_documents_are_owned_and_limited_by_the_quota(
+    poll: PollMailboxes, mail: FakeMailboxClient, session: AsyncSession
+) -> None:
+    owner = await add_demo_user(session)
+    mailbox = await add_mailbox(session, last_uid=1, uid_validity=7, owner_id=owner)
+    mail.batch = MailboxBatch(
+        7,
+        None,
+        [
+            message(2, MailAttachment("a.pdf", PDF + b"a")),
+            message(3, MailAttachment("b.pdf", PDF + b"b")),
+        ],
+    )
+
+    assert await poll() == 1
+
+    documents = (await session.scalars(select(Document))).all()
+    assert [(d.filename, d.owner_id) for d in documents] == [("a.pdf", owner)]
+    assert mailbox.last_uid == 2
+    assert mailbox.last_error == QUOTA_USED_UP
+    assert mail.locations[0].public_only
+
+
+async def test_mailbox_of_a_deactivated_owner_is_not_polled(
+    poll: PollMailboxes, mail: FakeMailboxClient, session: AsyncSession
+) -> None:
+    await add_mailbox(session, owner_id=await add_demo_user(session, active=False))
+
+    await poll()
+
+    assert mail.calls == []
+
+
+async def test_organization_mailbox_may_use_private_hosts(
+    poll: PollMailboxes, mail: FakeMailboxClient, session: AsyncSession
+) -> None:
+    await add_mailbox(session)
+    mail.batch = MailboxBatch(7, 1, [])
+
+    await poll()
+
+    assert not mail.locations[0].public_only
+
+
+class TestDemoUser:
+    @pytest.fixture
+    async def current(self, session: AsyncSession) -> CurrentUser:
+        user_id = await add_demo_user(session)
+        return CurrentUser(id=user_id, email="demo@example.com", role=Role.DEMO)
+
+    async def test_has_one_own_mailbox(
+        self, client: AsyncClient, session: AsyncSession, current: CurrentUser
+    ) -> None:
+        await add_mailbox(session)
+
+        created = await client.post("/api/mailboxes", json=BODY)
+        second = await client.post("/api/mailboxes", json={**BODY, "name": "Other"})
+
+        assert created.status_code == 201
+        assert second.status_code == 409
+        assert [m["id"] for m in (await client.get("/api/mailboxes")).json()] == [
+            created.json()["id"]
+        ]
+        mailbox = await session.get(Mailbox, created.json()["id"])
+        assert mailbox is not None
+        assert mailbox.owner_id == current.id
+
+    async def test_cannot_touch_the_organizations_mailbox(
+        self, client: AsyncClient, session: AsyncSession
+    ) -> None:
+        mailbox = await add_mailbox(session)
+        same = {k: v for k, v in BODY.items() if k != "password"}
+
+        assert (await client.put(f"/api/mailboxes/{mailbox.id}", json=same)).status_code == 404
+        assert (await client.delete(f"/api/mailboxes/{mailbox.id}")).status_code == 404
+
+    @pytest.mark.parametrize(
+        ("change", "detail"),
+        [
+            ({"host": "127.0.0.1"}, "mailbox_host_not_public"),
+            ({"host": "mail.internal"}, "mailbox_host_not_public"),
+            ({"port": 25}, "mailbox_port_not_allowed"),
+        ],
+    )
+    async def test_only_public_imap_servers(
+        self, client: AsyncClient, change: dict[str, object], detail: str
+    ) -> None:
+        response = await client.post("/api/mailboxes", json={**BODY, **change})
+
+        assert response.status_code == 422
+        assert response.json()["detail"] == detail
+
+
+async def test_staff_do_not_see_demo_mailboxes(client: AsyncClient, session: AsyncSession) -> None:
+    await add_mailbox(session, owner_id=await add_demo_user(session))
+
     assert (await client.get("/api/mailboxes")).json() == []

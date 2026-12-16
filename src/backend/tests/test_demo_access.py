@@ -10,7 +10,6 @@ from app.shared.config import Settings
 DEMO = CurrentUser(id=uuid7(), email="demo@example.com", role=Role.DEMO)
 STAFF_ONLY_PREFIXES = (
     "/api/export",
-    "/api/mailboxes",
     "/api/evals",
     "/api/extraction/settings",
 )

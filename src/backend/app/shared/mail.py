@@ -10,6 +10,8 @@ class MailboxLocation:
     username: str
     password: str
     folder: str
+    # Connect only if the host resolves to public addresses (mailboxes of untrusted users).
+    public_only: bool = False
 
 
 @dataclass(frozen=True)

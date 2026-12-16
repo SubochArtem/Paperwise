@@ -17,6 +17,7 @@ class FakeMailboxClient:
         self.batch: MailboxBatch | None = None
         self.error: MailboxError | None = None
         self.calls: list[tuple[int | None, int | None]] = []
+        self.locations: list[MailboxLocation] = []
 
     async def fetch_new(
         self,
@@ -27,6 +28,7 @@ class FakeMailboxClient:
         limit: int,
     ) -> MailboxBatch:
         self.calls.append((after_uid, uid_validity))
+        self.locations.append(location)
         if self.error is not None:
             raise self.error
         assert self.batch is not None

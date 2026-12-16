@@ -90,7 +90,7 @@ describe('Telegram settings', () => {
     expect(api.calls).toContain('DELETE /api/telegram/link')
   })
 
-  it('is the only settings section for demo users', async () => {
+  it('is offered to demo users without administration sections', async () => {
     const fetchMock = stubApi((url) => {
       if (url.pathname === '/api/auth/me') {
         return meResponse({
@@ -100,6 +100,7 @@ describe('Telegram settings', () => {
         })
       }
       if (url.pathname === '/api/telegram') return Response.json(status())
+      if (url.pathname === '/api/mailboxes') return Response.json([])
       return undefined
     })
     renderApp('/settings')
@@ -107,7 +108,10 @@ describe('Telegram settings', () => {
     expect(await screen.findByRole('button', { name: 'Connect Telegram' })).toBeInTheDocument()
     const paths = fetchMock.mock.calls.map(([input]) => new URL(input, 'http://localhost').pathname)
     expect(
-      paths.filter((path) => !['/api/health', '/api/auth/me', '/api/telegram'].includes(path)),
+      paths.filter(
+        (path) =>
+          !['/api/health', '/api/auth/me', '/api/telegram', '/api/mailboxes'].includes(path),
+      ),
     ).toEqual([])
   })
 })

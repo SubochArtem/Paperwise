@@ -1,6 +1,7 @@
 import asyncio
 import imaplib
 import socket
+import ssl
 
 from imap_tools import MailBox, MailBoxUnencrypted
 from imap_tools.errors import ImapToolsError
@@ -12,6 +13,7 @@ from app.shared.mail import (
     MailboxLocation,
     MailMessage,
 )
+from app.shared.network import is_public_ip
 
 TIMEOUT_SECONDS = 30.0
 MAX_ERROR_LENGTH = 500
@@ -34,9 +36,48 @@ class ImapMailboxClient:
 
 
 def _connect(location: MailboxLocation) -> MailBox | MailBoxUnencrypted:
+    if location.public_only:
+        if location.use_ssl:
+            return _PublicMailBox(location.host, location.port, timeout=TIMEOUT_SECONDS)
+        return _PublicMailBoxUnencrypted(location.host, location.port, timeout=TIMEOUT_SECONDS)
     if location.use_ssl:
         return MailBox(location.host, location.port, timeout=TIMEOUT_SECONDS)
     return MailBoxUnencrypted(location.host, location.port, timeout=TIMEOUT_SECONDS)
+
+
+class MailHostNotPublicError(OSError):
+    pass
+
+
+def connect_public(host: str, port: int, timeout: float | None) -> socket.socket:
+    """Connects to the checked address itself, so DNS rebinding cannot swap it afterwards."""
+    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    if not infos or not all(is_public_ip(str(info[4][0])) for info in infos):
+        raise MailHostNotPublicError(f"{host} does not resolve to a public address")
+    address = infos[0][4]
+    return socket.create_connection((str(address[0]), int(address[1])), timeout)
+
+
+class _PublicIMAP4(imaplib.IMAP4):
+    def _create_socket(self, timeout: float | None) -> socket.socket:
+        return connect_public(self.host, self.port, timeout)
+
+
+class _PublicIMAP4SSL(imaplib.IMAP4_SSL):
+    def _create_socket(self, timeout: float | None) -> socket.socket:
+        sock = connect_public(self.host, self.port, timeout)
+        wrapped: ssl.SSLSocket = self.ssl_context.wrap_socket(sock, server_hostname=self.host)
+        return wrapped
+
+
+class _PublicMailBox(MailBox):
+    def _get_mailbox_client(self) -> imaplib.IMAP4:
+        return _PublicIMAP4SSL(self._host, self._port, timeout=self._timeout)
+
+
+class _PublicMailBoxUnencrypted(MailBoxUnencrypted):
+    def _get_mailbox_client(self) -> imaplib.IMAP4:
+        return _PublicIMAP4(self._host, self._port, timeout=self._timeout)
 
 
 def _fetch_new(

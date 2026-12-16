@@ -9,17 +9,33 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.documents import domain
 from app.modules.documents.domain import DocumentSource
 from app.modules.documents.features.upload_document import (
+    DemoDailyLimitError,
     EmptyFileError,
+    IntakeResult,
     UnsupportedFileTypeError,
     receive_document,
+    receive_user_document,
 )
 from app.modules.documents.models import Mailbox
 from app.modules.documents.ports import FileStorage, MailboxClient
-from app.shared.mail import MailboxError, MailboxLocation
+from app.modules.identity.public import CurrentUser, DocumentQuotaExceededError, get_active_user
+from app.shared.config import Settings
+from app.shared.mail import MailAttachment, MailboxError, MailboxLocation, MailMessage
 
 logger = structlog.get_logger(__name__)
 
 MESSAGES_PER_POLL = 20
+QUOTA_USED_UP = "Document quota is used up; new mail is not taken in"
+DAILY_LIMIT_REACHED = "Demo daily limit is reached; mail will be taken in tomorrow"
+
+
+class _IntakePausedError(Exception):
+    """A demo limit stops the poll; the position stays before the message, which is read again."""
+
+    def __init__(self, reason: str, received: int = 0) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.received = received
 
 
 class PollMailboxes:
@@ -28,12 +44,12 @@ class PollMailboxes:
         session_factory: Callable[[], AbstractAsyncContextManager[AsyncSession]],
         client: MailboxClient,
         storage: FileStorage,
-        max_attachment_bytes: int,
+        settings: Settings,
     ) -> None:
         self._session_factory = session_factory
         self._client = client
         self._storage = storage
-        self._max_attachment_bytes = max_attachment_bytes
+        self._settings = settings
 
     async def __call__(self) -> int:
         """Polls every enabled mailbox once; returns the number of new documents."""
@@ -50,8 +66,19 @@ class PollMailboxes:
     async def _poll(self, session: AsyncSession, mailbox: Mailbox) -> int:
         log = logger.bind(mailbox_id=str(mailbox.id))
         received = 0
+        owner: CurrentUser | None = None
+        if mailbox.owner_id is not None:
+            owner = await get_active_user(session, mailbox.owner_id)
+            if owner is None:
+                log.info("mailbox_owner_inactive")
+                return 0
         try:
-            received = await self._fetch_and_store(session, mailbox)
+            received = await self._fetch_and_store(session, mailbox, owner)
+        except _IntakePausedError as pause:
+            await session.rollback()
+            received = pause.received
+            mailbox.last_error = pause.reason
+            log.info("mailbox_intake_paused", reason=pause.reason)
         except MailboxError as error:
             mailbox.last_error = str(error)
             log.warning("mailbox_poll_failed", error=str(error))
@@ -66,7 +93,9 @@ class PollMailboxes:
         await session.commit()
         return received
 
-    async def _fetch_and_store(self, session: AsyncSession, mailbox: Mailbox) -> int:
+    async def _fetch_and_store(
+        self, session: AsyncSession, mailbox: Mailbox, owner: CurrentUser | None
+    ) -> int:
         location = MailboxLocation(
             host=mailbox.host,
             port=mailbox.port,
@@ -74,6 +103,7 @@ class PollMailboxes:
             username=mailbox.username,
             password=mailbox.password,
             folder=mailbox.folder,
+            public_only=owner is not None,
         )
         batch = await self._client.fetch_new(
             location,
@@ -90,21 +120,49 @@ class PollMailboxes:
         received = 0
         for message in batch.messages:
             for attachment in message.attachments:
-                if len(attachment.data) > self._max_attachment_bytes:
+                if len(attachment.data) > self._settings.max_upload_bytes:
                     continue
                 try:
-                    result = await receive_document(
-                        session,
-                        self._storage,
-                        attachment.data,
-                        filename=attachment.filename,
-                        source=DocumentSource.EMAIL,
-                        source_ref=domain.email_source_ref(message.sender, message.subject),
-                    )
+                    result = await self._receive(session, owner, message, attachment)
                 except EmptyFileError, UnsupportedFileTypeError:
                     continue
+                except _IntakePausedError as pause:
+                    raise _IntakePausedError(pause.reason, received) from None
                 received += not result.duplicate
             # receive_document commits, so the position moves together with the documents.
             mailbox.last_uid = message.uid
             await session.commit()
         return received
+
+    async def _receive(
+        self,
+        session: AsyncSession,
+        owner: CurrentUser | None,
+        message: MailMessage,
+        attachment: MailAttachment,
+    ) -> IntakeResult:
+        source_ref = domain.email_source_ref(message.sender, message.subject)
+        if owner is None:
+            return await receive_document(
+                session,
+                self._storage,
+                attachment.data,
+                filename=attachment.filename,
+                source=DocumentSource.EMAIL,
+                source_ref=source_ref,
+            )
+        try:
+            return await receive_user_document(
+                session,
+                self._storage,
+                self._settings,
+                owner,
+                attachment.data,
+                filename=attachment.filename,
+                source=DocumentSource.EMAIL,
+                source_ref=source_ref,
+            )
+        except DocumentQuotaExceededError:
+            raise _IntakePausedError(QUOTA_USED_UP) from None
+        except DemoDailyLimitError:
+            raise _IntakePausedError(DAILY_LIMIT_REACHED) from None

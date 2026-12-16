@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { MailboxIn, MailboxOut } from '@/api/generated/model'
-import { stubApi } from '@/test/api'
+import { meResponse, stubApi, testUser } from '@/test/api'
 import { renderApp } from '@/test/render'
 
 const MAILBOX_ID = '00000000-0000-0000-0000-0000000000a1'
@@ -86,5 +86,51 @@ describe('Mailbox settings', () => {
     expect(updates).toHaveLength(1)
     expect(updates[0]).toMatchObject({ enabled: false })
     expect(updates[0]).not.toHaveProperty('password')
+  })
+
+  describe('for a demo user', () => {
+    const demo = () =>
+      meResponse({
+        ...testUser,
+        role: 'demo',
+        document_quota: { limit: 20, used: 0, remaining: 20 },
+      })
+
+    it('allows one mailbox', async () => {
+      stubApi((url) => {
+        if (url.pathname === '/api/auth/me') return demo()
+        if (url.pathname === '/api/telegram') return undefined
+        if (url.pathname === '/api/mailboxes') return Response.json([makeMailbox()])
+        return undefined
+      })
+      renderApp('/settings')
+
+      expect(await screen.findByText('Accounts payable')).toBeInTheDocument()
+      expect(screen.getByText(/Connect one mailbox of yours/)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Add mailbox' })).not.toBeInTheDocument()
+    })
+
+    it('explains that the server must be public', async () => {
+      stubApi((url, init) => {
+        if (url.pathname === '/api/auth/me') return demo()
+        if (url.pathname !== '/api/mailboxes') return undefined
+        if (init.method === 'POST') {
+          return Response.json({ detail: 'mailbox_host_not_public' }, { status: 422 })
+        }
+        return Response.json([])
+      })
+      renderApp('/settings')
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Add mailbox' }))
+      await userEvent.type(screen.getByLabelText('Name'), 'Mine')
+      await userEvent.type(screen.getByLabelText('IMAP server'), '192.168.0.10')
+      await userEvent.type(screen.getByLabelText('Username'), 'me@example.com')
+      await userEvent.type(screen.getByLabelText('Password'), 'secret')
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'The IMAP server must be a public address.',
+      )
+    })
   })
 })

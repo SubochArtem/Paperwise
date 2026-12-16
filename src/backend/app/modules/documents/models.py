@@ -1,7 +1,17 @@
 from datetime import datetime
 from uuid import UUID, uuid7
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, String, UniqueConstraint, func
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.shared.crypto import EncryptedText
@@ -58,9 +68,20 @@ class StatusHistory(Base):
 
 class Mailbox(Base):
     __tablename__ = "mailboxes"
-    __table_args__ = {"schema": "documents"}  # noqa: RUF012
+    __table_args__ = (
+        # A demo user has at most one mailbox; the organization's (null owner) are unlimited.
+        Index(
+            "uq_mailboxes_owner_id",
+            "owner_id",
+            unique=True,
+            postgresql_where=text("owner_id IS NOT NULL"),
+        ),
+        {"schema": "documents"},
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
+    # A demo user's mailbox; null = the organization's.
+    owner_id: Mapped[UUID | None]
     name: Mapped[str] = mapped_column(String(200))
     host: Mapped[str] = mapped_column(String(255))
     port: Mapped[int]

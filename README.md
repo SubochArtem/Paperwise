@@ -79,7 +79,7 @@ The dashboard shows volume, straight-through rate, LLM cost per document, median
 
 ### Email intake
 
-Point Paperwise at any IMAP mailbox, such as a shared `invoices@` address. For Gmail, use an app password. Mailboxes are added on the Settings page, polled every minute and opened read-only, so nothing is marked as read or deleted. Messages already in the folder when the mailbox is added are skipped. Only new mail is processed.
+Point Paperwise at any IMAP mailbox, such as a shared `invoices@` address. For Gmail, use an app password. Mailboxes are added on the Settings page, polled every minute and opened read-only, so nothing is marked as read or deleted. Messages already in the folder when the mailbox is added are skipped. Only new mail is processed. Demo users can connect one mailbox of their own (public IMAP servers on ports 993 and 143 only); its documents are theirs and count against their quota.
 
 ![Add a mailbox](docs/screenshots/en/16-mailbox-form.png)
 
@@ -113,7 +113,7 @@ Link a chat from Settings with a one-time link, then send invoices to the bot as
 
 ### Settings
 
-Settings cover supplier memory, Telegram, mailboxes and export targets. Supplier memory re-reads a document from a known supplier with that supplier's previously approved invoices as examples.
+Settings cover supplier memory, Telegram, mailboxes and export targets; demo users see only their own Telegram and mailbox. Supplier memory re-reads a document from a known supplier with that supplier's previously approved invoices as examples.
 
 ![Settings](docs/screenshots/en/13-settings.png)
 

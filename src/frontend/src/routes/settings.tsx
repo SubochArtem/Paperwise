@@ -22,7 +22,7 @@ function SettingsPage() {
       </header>
       {isDemo ? null : <ExtractionSettings />}
       <TelegramSettings />
-      {isDemo ? null : <MailboxSettings />}
+      <MailboxSettings />
       {isDemo ? null : <ExportTargets />}
     </section>
   )
