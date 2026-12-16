@@ -2,6 +2,11 @@
 	encode zstd gzip
 
 	handle /api/* {
+		# The API parses a body before auth runs, so an anonymous client must not stream an
+		# unbounded one; uploads are capped at 20 MB by the API itself.
+		request_body {
+			max_size 25MB
+		}
 		# SSE streams must not be buffered.
 		reverse_proxy api:8000 {
 			flush_interval -1
