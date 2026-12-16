@@ -37,7 +37,7 @@ export const navItems: readonly NavItem[] = [
   { to: '/review', page: 'review', icon: ClipboardCheck },
   { to: '/contracts', page: 'contracts', icon: FileSignature },
   { to: '/counterparties', page: 'counterparties', icon: Building2 },
-  { to: '/exports', page: 'exports', icon: Send, staffOnly: true },
+  { to: '/exports', page: 'exports', icon: Send },
   { to: '/dashboard', page: 'dashboard', icon: LayoutDashboard },
   { to: '/evals', page: 'evals', icon: FlaskConical, staffOnly: true },
   { to: '/settings', page: 'settings', icon: Settings },

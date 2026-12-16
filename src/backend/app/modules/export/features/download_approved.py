@@ -1,6 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
+from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
@@ -16,6 +17,7 @@ from app.modules.export.tables import (
     to_csv,
     to_xlsx,
 )
+from app.modules.identity.public import CurrentUserDep, owner_scope
 from app.modules.review import public as review
 from app.shared.db import SessionDep
 
@@ -50,6 +52,7 @@ class CsvRows(StrEnum):
 )
 async def download_approved_invoices(
     session: SessionDep,
+    user: CurrentUserDep,
     *,
     file_format: Annotated[DownloadFormat, Query(alias="format")] = DownloadFormat.XLSX,
     rows: CsvRows = CsvRows.INVOICES,
@@ -58,9 +61,10 @@ async def download_approved_invoices(
     tz: Annotated[str, Query(max_length=64)] = "UTC",
 ) -> Response:
     """Approved invoices, oldest first. XLSX has an invoices and a lines sheet; CSV holds the
-    table chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file."""
+    table chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file.
+    Covers the user's own documents: a demo user's, or the organization's for staff."""
     zone = _zone(tz)
-    records = await _records(session, approved_from, approved_before, zone)
+    records = await _records(session, owner_scope(user), approved_from, approved_before, zone)
     if file_format is DownloadFormat.XLSX:
         content = to_xlsx([invoices_table(records), lines_table(records)])
         media_type, name = XLSX_MEDIA_TYPE, "invoices.xlsx"
@@ -85,12 +89,17 @@ def _zone(name: str) -> ZoneInfo:
 
 async def _records(
     session: AsyncSession,
+    owner_id: UUID | None,
     approved_from: datetime | None,
     approved_before: datetime | None,
     zone: ZoneInfo,
 ) -> list[ApprovedRecord]:
     approved = await review.approved_documents_between(
-        session, approved_from, approved_before, limit=MAX_DOWNLOAD_DOCUMENTS + 1
+        session,
+        approved_from,
+        approved_before,
+        owner_id=owner_id,
+        limit=MAX_DOWNLOAD_DOCUMENTS + 1,
     )
     if len(approved) > MAX_DOWNLOAD_DOCUMENTS:
         raise HTTPException(

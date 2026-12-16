@@ -83,9 +83,21 @@ async def test_queue_without_targets_does_nothing(session: AsyncSession) -> None
     assert await published(session, ExportRequested) == []
 
 
-async def test_demo_documents_are_not_exported(session: AsyncSession) -> None:
-    await add_target(session, name="A")
-    document_id = await insert_document(session, owner_id=uuid7())
+async def test_demo_documents_go_only_to_their_owners_target(session: AsyncSession) -> None:
+    owner = uuid7()
+    await add_target(session, name="Organization")
+    await add_sheets_target(session, name="Someone else's", owner_id=uuid7())
+    own = await add_sheets_target(session, name="Own", owner_id=owner)
+    document_id = await insert_document(session, owner_id=owner)
+
+    await queue_exports(session, approved(document_id))
+
+    assert [job.target_id for job in await jobs_of(session, document_id)] == [own.id]
+
+
+async def test_organization_documents_skip_demo_targets(session: AsyncSession) -> None:
+    await add_sheets_target(session, owner_id=uuid7())
+    document_id = await insert_document(session)
 
     await queue_exports(session, approved(document_id))
 

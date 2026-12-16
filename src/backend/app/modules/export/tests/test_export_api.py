@@ -14,7 +14,12 @@ from app.modules.export.domain import JobStatus
 from app.modules.export.events import ExportRequested
 from app.modules.export.models import ExportTarget
 from app.modules.export.router import router
-from app.modules.export.tests.factories import add_approved_document, add_job, add_target
+from app.modules.export.tests.factories import (
+    add_approved_document,
+    add_job,
+    add_sheets_target,
+    add_target,
+)
 from app.modules.identity.public import CurrentUser, Role, current_user
 from app.shared.config import Settings
 from app.shared.crypto import get_cipher
@@ -25,7 +30,12 @@ STAFF = CurrentUser(id=uuid7(), email="staff@example.com", role=Role.ADMIN)
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
+def current() -> CurrentUser:
+    return STAFF
+
+
+@pytest.fixture
+async def client(session: AsyncSession, current: CurrentUser) -> AsyncIterator[AsyncClient]:
     app = FastAPI()
     app.include_router(router, prefix="/api")
     app.state.settings = Settings(app_env="test")
@@ -34,7 +44,7 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
         yield session
 
     app.dependency_overrides[get_session] = test_session
-    app.dependency_overrides[current_user] = lambda: STAFF
+    app.dependency_overrides[current_user] = lambda: current
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
 
@@ -293,3 +303,67 @@ async def test_google_sheets_account(client: AsyncClient, tmp_path: Path) -> Non
 
     key_file.write_text(json.dumps({"client_email": "pw@project.iam.gserviceaccount.com"}))
     assert (await client.get(url)).json() == {"email": "pw@project.iam.gserviceaccount.com"}
+
+
+DEMO = CurrentUser(id=uuid7(), email="demo@example.com", role=Role.DEMO)
+OWN_SHEET = {"kind": "google_sheets", "spreadsheet_id": SPREADSHEET_ID}
+
+
+class TestDemoUser:
+    @pytest.fixture
+    def current(self) -> CurrentUser:
+        return DEMO
+
+    async def test_has_one_own_google_sheet(
+        self, client: AsyncClient, session: AsyncSession
+    ) -> None:
+        organization_id = (await add_target(session)).id
+
+        created = await create(client, name="Mine", config=OWN_SHEET)
+        second = await client.post(
+            "/api/export-targets", json={"name": "Again", "config": OWN_SHEET}
+        )
+
+        assert second.status_code == 409
+        assert [t["id"] for t in (await client.get("/api/export-targets")).json()] == [
+            created["id"]
+        ]
+        stored = await session.get_one(ExportTarget, created["id"])
+        assert stored.owner_id == DEMO.id
+        assert (await client.delete(f"/api/export-targets/{organization_id}")).status_code == 404
+
+    async def test_webhooks_are_not_allowed(self, client: AsyncClient) -> None:
+        response = await client.post("/api/export-targets", json={"name": "W", "config": WEBHOOK})
+
+        assert response.status_code == 422
+        assert response.json()["detail"] == "target_kind_not_allowed"
+
+    async def test_spreadsheet_of_another_owner_is_refused(
+        self, client: AsyncClient, session: AsyncSession
+    ) -> None:
+        await add_sheets_target(session, spreadsheet_id=SPREADSHEET_ID)
+
+        response = await client.post(
+            "/api/export-targets", json={"name": "Mine", "config": OWN_SHEET}
+        )
+
+        assert response.status_code == 422
+        assert response.json()["detail"] == "spreadsheet_in_use"
+
+    async def test_sees_and_retries_only_jobs_of_own_target(
+        self, client: AsyncClient, session: AsyncSession
+    ) -> None:
+        own = await add_sheets_target(session, owner_id=DEMO.id, spreadsheet_id="a" * 44)
+        organization = await add_target(session)
+        own_job = await add_job(
+            session, await add_approved_document(session, owner_id=DEMO.id), own, JobStatus.FAILED
+        )
+        other_job = await add_job(
+            session, await add_approved_document(session), organization, JobStatus.FAILED
+        )
+
+        listed = (await client.get("/api/exports")).json()
+
+        assert [job["id"] for job in listed["items"]] == [str(own_job.id)]
+        assert (await client.post(f"/api/exports/{other_job.id}/retry")).status_code == 404
+        assert (await client.post(f"/api/exports/{own_job.id}/retry")).status_code == 202

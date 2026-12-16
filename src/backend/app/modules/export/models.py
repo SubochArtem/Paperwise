@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid7
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -11,9 +11,20 @@ from app.shared.db import Base
 
 class ExportTarget(Base):
     __tablename__ = "export_targets"
-    __table_args__ = {"schema": "export"}  # noqa: RUF012
+    __table_args__ = (
+        # A demo user has at most one target; the organization's (null owner) are unlimited.
+        Index(
+            "uq_export_targets_owner_id",
+            "owner_id",
+            unique=True,
+            postgresql_where=text("owner_id IS NOT NULL"),
+        ),
+        {"schema": "export"},
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
+    # A demo user's target, which receives only their documents; null = the organization's.
+    owner_id: Mapped[UUID | None]
     name: Mapped[str] = mapped_column(String(200))
     kind: Mapped[str] = mapped_column(String(30))
     # Kind-specific settings, including secrets that the API never returns.

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ExportJobOut, ExportTargetIn, ExportTargetOut } from '@/api/generated/model'
-import { stubApi } from '@/test/api'
+import { meResponse, stubApi, testUser } from '@/test/api'
 import { renderApp } from '@/test/render'
 
 const TARGET_ID = '00000000-0000-0000-0000-0000000000e1'
@@ -203,6 +203,41 @@ describe('Export targets settings', () => {
         },
       },
     ])
+  })
+
+  it('lets a demo user connect only one Google Sheet', async () => {
+    const sent: ExportTargetIn[] = []
+    stubApi((url, init) => {
+      if (url.pathname === '/api/auth/me') {
+        return meResponse({
+          ...testUser,
+          role: 'demo',
+          document_quota: { limit: 20, used: 0, remaining: 20 },
+        })
+      }
+      if (url.pathname === '/api/export-targets/google-sheets-account') {
+        return Response.json({ email: SA_EMAIL })
+      }
+      if (url.pathname !== '/api/export-targets') return undefined
+      if (init.method === 'POST') {
+        sent.push(bodyOf(init) as ExportTargetIn)
+        return Response.json({ detail: 'spreadsheet_in_use' }, { status: 422 })
+      }
+      return Response.json([])
+    })
+    renderApp('/settings')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add target' }))
+    expect(screen.queryByRole('radio', { name: 'Webhook' })).not.toBeInTheDocument()
+    expect(await screen.findByText(SA_EMAIL)).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Name'), 'Mine')
+    await userEvent.type(screen.getByLabelText('Spreadsheet'), SPREADSHEET_ID)
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This spreadsheet is already connected by someone else.',
+    )
+    expect(sent[0]?.config.kind).toBe('google_sheets')
   })
 
   it('warns when Google Sheets is not configured on the server', async () => {

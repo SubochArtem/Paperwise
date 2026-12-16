@@ -12,10 +12,12 @@ import {
   toExportTargetIn,
   type SaveError,
   type TargetFormValues,
+  type TargetKind,
 } from '@/export/form'
 
 interface Props {
   initial?: ExportTargetOut
+  kinds?: TargetKind[]
   submitLabel: string
   busy: boolean
   error: SaveError | null
@@ -26,6 +28,7 @@ interface Props {
 
 export function TargetForm({
   initial,
+  kinds = targetKinds,
   submitLabel,
   busy,
   error,
@@ -34,7 +37,7 @@ export function TargetForm({
   onCancel,
 }: Props) {
   const { t } = useTranslation()
-  const [values, setValues] = useState(() => initialValues(initial))
+  const [values, setValues] = useState(() => initialValues(initial, kinds[0]))
   const idPrefix = `target-${initial?.id ?? 'new'}`
   const hasSecret = initial?.config.kind === 'webhook' && initial.config.has_secret
   const set = <K extends keyof TargetFormValues>(key: K, value: TargetFormValues[K]) => {
@@ -62,11 +65,11 @@ export function TargetForm({
           }}
         />
       </Field>
-      {!initial && (
+      {!initial && kinds.length > 1 && (
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1.5 text-sm font-medium">{t('export.targets.fields.kind')}</legend>
           <div className="flex flex-wrap gap-4">
-            {targetKinds.map((kind) => (
+            {kinds.map((kind) => (
               <label key={kind} className="flex items-center gap-2 text-sm">
                 <input
                   type="radio"

@@ -29,7 +29,12 @@ STAFF = CurrentUser(id=uuid7(), email="staff@example.com", role=Role.ADMIN)
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
+def current() -> CurrentUser:
+    return STAFF
+
+
+@pytest.fixture
+async def client(session: AsyncSession, current: CurrentUser) -> AsyncIterator[AsyncClient]:
     app = FastAPI()
     app.include_router(router, prefix="/api")
 
@@ -37,7 +42,7 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
         yield session
 
     app.dependency_overrides[get_session] = test_session
-    app.dependency_overrides[current_user] = lambda: STAFF
+    app.dependency_overrides[current_user] = lambda: current
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
 
@@ -143,3 +148,18 @@ async def test_rejects_too_many_documents(
 
     assert response.status_code == 422
     assert "narrow the date range" in response.json()["detail"]
+
+
+DEMO = CurrentUser(id=uuid7(), email="demo@example.com", role=Role.DEMO)
+
+
+@pytest.mark.parametrize("current", [DEMO])
+async def test_demo_user_downloads_only_their_own_invoices(
+    session: AsyncSession, client: AsyncClient
+) -> None:
+    await add_approved_document(session, filename="organization.pdf")
+    await add_approved_document(session, filename="mine.pdf", owner_id=DEMO.id)
+
+    response = await client.get("/api/exports/download", params={"format": "csv"})
+
+    assert [row["File"] for row in read_csv(response.content)] == ["mine.pdf"]

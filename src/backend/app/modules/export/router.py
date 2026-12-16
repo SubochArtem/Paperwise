@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
 from app.modules.export.features import (
     create_export_target,
@@ -10,9 +10,9 @@ from app.modules.export.features import (
     retry_export,
     update_export_target,
 )
-from app.modules.identity.public import STAFF_ONLY, require_staff
 
-router = APIRouter(dependencies=[Depends(require_staff)], responses=STAFF_ONLY)
+# Scoped by owner: staff manage the organization's targets, a demo user their own sheet.
+router = APIRouter()
 router.include_router(list_export_targets.router)
 router.include_router(get_google_sheets_account.router)
 router.include_router(create_export_target.router)
