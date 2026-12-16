@@ -207,6 +207,11 @@ export type createTelegramLinkCodeResponse401 = {
   status: 401
 }
 
+export type createTelegramLinkCodeResponse403 = {
+  data: void
+  status: 403
+}
+
 export type createTelegramLinkCodeResponse409 = {
   data: void
   status: 409
@@ -220,7 +225,7 @@ export type createTelegramLinkCodeResponse422 = {
 export type createTelegramLinkCodeResponseSuccess = (createTelegramLinkCodeResponse201) & {
   headers: Headers;
 };
-export type createTelegramLinkCodeResponseError = (createTelegramLinkCodeResponse401 | createTelegramLinkCodeResponse409 | createTelegramLinkCodeResponse422) & {
+export type createTelegramLinkCodeResponseError = (createTelegramLinkCodeResponse401 | createTelegramLinkCodeResponse403 | createTelegramLinkCodeResponse409 | createTelegramLinkCodeResponse422) & {
   headers: Headers;
 };
 

@@ -51,6 +51,7 @@ const errors: readonly { code: number; key: ErrorKey }[] = [
   { code: 401, key: 'unauthorized' },
   { code: 403, key: 'forbidden' },
   { code: 404, key: 'notFound' },
+  { code: 409, key: 'conflict' },
   { code: 413, key: 'tooLarge' },
   { code: 415, key: 'unsupported' },
   { code: 422, key: 'invalid' },
@@ -111,6 +112,7 @@ export function ApiDocsPage() {
         </p>
         <Code>{`export PAPERWISE_KEY=pw_...\ncurl ${auth} ${base}/api/quota`}</Code>
         <p className="text-sm text-muted-foreground">{t('apiDocs.auth.quota')}</p>
+        <p className="text-sm text-muted-foreground">{t('apiDocs.auth.browserOnly')}</p>
       </Section>
 
       <Section title={t('apiDocs.quickstart.title')}>
