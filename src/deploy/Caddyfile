@@ -1,7 +1,27 @@
+(security_headers) {
+	# Deferred so they also replace whatever the upstream sent.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+		defer
+	}
+}
+
 {$SITE_ADDRESS:localhost} {
 	encode zstd gzip
+	import security_headers
 
 	handle /api/* {
+		# The SPA shows document files in an iframe, so the API may be framed by its own origin.
+		# No other CSP here: the API serves JSON and files, plus Swagger UI from a CDN.
+		header {
+			X-Frame-Options SAMEORIGIN
+			Content-Security-Policy "frame-ancestors 'self'"
+			defer
+		}
 		# The API parses a body before auth runs, so an anonymous client must not stream an
 		# unbounded one; uploads are capped at 20 MB by the API itself.
 		request_body {
@@ -14,6 +34,11 @@
 	}
 
 	handle {
+		# Radix components set inline styles, hence 'unsafe-inline' for styles only.
+		header {
+			X-Frame-Options DENY
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		}
 		root * /srv
 		try_files {path} /index.html
 		file_server
@@ -22,5 +47,6 @@
 
 errors.{$SITE_ADDRESS:localhost} {
 	encode zstd gzip
+	import security_headers
 	reverse_proxy glitchtip:8000
 }

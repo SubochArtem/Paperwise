@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- Items 1–4, 6, 7 merged (#29–#31, this PR). Next: item 9, then 10, 11, 5, 8.
+- Items 1–4, 6, 7, 9 merged (#29–#32, this PR). Next: item 10, then 11, 5, 8.
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -109,7 +109,7 @@ Fix, in priority order (✔ = reproduced on prod):
 - [x] 6. Approve checks the linked `counterparty_id` is visible to the reviewer (422 `Counterparty not found`) through review's `CounterpartyAccess` port; counterparty history and supplier memory list only documents of the registry's owner. Checked locally against the real API.
 - [x] 7. `is_public_ip` refuses `168.63.129.16` (Azure WireServer) via `BLOCKED_NETWORKS` in `shared/network.py`, also when embedded in IPv4-mapped, NAT64 (`64:ff9b::/96`, Python counts it global) or IPv4-compatible IPv6. Covers IMAP and webhooks.
 - [ ] 8. Demo users can write to any spreadsheet shared with the service account if they know its id (only ids used by another owner are refused; no unique index → TOCTOU). Consider a unique index on spreadsheet id; writes are `RAW`, no read-back.
-- [ ] 9. Caddy sends no security headers: add HSTS, `X-Frame-Options: DENY` / CSP `frame-ancestors 'none'` (clickjacking on Approve), `Referrer-Policy`, a basic CSP for the SPA.
+- [x] 9. Caddy security headers: HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`; SPA CSP with `frame-ancestors 'none'`, API `frame-ancestors 'self'` (document iframe). Checked locally through Caddy: all pages, PDF preview, SSE, no CSP violations. After deploy: check headers on prod with `curl -I`.
 - [ ] 10. Sessions cannot be revoked: logout only deletes the cookie, JWT lives 12 h, password change does not invalidate. Add a per-user token version (bumped on logout-all / password change).
 - [ ] 11. Google sign-in auto-links to an existing staff account with the same verified email: skip auto-linking for non-demo roles.
 - [ ] 12. Deploys are not zero-downtime (TLS EOF and 502 for a few seconds during `docker compose up`). Low priority.
