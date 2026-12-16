@@ -19,7 +19,7 @@ STAFF = CurrentUser(id=uuid7(), email="staff@example.com", role=Role.ADMIN)
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
+def app(session: AsyncSession) -> FastAPI:
     app = FastAPI()
     app.include_router(router, prefix="/api")
 
@@ -28,6 +28,11 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
 
     app.dependency_overrides[get_session] = test_session
     app.dependency_overrides[current_user] = lambda: STAFF
+    return app
+
+
+@pytest.fixture
+async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
 
@@ -150,3 +155,18 @@ async def test_summary_covers_only_the_users_own_documents(
     response = await client.get("/api/analytics/summary", params={"days": 1})
 
     assert response.json()["totals"]["finished"] == 1
+
+
+async def test_demo_users_do_not_see_costs(
+    app: FastAPI, client: AsyncClient, session: AsyncSession
+) -> None:
+    demo = CurrentUser(id=uuid7(), email="demo@example.com", role=Role.DEMO)
+    app.dependency_overrides[current_user] = lambda: demo
+    await add_metric(session, datetime.now(UTC), owner_id=demo.id)
+    await session.flush()
+
+    response = await client.get("/api/analytics/summary", params={"days": 1})
+
+    totals = response.json()["totals"]
+    assert totals["finished"] == 1
+    assert (totals["cost_total"], totals["cost_avg"]) == (None, None)

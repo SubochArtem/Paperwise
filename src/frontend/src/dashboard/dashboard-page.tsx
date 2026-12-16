@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useGetAnalyticsSummary } from '@/api/generated/analytics/analytics'
-import type { AnalyticsSummary, DayVolume } from '@/api/generated/model'
+import type { AnalyticsSummary, DayVolume, DocumentQuota } from '@/api/generated/model'
+import { currentUserQuery } from '@/auth/session'
 import { Button } from '@/components/ui/button'
 import { periods, type Period } from '@/dashboard/periods'
 import { formatCost, formatDay, formatDuration, formatPercent } from '@/dashboard/format'
@@ -15,6 +17,8 @@ export function DashboardPage({ days, onDays }: Props) {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const { data, isPending, isError } = useGetAnalyticsSummary({ days, tz: timeZone })
   const summary = data?.status === 200 ? data.data : undefined
+  // Documents also arrive by Telegram and email, so the cached quota may be behind.
+  const quota = useQuery({ ...currentUserQuery, staleTime: 0 }).data?.document_quota
 
   return (
     <section className="flex max-w-6xl flex-col gap-6">
@@ -39,6 +43,7 @@ export function DashboardPage({ days, onDays }: Props) {
           ))}
         </div>
       </header>
+      {quota ? <QuotaTile quota={quota} /> : null}
       {isPending ? (
         <p className="text-sm text-muted-foreground">{t('dashboard.loading')}</p>
       ) : isError || !summary ? (
@@ -72,16 +77,21 @@ function Summary({ summary }: { summary: AnalyticsSummary }) {
       value: formatPercent(totals.stp_rate, language),
       hint: t('dashboard.tiles.stpHint', { count: totals.auto_approved }),
     },
-    {
-      key: 'costTotal',
-      label: t('dashboard.tiles.costTotal'),
-      value: formatCost(totals.cost_total, language),
-    },
-    {
-      key: 'costAvg',
-      label: t('dashboard.tiles.costAvg'),
-      value: formatCost(totals.cost_avg, language),
-    },
+    // The API sends costs to staff only.
+    ...(totals.cost_total === null
+      ? []
+      : [
+          {
+            key: 'costTotal',
+            label: t('dashboard.tiles.costTotal'),
+            value: formatCost(totals.cost_total, language),
+          },
+          {
+            key: 'costAvg',
+            label: t('dashboard.tiles.costAvg'),
+            value: formatCost(totals.cost_avg, language),
+          },
+        ]),
     {
       key: 'timeAuto',
       label: t('dashboard.tiles.timeAuto'),
@@ -114,6 +124,34 @@ function Summary({ summary }: { summary: AnalyticsSummary }) {
       <VolumeChart daily={summary.daily} />
       <TopIssues issues={summary.top_issues} />
     </>
+  )
+}
+
+function QuotaTile({ quota }: { quota: DocumentQuota }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-sm text-muted-foreground">{t('dashboard.quota.title')}</span>
+        <span className="text-xs text-muted-foreground">
+          {t('dashboard.quota.used', { used: quota.used, limit: quota.limit })}
+        </span>
+      </div>
+      <span className="text-2xl font-semibold tabular-nums">{quota.remaining}</span>
+      <div
+        className="h-1.5 rounded-full bg-muted"
+        role="meter"
+        aria-label={t('dashboard.quota.title')}
+        aria-valuemin={0}
+        aria-valuemax={quota.limit}
+        aria-valuenow={quota.remaining}
+      >
+        <div
+          className="h-full rounded-full bg-primary"
+          style={{ width: `${String((quota.remaining / Math.max(1, quota.limit)) * 100)}%` }}
+        />
+      </div>
+    </div>
   )
 }
 

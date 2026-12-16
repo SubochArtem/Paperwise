@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.modules.documents import public as documents
 from app.modules.extraction.models import Extraction
 from app.modules.extraction.schemas import Contract, DocType, Invoice
-from app.modules.identity.public import CurrentUserDep
+from app.modules.identity.public import CurrentUserDep, sees_all_data
 from app.shared.db import SessionDep
 
 router = APIRouter(tags=["extraction"])
@@ -67,7 +67,7 @@ async def get_document_extraction(
         tokens_in=extraction.tokens_in,
         tokens_cached=extraction.tokens_cached,
         tokens_out=extraction.tokens_out,
-        cost=extraction.cost,
+        cost=extraction.cost if sees_all_data(user) else None,
         latency_ms=extraction.latency_ms,
         error=extraction.error,
         created_at=extraction.created_at,

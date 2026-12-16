@@ -620,6 +620,10 @@ export const en = {
     loading: 'Loading…',
     loadError: 'Could not load the statistics.',
     empty: 'No documents have been approved or rejected in this period yet.',
+    quota: {
+      title: 'Documents left',
+      used: '{{used}} of {{limit}} used',
+    },
     tiles: {
       finished: 'Documents finished',
       finishedHint: '{{approved}} approved, {{rejected}} rejected',

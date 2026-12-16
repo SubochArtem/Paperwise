@@ -17,7 +17,7 @@ STAFF = CurrentUser(id=uuid7(), email="staff@example.com", role=Role.REVIEWER)
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
+def app(session: AsyncSession) -> FastAPI:
     app = FastAPI()
     app.include_router(router, prefix="/api")
 
@@ -26,6 +26,11 @@ async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
 
     app.dependency_overrides[get_session] = test_session
     app.dependency_overrides[current_user] = lambda: STAFF
+    return app
+
+
+@pytest.fixture
+async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
 
@@ -75,3 +80,22 @@ async def test_failed_extraction_has_no_invoice(client: AsyncClient, session: As
 async def test_unknown_document_is_not_found(client: AsyncClient) -> None:
     response = await client.get(f"/api/documents/{uuid7()}/extraction")
     assert response.status_code == 404
+
+
+async def test_demo_users_do_not_see_the_cost(
+    app: FastAPI, client: AsyncClient, session: AsyncSession
+) -> None:
+    demo = CurrentUser(id=uuid7(), email="demo@example.com", role=Role.DEMO)
+    app.dependency_overrides[current_user] = lambda: demo
+    document_id = await insert_document(session, owner_id=demo.id)
+    session.add(
+        Extraction(
+            document_id=document_id, attempt=1, prompt_version="v1", cost=Decimal("0.000420")
+        )
+    )
+    await session.flush()
+
+    response = await client.get(f"/api/documents/{document_id}/extraction")
+
+    assert response.status_code == 200
+    assert response.json()["cost"] is None

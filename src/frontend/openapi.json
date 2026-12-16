@@ -2326,7 +2326,7 @@
           "analytics"
         ],
         "summary": "Get Analytics Summary",
-        "description": "Documents finished (approved or rejected) in the last `days` local days, today included.\n\nCovers the user's own documents: a demo user's, or the organization's for staff.",
+        "description": "Documents finished (approved or rejected) in the last `days` local days, today included.\n\nCovers the user's own documents: a demo user's, or the organization's for staff. LLM costs\nare shown to staff only (null for demo users).",
         "operationId": "get_analytics_summary",
         "parameters": [
           {
@@ -6783,7 +6783,14 @@
             "title": "Avg Corrections"
           },
           "cost_total": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Cost Total"
           },
           "cost_avg": {

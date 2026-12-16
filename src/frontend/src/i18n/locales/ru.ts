@@ -642,6 +642,10 @@ export const ru: Translation = {
     loading: 'Загрузка…',
     loadError: 'Не удалось загрузить статистику.',
     empty: 'За этот период ещё нет подтверждённых или отклонённых документов.',
+    quota: {
+      title: 'Осталось документов',
+      used: 'использовано {{used}} из {{limit}}',
+    },
     tiles: {
       finished: 'Обработано документов',
       finishedHint: 'подтверждено {{approved}}, отклонено {{rejected}}',

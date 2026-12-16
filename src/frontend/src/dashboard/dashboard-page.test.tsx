@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AnalyticsSummary } from '@/api/generated/model'
-import { stubApi } from '@/test/api'
+import { meResponse, stubApi, testUser } from '@/test/api'
 import { renderApp } from '@/test/render'
 
 function makeSummary(overrides: Partial<AnalyticsSummary> = {}): AnalyticsSummary {
@@ -78,5 +78,36 @@ describe('Dashboard', () => {
     renderApp('/dashboard')
 
     expect(await screen.findByText(/No documents have been approved/)).toBeInTheDocument()
+  })
+
+  it('shows demo users their remaining documents and no costs', async () => {
+    stubApi((url) => {
+      if (url.pathname === '/api/auth/me') {
+        return meResponse({
+          ...testUser,
+          role: 'demo',
+          document_quota: { limit: 20, used: 3, remaining: 17 },
+        })
+      }
+      if (url.pathname === '/api/analytics/summary') {
+        return Response.json(
+          makeSummary({
+            totals: { ...makeSummary().totals, cost_total: null, cost_avg: null },
+          }),
+        )
+      }
+      return undefined
+    })
+
+    renderApp('/dashboard')
+
+    expect(await screen.findByText('50%')).toBeInTheDocument()
+    expect(screen.getByRole('meter', { name: 'Documents left' })).toHaveAttribute(
+      'aria-valuenow',
+      '17',
+    )
+    expect(screen.getByText('3 of 20 used')).toBeInTheDocument()
+    expect(screen.queryByText('LLM cost')).not.toBeInTheDocument()
+    expect(screen.queryByText('Cost per document')).not.toBeInTheDocument()
   })
 })
