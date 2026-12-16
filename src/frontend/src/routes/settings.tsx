@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { ApiKeySettings } from '@/auth/api-key-settings'
 import { useCurrentUser } from '@/auth/session'
 import { ExtractionSettings } from '@/extraction/extraction-settings'
 import { ExportTargets } from '@/export/export-targets'
@@ -24,6 +25,7 @@ function SettingsPage() {
       <TelegramSettings />
       <MailboxSettings />
       <ExportTargets />
+      <ApiKeySettings />
     </section>
   )
 }

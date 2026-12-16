@@ -147,7 +147,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/auth/options": {
@@ -217,6 +222,122 @@
         }
       }
     },
+    "/api/api-keys": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "List Api Keys",
+        "operationId": "list_api_keys",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeyInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Api Keys"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Create Api Key",
+        "operationId": "create_api_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiKey"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Too many API keys"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/api-keys/{api_key_id}": {
+      "delete": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Revoke Api Key",
+        "operationId": "revoke_api_key",
+        "parameters": [
+          {
+            "name": "api_key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Api Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents": {
       "post": {
         "tags": [
@@ -224,6 +345,11 @@
         ],
         "summary": "Upload Document",
         "operationId": "upload_document",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -281,6 +407,11 @@
         ],
         "summary": "List Documents",
         "operationId": "list_documents",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "status",
@@ -359,6 +490,11 @@
         ],
         "summary": "Get Document",
         "operationId": "get_document",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -408,6 +544,11 @@
         ],
         "summary": "Get Document File",
         "operationId": "get_document_file",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -494,7 +635,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -532,7 +678,12 @@
           "422": {
             "description": "Password is required, or the server is not allowed for demo users"
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/mailboxes/{mailbox_id}": {
@@ -542,6 +693,11 @@
         ],
         "summary": "Update Mailbox",
         "operationId": "update_mailbox",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "mailbox_id",
@@ -592,6 +748,11 @@
         ],
         "summary": "Delete Mailbox",
         "operationId": "delete_mailbox",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "mailbox_id",
@@ -634,6 +795,11 @@
         ],
         "summary": "Get Document Extraction",
         "operationId": "get_document_extraction",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -683,6 +849,11 @@
         ],
         "summary": "Rerun Extraction",
         "operationId": "rerun_extraction",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -755,7 +926,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -800,7 +976,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/documents/{document_id}/issues": {
@@ -810,6 +991,11 @@
         ],
         "summary": "Get Issues",
         "operationId": "get_issues",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -859,6 +1045,11 @@
         ],
         "summary": "List Reviews",
         "operationId": "list_reviews",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "status",
@@ -927,6 +1118,11 @@
         ],
         "summary": "Get Review",
         "operationId": "get_review",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "review_id",
@@ -977,6 +1173,11 @@
         "summary": "Get Document Review",
         "description": "The latest review task of the document (a rerun may create a new one).",
         "operationId": "get_document_review",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -1026,6 +1227,11 @@
         ],
         "summary": "Approve Review",
         "operationId": "approve_review",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "review_id",
@@ -1081,6 +1287,11 @@
         ],
         "summary": "Reject Review",
         "operationId": "reject_review",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "review_id",
@@ -1143,6 +1354,11 @@
         ],
         "summary": "List Counterparties",
         "operationId": "list_counterparties",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "q",
@@ -1217,6 +1433,11 @@
         ],
         "summary": "Create Counterparty",
         "operationId": "create_counterparty",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1264,6 +1485,11 @@
         ],
         "summary": "Get Counterparty",
         "operationId": "get_counterparty",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "counterparty_id",
@@ -1311,6 +1537,11 @@
         ],
         "summary": "Update Counterparty",
         "operationId": "update_counterparty",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "counterparty_id",
@@ -1371,6 +1602,11 @@
         ],
         "summary": "Delete Counterparty",
         "operationId": "delete_counterparty",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "counterparty_id",
@@ -1413,6 +1649,11 @@
         ],
         "summary": "List Counterparty Documents",
         "operationId": "list_counterparty_documents",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "counterparty_id",
@@ -1486,6 +1727,11 @@
         "summary": "List Contracts",
         "description": "Approved contracts, the ones ending soonest first; open-ended ones last.",
         "operationId": "list_contracts",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "limit",
@@ -1545,6 +1791,11 @@
         ],
         "summary": "Get Contract",
         "operationId": "get_contract",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -1622,7 +1873,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1660,7 +1916,12 @@
           "422": {
             "description": "Invalid target, or a kind or spreadsheet not allowed for demo users"
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/export-targets/google-sheets-account": {
@@ -1695,7 +1956,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/export-targets/{target_id}": {
@@ -1705,6 +1971,11 @@
         ],
         "summary": "Update Export Target",
         "operationId": "update_export_target",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "target_id",
@@ -1755,6 +2026,11 @@
         ],
         "summary": "Delete Export Target",
         "operationId": "delete_export_target",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "target_id",
@@ -1801,6 +2077,11 @@
         "summary": "Download Approved Invoices",
         "description": "Approved invoices, oldest first. XLSX has an invoices and a lines sheet; CSV holds the\ntable chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file.\nCovers the user's own documents: a demo user's, or the organization's for staff.",
         "operationId": "download_approved_invoices",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "format",
@@ -1908,6 +2189,11 @@
         "summary": "List Exports",
         "description": "Jobs of the targets the user manages, newest first.",
         "operationId": "list_exports",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "status",
@@ -2003,6 +2289,11 @@
         ],
         "summary": "Retry Export",
         "operationId": "retry_export",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "job_id",
@@ -2079,7 +2370,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/telegram/link-code": {
@@ -2117,7 +2413,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/telegram/link": {
@@ -2144,7 +2445,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/evals/runs": {
@@ -2154,6 +2460,11 @@
         ],
         "summary": "List Eval Runs",
         "operationId": "list_eval_runs",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "limit",
@@ -2216,6 +2527,11 @@
         ],
         "summary": "Get Eval Run",
         "operationId": "get_eval_run",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "run_id",
@@ -2269,6 +2585,11 @@
         "summary": "Get Analytics Summary",
         "description": "Documents finished (approved or rejected) in the last `days` local days, today included.\n\nCovers the user's own documents: a demo user's, or the organization's for staff. LLM costs\nare shown to staff only (null for demo users).",
         "operationId": "get_analytics_summary",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "days",
@@ -2348,6 +2669,49 @@
           "top_issues"
         ],
         "title": "AnalyticsSummary"
+      },
+      "ApiKeyInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "hint",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "ApiKeyInfo"
       },
       "ApproveRequest": {
         "properties": {
@@ -3563,6 +3927,69 @@
           "updated_at"
         ],
         "title": "CounterpartyOut"
+      },
+      "CreateApiKeyRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CreateApiKeyRequest"
+      },
+      "CreatedApiKey": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "hint",
+          "created_at",
+          "last_used_at",
+          "key"
+        ],
+        "title": "CreatedApiKey"
       },
       "CsvRows": {
         "type": "string",
@@ -6996,6 +7423,13 @@
           "has_secret"
         ],
         "title": "WebhookConfigOut"
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "http",
+        "description": "Personal API key from Settings \u2192 API keys: `Authorization: Bearer pw_...`",
+        "scheme": "bearer"
       }
     }
   }

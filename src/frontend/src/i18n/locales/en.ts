@@ -453,6 +453,29 @@ export const en = {
     supplierMemoryHint:
       'For a known supplier, read the document again with its previously approved invoices as examples. More accurate, but about twice the cost and time per document.',
   },
+  apiKeys: {
+    title: 'API keys',
+    description:
+      'Connect your own systems and scripts to Paperwise: send the key in the Authorization: Bearer header. A key acts as you, with the same access and document limit.',
+    docs: 'API reference',
+    name: 'Key name',
+    namePlaceholder: 'e.g. Accounting script',
+    create: 'Create key',
+    createdHint: 'Key “{{name}}” is created. Copy it now: it is shown only once.',
+    copy: 'Copy',
+    copied: 'Copied',
+    done: 'Done',
+    loading: 'Loading…',
+    loadError: 'Could not load API keys.',
+    empty: 'No API keys yet.',
+    created: 'Created {{date}}',
+    lastUsed: 'last used {{date}}',
+    neverUsed: 'never used',
+    revoke: 'Revoke',
+    confirmRevoke: 'Revoke the key “{{name}}”? Systems using it will lose access immediately.',
+    limitReached: 'You have reached the limit of API keys. Revoke one you no longer need.',
+    failed: 'Something went wrong. Try again.',
+  },
   telegram: {
     title: 'Telegram',
     description:

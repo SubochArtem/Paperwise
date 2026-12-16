@@ -23,7 +23,7 @@ export const testUser: Me = {
 export const telegramDisabled = { enabled: false, bot_username: null, link: null }
 
 // Every stub answers /api/auth/me with testUser (/api/telegram with a disabled bot,
-// /api/auth/options without Google) unless
+// /api/auth/options without Google, /api/api-keys with no keys) unless
 // the handler handles it first.
 export function meResponse(user: Me | null = testUser): Response {
   return user
@@ -36,7 +36,7 @@ export function stubApi(handler: Handler) {
   const fetchMock = vi.fn((input: string, init: RequestInit = {}) => {
     const url = new URL(input, 'http://localhost')
     if (url.pathname === '/api/health') return Promise.resolve(Response.json({ status: 'ok' }))
-    const response = handler(url, init) ?? defaultResponse(url)
+    const response = handler(url, init) ?? defaultResponse(url, init)
     if (!response) throw new Error(`Unexpected request: ${init.method ?? 'GET'} ${input}`)
     return Promise.resolve(response)
   })
@@ -44,10 +44,11 @@ export function stubApi(handler: Handler) {
   return fetchMock
 }
 
-function defaultResponse(url: URL): Response | undefined {
+function defaultResponse(url: URL, init: RequestInit): Response | undefined {
   if (url.pathname === '/api/auth/me') return meResponse()
   if (url.pathname === '/api/telegram') return Response.json(telegramDisabled)
   if (url.pathname === '/api/auth/options') return Response.json({ google: false })
+  if (url.pathname === '/api/api-keys' && (init.method ?? 'GET') === 'GET') return Response.json([])
   return undefined
 }
 
