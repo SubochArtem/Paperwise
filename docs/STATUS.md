@@ -2,7 +2,7 @@
 
 ## Current
 
-- Milestone: **M7 — Evals & analytics**
+- Milestone: **M7 — Evals & analytics** ✅
 - Branch: `main` (public demo merged and deployed: Google sign-in, quotas, per-owner isolation, daily cap)
 - Invoice ↔ contract rules merged (validation imports `contracts.public`, approved by the user).
 - Contract eval set merged (#6).
@@ -11,7 +11,8 @@
 - Prompt `documents-v6` merged (#9).
 - Document page: issues, extraction facts and extracted fields merged (#10).
 - Synthetic invoices with a contract reference (`--contract-reference-rate`, generator v4) merged (#12).
-- Real contract set + order-free penalty scoring + prompt `contract-v3`, branch `feat/evals-real-contracts` (last M7 item: user review before merge).
+- Real contract set + order-free penalty scoring + prompt `contract-v3` merged (#15) and deployed. M7 is done.
+- Next step: pick the next milestone with the user (candidates: export contract columns, `pg_trgm` counterparty matching, OpenRouter as an optional LLM provider).
 - DeepSeek key rotated 2026-12-16 (local `.env` and `/opt/paperwise/.env`, api and worker recreated, LLM call from the prod worker checked).
 
 ## Demo access (done)
@@ -72,7 +73,7 @@ Each milestone ends with a user review checkpoint.
 - [x] Telegram bot: chat linking, intake, notifications; document page
 - Mailbox polling (IMAP) deferred to M8 (user decision)
 
-### M7 — Evals & analytics
+### M7 — Evals & analytics ✅
 - [x] Synthetic invoice generator (Jinja2, WeasyPrint, Faker, Augraphy)
 - [x] Eval CLI + results stored in DB (`python -m app.eval`, `evals` module, `GET /api/evals/runs*`)
 - [x] Analytics projection + dashboard (`GET /api/analytics/summary`, `/dashboard`)
