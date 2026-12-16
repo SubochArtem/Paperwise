@@ -2,8 +2,8 @@
 
 ## Current
 
-- Milestone: **M9 — Self-service for demo users** (done)
-- In progress: nothing; API polish and Telegram preferences are merged.
+- Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
+- In progress: nothing. Next session starts with M10 items 1–3 in one PR (checkpoint: auth rules and infra change, user review before merge).
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -97,6 +97,25 @@ Goal (user request): non-admin users get their own dashboard without prices and 
 - [x] API polish: uploads with a key have source `api`, `GET /api/quota`, `GET /api/documents?source=&updated_since=`, guide page `/developers` (en/ru) linked from API keys
 - [x] Telegram: outcomes (approved/rejected) of API documents go to the key owner; per-user muted message kinds in Settings (`PUT /api/telegram/preferences`)
 - [x] Fix: Google sign-in button missing on the login page right after sign-out (`clearSession` keeps public `auth/options`)
+
+### M10 — Security hardening
+Source: E2E + attack run on prod (2026-12-16) with admin and two demo API keys (`PROD_ADMIN_API_KEY`, `PROD_DEMO_API_KEY_A/B` in local `src/backend/.env`). Held up: ~170 cross-owner id probes (read and write) all 403/404; lists, filters, CSV, SSE scoped; forged JWT (`alg:none`, weak HS256) and junk Bearer rejected; HTML/SVG/GIF uploads 415, >20 MB 413; XSS filename rendered as text, file served `application/pdf` + `nosniff`; IMAP connect-time guard blocks `127.1`, `localtest.me`, `nip.io`, octal; only 22/80/443 open, SSH keys only, GlitchTip sign-up closed. Pipeline, UI review/approve, Sheets export, IMAP intake all worked end to end.
+Fix, in priority order (✔ = reproduced on prod):
+- [ ] 1. ✔ A leaked API key outlives its revocation: keys may call `POST /api/telegram/link-code` (attacker links own chat, keeps notifications + intake), `POST /api/export-targets` (staff key → webhook with every org invoice), `POST/PUT /api/mailboxes`. Use `SessionUserDep` there, as API-key management already does; update the `/developers` page.
+- [ ] 2. ✔ Unlimited `POST /api/documents/{id}/extraction/rerun` (5 reruns of one doc accepted): a document failing after the paid LLM call (schema-invalid output, prompt injection) burns money per rerun. Cap attempts per document and/or count reruns against the demo quota and daily cap. Also cap text length per page in `document_content.py`.
+- [ ] 3. No request body limit: FastAPI parses the body before auth, Starlette spools file parts without limit (the 20 MB check runs after), JSON bodies unbounded → anonymous disk/memory DoS. Add `request_body { max_size 25MB }` to the Caddyfile `/api/*` handle.
+- [ ] 4. No login rate limiting (`identity/features/login.py`); each attempt runs argon2 (64 MiB) → password brute force on the admin and CPU/memory exhaustion. Per-IP and per-email limits (Redis).
+- [ ] 5. A demo user's own IMAP server can stall or kill the worker: slow trickle under the 30 s socket timeout blocks sequential polling, arq timeout does not stop the `to_thread` thread; huge literals are read fully into memory (size check after download). The worker also dispatches the outbox, so the whole pipeline stops. Overall deadline per mailbox, cap bytes per message, poll mailboxes concurrently/isolated. Not reproduced on prod on purpose.
+- [ ] 6. ✔ Approve accepts another owner's `counterparty_id` (`review/features/approve_review.py`): the attacker's invoice shows up in the victim's counterparty history (with `approved_by`) and in supplier-memory examples (prompt poisoning). Needs the UUID (74 random bits). Check owner on approve; filter `approved_documents_for_counterparty` by owner.
+- [ ] 7. ✔ `168.63.129.16` (Azure WireServer) passes `is_public_ip`; ports are limited to 143/993 for demo, but webhooks (admin) have no port limit. Add it to a blocklist in `shared/network.py`.
+- [ ] 8. Demo users can write to any spreadsheet shared with the service account if they know its id (only ids used by another owner are refused; no unique index → TOCTOU). Consider a unique index on spreadsheet id; writes are `RAW`, no read-back.
+- [ ] 9. Caddy sends no security headers: add HSTS, `X-Frame-Options: DENY` / CSP `frame-ancestors 'none'` (clickjacking on Approve), `Referrer-Policy`, a basic CSP for the SPA.
+- [ ] 10. Sessions cannot be revoked: logout only deletes the cookie, JWT lives 12 h, password change does not invalidate. Add a per-user token version (bumped on logout-all / password change).
+- [ ] 11. Google sign-in auto-links to an existing staff account with the same verified email: skip auto-linking for non-demo roles.
+- [ ] 12. Deploys are not zero-downtime (TLS EOF and 502 for a few seconds during `docker compose up`). Low priority.
+- [ ] 13. UX: dashboard subtitle mentions cost for demo users who do not see costs; a target with export jobs cannot be deleted, only disabled (fine, but say so in the UI); amounts in the review queue have no thousands separators.
+- Telegram flow on prod not yet checked by the user (link, intake, review notification, outcome, muted kinds).
+- Leftovers of the run on prod: demo A has 3 and demo B 4 test documents (quota used), the org has an auto-approved contract `00004.pdf` and a rejected test invoice `00081.pdf`, B has a disabled target "E2E-sheet B (disabled)" on the dev test spreadsheet (one row written there).
 
 ## Decisions
 
@@ -192,7 +211,6 @@ Goal (user request): non-admin users get their own dashboard without prices and 
 - Counterparty matching loads the whole registry per validation; switch to `pg_trgm` if it grows past a few thousand entries.
 - Duplicate / anomaly checks still key on the extracted supplier (`supplier_key`), not on the matched counterparty.
 - Duplicate check is not race-safe: two copies validated at the same moment do not see each other. Acceptable for MVP.
-- IMAP mailbox hosts are not SSRF-guarded like webhooks (admin-only setting).
 - `review.approved_documents.approved_at` has no index; add one if downloads by range get slow.
 - A failed Telegram send retries the whole event, so a broadcast may reach some chats twice.
 - Links in Telegram use `paperwise.localhost`, a different origin from `localhost`: log in there once.
