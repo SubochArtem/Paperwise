@@ -1,17 +1,35 @@
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, cast
 from uuid import UUID
 
 from fastapi import Cookie, Depends, HTTPException, Request, Response, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.identity.domain import Role, TokenSettings, issue_token, read_token
-from app.modules.identity.models import User
+from app.modules.identity.domain import (
+    Role,
+    TokenSettings,
+    hash_api_key,
+    is_api_key,
+    issue_token,
+    read_token,
+)
+from app.modules.identity.models import ApiKey, User
 from app.modules.identity.ports import GoogleSignIn
 from app.modules.identity.schemas import CurrentUser
 from app.shared.config import Settings, SettingsDep
 from app.shared.db import SessionDep
 
 SESSION_COOKIE = "paperwise_session"
+# Writing on every request would turn each API call into a DB write.
+API_KEY_USAGE_PRECISION = timedelta(minutes=5)
+
+bearer = HTTPBearer(
+    auto_error=False,
+    scheme_name="ApiKey",
+    description="Personal API key from Settings → API keys: `Authorization: Bearer pw_...`",
+)
 
 
 def token_settings(settings: Settings) -> TokenSettings:
@@ -33,7 +51,7 @@ def set_session_cookie(response: Response, user_id: UUID, settings: Settings) ->
     )
 
 
-async def load_current_user(
+async def load_session_user(
     session: SessionDep,
     settings: SettingsDep,
     token: Annotated[str | None, Cookie(alias=SESSION_COOKIE, include_in_schema=False)] = None,
@@ -42,6 +60,43 @@ async def load_current_user(
     user = await session.get(User, user_id) if user_id else None
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
+    return user
+
+
+async def _user_by_api_key(session: AsyncSession, key: str) -> User | None:
+    if not is_api_key(key):
+        return None
+    found = (
+        await session.execute(
+            select(ApiKey, User)
+            .join(User, User.id == ApiKey.user_id)
+            .where(ApiKey.key_hash == hash_api_key(key))
+        )
+    ).one_or_none()
+    if found is None:
+        return None
+    api_key, user = found
+    now = datetime.now(UTC)
+    if api_key.last_used_at is None or now - api_key.last_used_at > API_KEY_USAGE_PRECISION:
+        await session.execute(
+            update(ApiKey).where(ApiKey.id == api_key.id).values(last_used_at=now)
+        )
+        await session.commit()
+    return user
+
+
+async def load_current_user(
+    session: SessionDep,
+    settings: SettingsDep,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    token: Annotated[str | None, Cookie(alias=SESSION_COOKIE, include_in_schema=False)] = None,
+) -> User:
+    """A user signed in with the session cookie or calling the API with a personal key."""
+    if credentials is None:
+        return await load_session_user(session, settings, token)
+    user = await _user_by_api_key(session, credentials.credentials)
+    if user is None or not user.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid API key")
     return user
 
 
@@ -62,6 +117,8 @@ STAFF_ONLY: dict[int | str, dict[str, Any]] = {
     status.HTTP_403_FORBIDDEN: {"description": "Not available to demo users"}
 }
 UserModelDep = Annotated[User, Depends(load_current_user)]
+# Managing API keys needs a browser session, so a leaked key cannot mint new ones.
+SessionUserDep = Annotated[User, Depends(load_session_user)]
 
 
 def get_google_sign_in(request: Request) -> GoogleSignIn | None:

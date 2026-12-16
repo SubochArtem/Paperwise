@@ -6,6 +6,7 @@
  */
 
 export * from './analyticsSummary';
+export * from './apiKeyInfo';
 export * from './approveRequest';
 export * from './authOptions';
 export * from './bodyUploadDocument';
@@ -29,6 +30,8 @@ export * from './counterpartyDocumentList';
 export * from './counterpartyIn';
 export * from './counterpartyList';
 export * from './counterpartyOut';
+export * from './createApiKeyRequest';
+export * from './createdApiKey';
 export * from './csvRows';
 export * from './dayVolume';
 export * from './decision';

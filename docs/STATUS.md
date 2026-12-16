@@ -2,7 +2,8 @@
 
 ## Current
 
-- Milestone: **M9 — Self-service for demo users** (all tasks done; last PR waits for user review)
+- Milestone: **M9 — Self-service for demo users** (done)
+- In progress: personal API keys (`feat/identity-api-keys`), waits for user review (new auth method).
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -92,10 +93,12 @@ Goal (user request): non-admin users get their own dashboard without prices and 
 - [x] Telegram for demo users: link one chat, intake owned by the user (`documents.public.receive_user_document`: quota + daily limit, reused by email); Settings visible to demo users with personal sections only
 - [x] One mailbox per demo user (owner on mailboxes, quota, public host + ports 993/143, public-only IMAP connect)
 - [x] One Google Sheets target per demo user (owner on targets, jobs/retry/download scoped, another owner's spreadsheet refused); Exports page visible to demo users
+- [x] Personal API keys: Bearer auth on every protected route, keys in Settings for every role, Swagger at `/api/docs` (details in ARCHITECTURE "Identity")
 
 ## Decisions
 
 - Python backend (FastAPI), React + TS frontend; no n8n.
+- API keys: opaque random keys hashed with SHA-256 (not JWT, so they can be revoked), no scopes or expiry yet; managed only from a browser session.
 - Modular monolith, vertical slices, no repositories, outbox events.
 - LLM: DeepSeek (V4.1 Flash, vision-capable) behind `LLMProvider`; verify exact model id in the DeepSeek console.
 - Merge regular features without review; review at checkpoints.
