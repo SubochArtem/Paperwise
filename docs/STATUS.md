@@ -88,7 +88,7 @@ Each milestone ends with a user review checkpoint.
 ### M9 — Self-service for demo users
 Goal (user request): non-admin users get their own dashboard without prices and with the remaining quota, link one Telegram account and one mailbox, export to their own Google Sheet; bot messages go only to the document's owner. Ends with a user review (changes ownership rules).
 - [x] Dashboard: costs hidden from demo users (summary + extraction API return null), remaining-quota tile
-- [ ] Notifications only to owners: demo documents → their owner, organization documents → staff
+- [x] Notifications only to owners: demo documents → their owner, organization documents → staff (`identity.public.active_staff_ids`)
 - [ ] Telegram for demo users: link one chat, intake from the bot owned by the user (quota + daily limit)
 - [ ] One mailbox per demo user (owner on mailboxes, quota, public-host guard)
 - [ ] One Google Sheets target per demo user (owner on targets, export of own documents)

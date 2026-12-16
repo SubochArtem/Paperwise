@@ -58,6 +58,47 @@ async def test_broadcast_goes_to_active_linked_users(
     ]
 
 
+async def test_organization_documents_are_not_sent_to_demo_users(
+    session: AsyncSession, notify: Notify, sender: FakeTelegramSender
+) -> None:
+    await add_link(session, await add_user(session), chat_id=1)
+    await add_link(session, await add_user(session, role="demo"), chat_id=2)
+    document_id = await add_document(session)
+
+    await notify.on_review_required(session, review_required(document_id))
+
+    assert [m.chat_id for m in sender.sent] == [1]
+
+
+async def test_demo_documents_go_only_to_their_owner(
+    session: AsyncSession, notify: Notify, sender: FakeTelegramSender
+) -> None:
+    owner = await add_user(session, role="demo")
+    await add_link(session, await add_user(session), chat_id=1)
+    await add_link(session, owner, chat_id=2)
+    await add_link(session, await add_user(session, role="demo"), chat_id=3)
+    document_id = await add_document(session, owner_id=owner)
+
+    await notify.on_review_required(session, review_required(document_id))
+    await notify.on_extraction_failed(
+        session, ExtractionFailed(document_id=document_id, extraction_id=uuid7(), reason="x")
+    )
+
+    assert [m.chat_id for m in sender.sent] == [2, 2]
+
+
+async def test_demo_owner_gets_outcomes_of_their_telegram_documents(
+    session: AsyncSession, notify: Notify, sender: FakeTelegramSender
+) -> None:
+    owner = await add_user(session, role="demo")
+    await add_link(session, owner, chat_id=2)
+    document_id = await add_document(session, owner_id=owner, source="telegram", source_ref="2:42")
+
+    await notify.on_document_approved(session, approved(document_id, "system"))
+
+    assert [(m.chat_id, m.reply_to_message_id) for m in sender.sent] == [(2, 42)]
+
+
 async def test_telegram_sender_gets_a_reply_to_their_message(
     session: AsyncSession, notify: Notify, sender: FakeTelegramSender
 ) -> None:

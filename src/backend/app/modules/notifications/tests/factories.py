@@ -7,14 +7,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.notifications.models import TelegramLink, TelegramLinkCode
 
 
-async def add_user(session: AsyncSession, *, active: bool = True) -> UUID:
+async def add_user(session: AsyncSession, *, active: bool = True, role: str = "reviewer") -> UUID:
     user_id = uuid7()
     await session.execute(
         text(
             "INSERT INTO identity.users (id, email, password_hash, role, is_active) "
-            "VALUES (:id, :email, 'x', 'reviewer', :active)"
+            "VALUES (:id, :email, 'x', :role, :active)"
         ),
-        {"id": user_id, "email": f"{user_id}@example.com", "active": active},
+        {"id": user_id, "email": f"{user_id}@example.com", "role": role, "active": active},
     )
     return user_id
 
@@ -44,16 +44,18 @@ async def add_document(
     filename: str = "invoice.pdf",
     source: str = "upload",
     source_ref: str | None = None,
+    owner_id: UUID | None = None,
 ) -> UUID:
     document_id = uuid7()
     await session.execute(
         text(
-            "INSERT INTO documents.documents (id, file_key, file_hash, filename, mime_type, "
-            "size_bytes, source, source_ref, status) VALUES (:id, :key, :hash, :filename, "
-            "'application/pdf', 1, :source, :source_ref, 'received')"
+            "INSERT INTO documents.documents (id, owner_id, file_key, file_hash, filename, "
+            "mime_type, size_bytes, source, source_ref, status) VALUES (:id, :owner_id, :key, "
+            ":hash, :filename, 'application/pdf', 1, :source, :source_ref, 'received')"
         ),
         {
             "id": document_id,
+            "owner_id": owner_id,
             "key": f"files/{document_id}",
             "hash": document_id.hex + document_id.hex,
             "filename": filename,

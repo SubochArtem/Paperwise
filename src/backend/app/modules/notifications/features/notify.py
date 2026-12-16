@@ -26,9 +26,11 @@ type Render = Callable[[Texts, str], str]
 class Notify:
     """Event consumers that send Telegram messages.
 
-    Broadcasts go to every linked active user; the sender of a Telegram document gets them as a
-    reply to their message. Outcomes of a Telegram document go to its sender only. A failed send
-    is retried by the outbox for the whole event, so a broadcast may reach some chats twice.
+    Messages about a document go only to its owner: a demo user's document to that user, an
+    organization's document to the staff. Broadcasts go to every such linked active user; the
+    sender of a Telegram document gets them as a reply to their message. Outcomes of a Telegram
+    document go to its sender only. A failed send is retried by the outbox for the whole event,
+    so a broadcast may reach some chats twice.
     """
 
     def __init__(self, sender: TelegramSender | None, app_base_url: str) -> None:
@@ -130,8 +132,15 @@ class Notify:
         query = select(TelegramLink).order_by(TelegramLink.chat_id)
         if not broadcast and origin is not None:
             query = query.where(TelegramLink.chat_id == origin.chat_id)
+        if document.owner_id is not None:
+            query = query.where(TelegramLink.user_id == document.owner_id)
         links = list(await session.scalars(query))
-        active = await identity.active_user_ids(session, {link.user_id for link in links})
+        user_ids = {link.user_id for link in links}
+        active = (
+            await identity.active_staff_ids(session, user_ids)
+            if document.owner_id is None
+            else await identity.active_user_ids(session, user_ids)
+        )
         for link in links:
             if link.user_id not in active:
                 continue

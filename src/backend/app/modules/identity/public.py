@@ -20,6 +20,7 @@ __all__ = [
     "CurrentUserDep",
     "DocumentQuotaExceededError",
     "Role",
+    "active_staff_ids",
     "active_user_ids",
     "current_user",
     "owner_scope",
@@ -47,6 +48,15 @@ async def active_user_ids(session: AsyncSession, ids: Collection[UUID]) -> set[U
     if not ids:
         return set()
     found = await session.scalars(select(User.id).where(User.id.in_(ids), User.is_active))
+    return set(found)
+
+
+async def active_staff_ids(session: AsyncSession, ids: Collection[UUID]) -> set[UUID]:
+    if not ids:
+        return set()
+    found = await session.scalars(
+        select(User.id).where(User.id.in_(ids), User.is_active, User.role != Role.DEMO)
+    )
     return set(found)
 
 
