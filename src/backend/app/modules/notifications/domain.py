@@ -1,6 +1,7 @@
 import secrets
 from dataclasses import dataclass
 from datetime import timedelta
+from enum import StrEnum
 from typing import Literal
 from uuid import UUID
 
@@ -10,6 +11,15 @@ LINK_CODE_TTL = timedelta(minutes=15)
 MAX_REASON_LENGTH = 300
 # Telegram deep-link payloads allow up to 64 chars of [A-Za-z0-9_-].
 MAX_LINK_CODE_LENGTH = 64
+
+
+class NotificationKind(StrEnum):
+    REVIEW_REQUIRED = "review_required"
+    EXTRACTION_FAILED = "extraction_failed"
+    EXPORT_FAILED = "export_failed"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    CONTRACT_EXPIRING = "contract_expiring"
 
 
 @dataclass(frozen=True)

@@ -7,7 +7,7 @@ from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.documents.access import can_see, ids_owned_by
-from app.modules.documents.domain import DocumentSource, DocumentStatus
+from app.modules.documents.domain import DocumentSource, DocumentStatus, uploaded_via_api_by
 from app.modules.documents.features.change_status import change_status
 from app.modules.documents.features.upload_document import (
     DemoDailyLimitError,
@@ -52,6 +52,8 @@ class DocumentInfo:
     status: DocumentStatus
     source_ref: str | None
     created_at: datetime
+    # Set for documents sent with a personal API key.
+    api_uploader_id: UUID | None
 
 
 async def get_document(session: AsyncSession, document_id: UUID) -> DocumentInfo | None:
@@ -95,6 +97,7 @@ def _info(document: Document) -> DocumentInfo:
         status=DocumentStatus(document.status),
         source_ref=document.source_ref,
         created_at=document.created_at,
+        api_uploader_id=uploaded_via_api_by(document.source, document.source_ref),
     )
 
 

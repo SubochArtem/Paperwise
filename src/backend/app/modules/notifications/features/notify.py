@@ -28,9 +28,11 @@ class Notify:
 
     Messages about a document go only to its owner: a demo user's document to that user, an
     organization's document to the staff. Broadcasts go to every such linked active user; the
-    sender of a Telegram document gets them as a reply to their message. Outcomes of a Telegram
-    document go to its sender only. A failed send is retried by the outbox for the whole event,
-    so a broadcast may reach some chats twice.
+    sender of a Telegram document gets them as a reply to their message. Outcomes (approved,
+    rejected) go only to whoever sent the document through Telegram or with an API key; web and
+    email uploads get none, their users see the outcome in the app. Muted kinds are skipped.
+    A failed send is retried by the outbox for the whole event, so a broadcast may reach some
+    chats twice.
     """
 
     def __init__(self, sender: TelegramSender | None, app_base_url: str) -> None:
@@ -42,6 +44,7 @@ class Notify:
         await self._deliver(
             session,
             event.document_id,
+            domain.NotificationKind.REVIEW_REQUIRED,
             broadcast=True,
             render_text=lambda t, name: with_link(
                 render(t.review_required, filename=name), url, t.open_review
@@ -53,6 +56,7 @@ class Notify:
         await self._deliver(
             session,
             event.document_id,
+            domain.NotificationKind.EXTRACTION_FAILED,
             broadcast=True,
             render_text=lambda t, name: with_link(
                 render(t.extraction_failed, filename=name, reason=event.reason),
@@ -66,6 +70,7 @@ class Notify:
         await self._deliver(
             session,
             event.document_id,
+            domain.NotificationKind.EXPORT_FAILED,
             broadcast=True,
             render_text=lambda t, name: with_link(
                 render(t.export_failed, filename=name, reason=event.error), url, t.open_exports
@@ -78,6 +83,7 @@ class Notify:
         await self._deliver(
             session,
             event.document_id,
+            domain.NotificationKind.APPROVED,
             broadcast=False,
             render_text=lambda t, name: with_link(
                 render(t.approved_auto if auto else t.approved_reviewed, filename=name),
@@ -91,6 +97,7 @@ class Notify:
         await self._deliver(
             session,
             event.document_id,
+            domain.NotificationKind.REJECTED,
             broadcast=False,
             render_text=lambda t, name: with_link(
                 render(t.rejected, filename=name, reason=event.reason), url, t.open_document
@@ -109,10 +116,22 @@ class Notify:
             )
             return with_link(text, url, t.open_contract)
 
-        await self._deliver(session, event.document_id, broadcast=True, render_text=render_text)
+        await self._deliver(
+            session,
+            event.document_id,
+            domain.NotificationKind.CONTRACT_EXPIRING,
+            broadcast=True,
+            render_text=render_text,
+        )
 
     async def _deliver(
-        self, session: AsyncSession, document_id: UUID, *, broadcast: bool, render_text: Render
+        self,
+        session: AsyncSession,
+        document_id: UUID,
+        kind: domain.NotificationKind,
+        *,
+        broadcast: bool,
+        render_text: Render,
     ) -> None:
         log = logger.bind(document_id=str(document_id))
         if self._sender is None:
@@ -126,12 +145,18 @@ class Notify:
             if document.source == documents.DocumentSource.TELEGRAM
             else None
         )
-        if not broadcast and origin is None:
+        if not broadcast and origin is None and document.api_uploader_id is None:
             return
 
-        query = select(TelegramLink).order_by(TelegramLink.chat_id)
+        query = (
+            select(TelegramLink)
+            .where(~TelegramLink.muted.contains([kind.value]))
+            .order_by(TelegramLink.chat_id)
+        )
         if not broadcast and origin is not None:
             query = query.where(TelegramLink.chat_id == origin.chat_id)
+        elif not broadcast:
+            query = query.where(TelegramLink.user_id == document.api_uploader_id)
         if document.owner_id is not None:
             query = query.where(TelegramLink.user_id == document.owner_id)
         links = list(await session.scalars(query))

@@ -1,6 +1,7 @@
 import hashlib
 from enum import StrEnum
 from pathlib import PurePosixPath, PureWindowsPath
+from uuid import UUID
 
 MAX_FILENAME_LENGTH = 255
 DEFAULT_FILENAME = "document"
@@ -57,6 +58,16 @@ class DocumentSource(StrEnum):
     EMAIL = "email"
     TELEGRAM = "telegram"
     API = "api"
+
+
+def uploaded_via_api_by(source: str, source_ref: str | None) -> UUID | None:
+    """The user whose API key sent the document; its id is kept as the source reference."""
+    if source != DocumentSource.API or source_ref is None:
+        return None
+    try:
+        return UUID(source_ref)
+    except ValueError:
+        return None
 
 
 _SIGNATURES: tuple[tuple[bytes, str], ...] = (

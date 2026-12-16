@@ -10,7 +10,7 @@ from app.modules.documents.domain import DocumentSource
 from app.modules.documents.features import upload_document
 from app.modules.documents.features.upload_document import receive_document
 from app.modules.documents.models import Document, StatusHistory
-from app.modules.documents.tests.conftest import MAX_UPLOAD_BYTES
+from app.modules.documents.tests.conftest import ADMIN, MAX_UPLOAD_BYTES
 from app.modules.documents.tests.fakes import InMemoryFileStorage
 from app.shared.outbox import OutboxMessage
 
@@ -52,7 +52,9 @@ async def test_upload_stores_file_and_publishes_event(
     assert events[0].payload["file_key"] == document.file_key
 
 
-async def test_upload_with_an_api_key_is_marked_as_api(client: AsyncClient) -> None:
+async def test_upload_with_an_api_key_is_marked_as_api(
+    client: AsyncClient, session: AsyncSession
+) -> None:
     response = await client.post(
         "/api/documents",
         files={"file": ("invoice.pdf", PDF, "application/pdf")},
@@ -61,6 +63,9 @@ async def test_upload_with_an_api_key_is_marked_as_api(client: AsyncClient) -> N
 
     assert response.status_code == 201
     assert response.json()["source"] == "api"
+    document = await session.get(Document, response.json()["id"])
+    assert document is not None
+    assert document.source_ref == str(ADMIN.id)
 
 
 async def test_same_file_returns_existing_document(

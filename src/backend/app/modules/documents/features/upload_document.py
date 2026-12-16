@@ -221,6 +221,7 @@ async def upload_document(
             data,
             filename=file.filename,
             source=DocumentSource.API if via_api_key else DocumentSource.UPLOAD,
+            source_ref=str(user.id) if via_api_key else None,
         )
     except DocumentQuotaExceededError:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Document quota is used up") from None

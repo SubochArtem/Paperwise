@@ -17,5 +17,5 @@ async def get_telegram_status(
     return TelegramStatus(
         enabled=settings.telegram_enabled,
         bot_username=settings.telegram_bot_username,
-        link=TelegramLinkInfo(username=link.username, linked_at=link.linked_at) if link else None,
+        link=TelegramLinkInfo.from_model(link) if link else None,
     )

@@ -163,6 +163,42 @@ async def test_outcomes_go_only_to_the_telegram_sender(
     ]
 
 
+async def test_outcomes_of_api_documents_go_to_the_key_owner(
+    session: AsyncSession, notify: Notify, sender: FakeTelegramSender
+) -> None:
+    uploader = await add_user(session)
+    await add_link(session, await add_user(session), chat_id=1)
+    await add_link(session, uploader, chat_id=2)
+    document_id = await add_document(session, source="api", source_ref=str(uploader))
+
+    await notify.on_document_approved(session, approved(document_id, "system"))
+    await notify.on_review_required(session, review_required(document_id))
+
+    assert [(m.chat_id, m.reply_to_message_id) for m in sender.sent] == [
+        (2, None),
+        (1, None),
+        (2, None),
+    ]
+    assert "approved automatically" in sender.sent[0].text
+
+
+async def test_muted_kinds_are_not_sent(
+    session: AsyncSession, notify: Notify, sender: FakeTelegramSender
+) -> None:
+    quiet = await add_link(session, await add_user(session), chat_id=1)
+    quiet.muted = ["review_required"]
+    await add_link(session, await add_user(session), chat_id=2)
+    await session.flush()
+    document_id = await add_document(session)
+
+    await notify.on_review_required(session, review_required(document_id))
+    await notify.on_extraction_failed(
+        session, ExtractionFailed(document_id=document_id, extraction_id=uuid7(), reason="x")
+    )
+
+    assert [m.chat_id for m in sender.sent] == [2, 1, 2]
+
+
 async def test_unlinked_sender_gets_no_outcome(
     session: AsyncSession, notify: Notify, sender: FakeTelegramSender
 ) -> None:

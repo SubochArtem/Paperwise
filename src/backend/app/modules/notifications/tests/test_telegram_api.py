@@ -88,3 +88,20 @@ async def test_status_shows_link_and_unlink_removes_it(
     assert response.status_code == 204
     assert await session.get(TelegramLink, user_id) is None
     assert (await client.delete("/api/telegram/link")).status_code == 204
+
+
+async def test_preferences_mute_kinds_of_a_linked_chat(
+    client: AsyncClient, session: AsyncSession, user_id: UUID
+) -> None:
+    body = {"muted": ["approved", "review_required", "approved"]}
+    assert (await client.put("/api/telegram/preferences", json=body)).status_code == 404
+
+    await add_link(session, user_id, chat_id=555)
+    response = await client.put("/api/telegram/preferences", json=body)
+
+    assert response.status_code == 200
+    assert response.json()["muted"] == ["approved", "review_required"]
+    status = (await client.get("/api/telegram")).json()
+    assert status["link"]["muted"] == ["approved", "review_required"]
+    bad = await client.put("/api/telegram/preferences", json={"muted": ["spam"]})
+    assert bad.status_code == 422

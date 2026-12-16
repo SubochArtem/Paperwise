@@ -1,3 +1,5 @@
+from uuid import uuid7
+
 import pytest
 
 from app.modules.documents import domain
@@ -98,3 +100,12 @@ def test_forbidden_transitions(from_status: S, to_status: S) -> None:
 @pytest.mark.parametrize("status", list(S))
 def test_no_transition_back_to_received(status: S) -> None:
     assert not domain.can_transition(status, S.RECEIVED)
+
+
+def test_api_uploader_is_read_from_the_source_reference() -> None:
+    user_id = uuid7()
+
+    assert domain.uploaded_via_api_by("api", str(user_id)) == user_id
+    assert domain.uploaded_via_api_by("api", None) is None
+    assert domain.uploaded_via_api_by("api", "garbage") is None
+    assert domain.uploaded_via_api_by("telegram", str(user_id)) is None
