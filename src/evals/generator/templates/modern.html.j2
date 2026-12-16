@@ -26,6 +26,7 @@
   <td colspan="2"><div class="k">{{ labels.buyer }}</div><b>{{ buyer.name }}</b><br>{{ buyer.address }}{% if buyer.tax_id %}<br>{{ tax_id_label }}: {{ buyer.tax_id }}{% endif %}</td>
   <td><div class="k">{{ labels.currency.format(currency=currency) }}</div></td>
 </tr></table>
+{% if basis %}<p>{{ basis[0] }}: {{ basis[1] }}</p>{% endif %}
 <table class="lines">
   <thead><tr>
     <th>{{ labels.row }}</th><th>{{ labels.description }}</th>

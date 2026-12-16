@@ -242,3 +242,14 @@ def format_date(value: date, profile: Profile, style: int) -> str:
             return f"{value.day} {month[:3]} {value.year}"
         case _:
             return f"{month} {value.day}, {value.year}"
+
+
+def contract_date(value: date, style: int) -> str:
+    """Russian contract-style dates; style 2 is the plain form used in "Основание" fields."""
+    match style % 3:
+        case 0:
+            return f"{value:%d.%m.%Y} г."
+        case 1:
+            return f"«{value.day:02d}» {_MONTHS['ru'][value.month - 1]} {value.year} г."
+        case _:
+            return f"{value:%d.%m.%Y}"

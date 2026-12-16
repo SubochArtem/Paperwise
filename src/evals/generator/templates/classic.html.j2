@@ -19,6 +19,7 @@
       <td><b>{{ supplier.name }}</b>, {{ tax_id_label }} {{ supplier.tax_id }}, {{ supplier.address }}</td></tr>
   <tr><td>{{ labels.buyer }}:</td>
       <td><b>{{ buyer.name }}</b>{% if buyer.tax_id %}, {{ tax_id_label }} {{ buyer.tax_id }}{% endif %}, {{ buyer.address }}</td></tr>
+  {% if basis %}<tr><td>{{ basis[0] }}:</td><td>{{ basis[1] }}</td></tr>{% endif %}
 </table>
 <table class="lines">
   <thead><tr>

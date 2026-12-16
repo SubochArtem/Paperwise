@@ -14,6 +14,7 @@ from generator.model import Invoice, LineColumn, Party
 from generator.profiles import (
     CURRENCY_LABELS,
     Profile,
+    contract_date,
     format_date,
     format_money,
     format_number,
@@ -271,8 +272,56 @@ def _cell(column: LineColumn, value: Any, profile: Profile) -> str:
             return format_number(value, profile)
 
 
+_CONTRACT_KINDS = {
+    "invoice": ("Договор", "Договор поставки", "Договор купли-продажи"),
+    "act": (
+        "Договор",
+        "Договор оказания услуг",
+        "Договор подряда",
+        "Договор возмездного оказания услуг",
+    ),
+    "upd": ("Договор", "Договор поставки"),
+    "waybill": ("Договор поставки", "Договор"),
+}
+_BASIS_LABELS = {
+    "upd": ("Основание передачи (сдачи) / получения (приемки)", "Основание передачи"),
+}
+_TITLE_PREFIXES = ("по договору", "к договору")
+# Templates without a printed title (the band shows only the word "Invoice").
+_NO_TITLE = frozenset({"modern"})
+
+
+def reference_context(
+    invoice: Invoice, template: InvoiceTemplate, rng: random.Random
+) -> dict[str, Any]:
+    """Prints the invoice's contract reference where real documents put it: an "Основание"
+    row, the title or a sentence of the text. Overrides of `invoice_context` keys."""
+    if invoice.contract_number is None or invoice.contract_date is None:
+        return {}
+    sign = rng.choice(("№ ", "№ ", "№", "N "))
+    signed = contract_date(invoice.contract_date, rng.randrange(3))
+    reference = f"{sign}{invoice.contract_number} от {signed}"
+    placements = ["basis", "basis", "text"]
+    if template.name not in _NO_TITLE:
+        placements.append("title")
+    match rng.choice(placements):
+        case "basis":
+            kind = rng.choice(_CONTRACT_KINDS[template.doc_type])
+            label = rng.choice(_BASIS_LABELS.get(template.doc_type, ("Основание",)))
+            return {"basis": (label, f"{kind} {reference}")}
+        case "title":
+            return {"title_suffix": f" {rng.choice(_TITLE_PREFIXES)} {reference}"}
+        case _:
+            verb = "Услуги оказаны" if template.doc_type == "act" else "Поставка осуществляется"
+            return {"note": f"{verb} по договору {reference}."}
+
+
 def invoice_context(
-    invoice: Invoice, template: InvoiceTemplate, profile: Profile, rng: random.Random
+    invoice: Invoice,
+    template: InvoiceTemplate,
+    profile: Profile,
+    rng: random.Random,
+    reference: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     labels = LABELS[profile.language] | dict(template.labels)
     date_style = rng.randrange(2)
@@ -302,11 +351,16 @@ def invoice_context(
         totals.append((labels["vat_any"], money(invoice.vat_total)))
     totals.append((labels["total"], money(invoice.gross_total)))
 
+    reference = reference or {}
+    if note := reference.get("note"):
+        header_labels["thanks"] = f"{note} {labels['thanks']}"
+    title = labels["title"].format(number=invoice.number, date=fmt_date(invoice.issue_date))
     return {
         "lang": profile.language,
         "labels": header_labels,
         "style": _style(rng),
-        "title": labels["title"].format(number=invoice.number, date=fmt_date(invoice.issue_date)),
+        "title": title + reference.get("title_suffix", ""),
+        "basis": reference.get("basis"),
         "number": invoice.number,
         "issue_date": fmt_date(invoice.issue_date),
         "due_date": fmt_date(invoice.due_date) if invoice.due_date else None,

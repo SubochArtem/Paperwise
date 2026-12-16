@@ -72,6 +72,8 @@ class Invoice:
     vat_total: Decimal | None  # None: the invoice is exempt from VAT
     gross_total: Decimal
     defects: list[Defect] = field(default_factory=list)
+    contract_number: str | None = None
+    contract_date: date | None = None
 
     @property
     def vat_rates(self) -> set[Decimal | None]:
@@ -122,4 +124,6 @@ def invoice_truth(invoice: Invoice, columns: tuple[LineColumn, ...]) -> dict[str
         "net_total": _amount(invoice.net_total),
         "vat_total": _amount(invoice.vat_total),
         "gross_total": _amount(invoice.gross_total),
+        "contract_number": invoice.contract_number,
+        "contract_date": invoice.contract_date.isoformat() if invoice.contract_date else None,
     }
