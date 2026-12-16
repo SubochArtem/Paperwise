@@ -111,9 +111,18 @@ Link a chat from Settings with a one-time link, then send invoices to the bot as
 
 ![Telegram bot](docs/screenshots/telegram-bot.png)
 
+### API access
+
+Connect your own systems and scripts: create a personal API key in Settings → API keys and send it as `Authorization: Bearer pw_...`. A key acts as its owner, with the same access, data and document quota; it is shown once, can be revoked at any time, and cannot create other keys. The interactive API reference is at `/api/docs`.
+
+```bash
+curl -H "Authorization: Bearer $PAPERWISE_API_KEY" -F file=@invoice.pdf https://<host>/api/documents
+curl -H "Authorization: Bearer $PAPERWISE_API_KEY" https://<host>/api/documents/<id>
+```
+
 ### Settings
 
-Settings cover supplier memory, Telegram, mailboxes and export targets; demo users see only their own Telegram and mailbox. Supplier memory re-reads a document from a known supplier with that supplier's previously approved invoices as examples.
+Settings cover supplier memory, Telegram, mailboxes, export targets and API keys; demo users see only their own Telegram, mailbox and API keys. Supplier memory re-reads a document from a known supplier with that supplier's previously approved invoices as examples.
 
 ![Settings](docs/screenshots/en/13-settings.png)
 
