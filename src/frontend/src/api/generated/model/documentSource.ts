@@ -12,4 +12,5 @@ export const DocumentSource = {
   upload: 'upload',
   email: 'email',
   telegram: 'telegram',
+  api: 'api',
 } as const;

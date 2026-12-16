@@ -96,7 +96,7 @@ export const en = {
       exported: 'Exported',
       failed: 'Failed',
     },
-    source: { upload: 'Upload', email: 'Email', telegram: 'Telegram' },
+    source: { upload: 'Upload', email: 'Email', telegram: 'Telegram', api: 'API' },
     filter: { label: 'Status filter', all: 'All' },
     rerun: { action: 'Rerun', failed: 'Could not rerun' },
     pagination: {
@@ -453,11 +453,70 @@ export const en = {
     supplierMemoryHint:
       'For a known supplier, read the document again with its previously approved invoices as examples. More accurate, but about twice the cost and time per document.',
   },
+  apiDocs: {
+    title: 'API documentation',
+    intro:
+      'Send documents to Paperwise from your own systems and get the extracted data back. Every request acts as you: the same documents, the same limits.',
+    swagger: 'Full reference with request and response schemas (Swagger)',
+    auth: {
+      title: 'Authentication',
+      text: 'Create a personal key and send it in the Authorization: Bearer header of every request.',
+      settings: 'Create a key in Settings',
+      quota:
+        'GET /api/quota shows how many documents you can still upload. Sending a file you have already uploaded is free and returns the existing document.',
+    },
+    quickstart: {
+      title: 'Quick start',
+      upload:
+        'Upload a PDF, PNG or JPEG. The answer is the new document (201) or the existing one if the file was already sent (200). Documents sent with a key have the source “api”.',
+      status: 'Check the status until processing finishes; the answer also contains the history.',
+      data: 'Get the extracted fields and the validation issues.',
+      review:
+        'If the document needs review, approve it with the corrected data or reject it with a reason.',
+      poll: 'Or fetch everything that changed since your last check, filtered by status and source.',
+    },
+    endpointsTitle: 'Endpoints',
+    groups: {
+      account: 'Account',
+      documents: 'Documents',
+      results: 'Results',
+      review: 'Review',
+    },
+    endpoints: {
+      quota: 'Document limit: limit, used, remaining (unlimited for staff).',
+      me: 'Who the key belongs to: email, role, quota.',
+      upload: 'Upload a file as multipart form field “file”.',
+      list: 'List documents, newest first. Filters: status, source (upload, email, telegram, api), updated_since; paging: limit, offset.',
+      get: 'Document with status and status history.',
+      file: 'Original file.',
+      extraction: 'Extracted data of the latest attempt: invoice or contract fields.',
+      issues: 'Validation result: decision and issues found.',
+      rerun: 'Run extraction again, e.g. after a failure.',
+      review: 'Review of the document, if it needs one.',
+      approve:
+        'Approve with the data to keep: {"invoice": {...}} or {"contract": {...}}, optionally counterparty_id.',
+      reject: 'Reject with a reason: {"reason": "..."}.',
+    },
+    statusesTitle: 'Document statuses',
+    statusesText:
+      'A new document is received, then extracted and validated. Clean documents are approved automatically, the rest wait for review.',
+    errorsTitle: 'Errors',
+    errorsText: 'Errors come as JSON with a “detail” field.',
+    errors: {
+      unauthorized: 'Missing, invalid or revoked key.',
+      forbidden: 'Document limit is used up, or the action is not available in the demo.',
+      notFound: 'No such document, or it belongs to someone else.',
+      tooLarge: 'File is too large.',
+      unsupported: 'Not a PDF, PNG or JPEG.',
+      invalid: 'Empty file or invalid parameters.',
+      dailyLimit: 'Demo daily limit for all users is reached, try tomorrow.',
+    },
+  },
   apiKeys: {
     title: 'API keys',
     description:
       'Connect your own systems and scripts to Paperwise: send the key in the Authorization: Bearer header. A key acts as you, with the same access and document limit.',
-    docs: 'API reference',
+    docs: 'API documentation',
     name: 'Key name',
     namePlaceholder: 'e.g. Accounting script',
     create: 'Create key',

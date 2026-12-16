@@ -93,6 +93,7 @@ export * from './penaltyInput';
 export * from './penaltyInputPeriod';
 export * from './penaltyOutput';
 export * from './penaltyOutputPeriod';
+export * from './quotaStatus';
 export * from './readinessResponse';
 export * from './readinessResponseStatus';
 export * from './rejectRequest';

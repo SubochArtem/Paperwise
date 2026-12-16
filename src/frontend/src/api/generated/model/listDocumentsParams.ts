@@ -4,10 +4,14 @@
  * Paperwise
  * OpenAPI spec version: 0.1.0
  */
+import type { DocumentSource } from './documentSource';
 import type { DocumentStatus } from './documentStatus';
 
 export type ListDocumentsParams = {
   status?: DocumentStatus[] | null;
+  source?: DocumentSource[] | null;
+  /** Only documents changed at or after this time (ISO 8601) */
+  updated_since?: string | null;
   /**
    * @minimum 1
    * @maximum 200

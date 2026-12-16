@@ -155,6 +155,46 @@
         ]
       }
     },
+    "/api/quota": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Get Quota",
+        "description": "Documents the caller may still upload; duplicates of their own files are free.",
+        "operationId": "get_quota",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
     "/api/auth/options": {
       "get": {
         "tags": [
@@ -431,6 +471,44 @@
               ],
               "title": "Status"
             }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentSource"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only documents changed at or after this time (ISO 8601)",
+              "title": "Updated Since"
+            },
+            "description": "Only documents changed at or after this time (ISO 8601)"
           },
           {
             "name": "limit",
@@ -4190,7 +4268,8 @@
         "enum": [
           "upload",
           "email",
-          "telegram"
+          "telegram",
+          "api"
         ],
         "title": "DocumentSource"
       },
@@ -6261,6 +6340,55 @@
         },
         "type": "object",
         "title": "Penalty"
+      },
+      "QuotaStatus": {
+        "properties": {
+          "unlimited": {
+            "type": "boolean",
+            "title": "Unlimited"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unlimited",
+          "limit",
+          "used",
+          "remaining"
+        ],
+        "title": "QuotaStatus"
       },
       "ReadinessResponse": {
         "properties": {

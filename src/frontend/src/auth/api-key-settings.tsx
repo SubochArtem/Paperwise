@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Copy, KeyRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -49,9 +50,9 @@ export function ApiKeySettings() {
         <h2 className="text-lg font-semibold">{t('apiKeys.title')}</h2>
         <p className="text-sm text-muted-foreground">
           {t('apiKeys.description')}{' '}
-          <a className="underline" href="/api/docs" target="_blank" rel="noreferrer">
+          <Link className="underline" to="/developers">
             {t('apiKeys.docs')}
-          </a>
+          </Link>
         </p>
       </div>
       <form

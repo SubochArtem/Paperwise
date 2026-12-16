@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ApiKeyInfo } from '@/api/generated/model'
@@ -66,6 +66,17 @@ describe('API key settings', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Done' }))
     expect(screen.queryByText(KEY)).not.toBeInTheDocument()
+  })
+
+  it('links to the API documentation', async () => {
+    stubKeys([])
+    const { router } = renderApp('/settings')
+
+    await userEvent.click(await screen.findByRole('link', { name: 'API documentation' }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/developers')
+    })
   })
 
   it('revokes a key after confirmation', async () => {
