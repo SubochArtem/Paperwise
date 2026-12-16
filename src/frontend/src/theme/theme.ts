@@ -2,7 +2,7 @@ export type Theme = 'light' | 'dark' | 'system'
 
 export const themes: readonly Theme[] = ['light', 'dark', 'system']
 
-// Keep in sync with the inline script in index.html that applies the theme before first paint.
+// Keep in sync with public/theme-init.js, which applies the theme before first paint.
 export const THEME_STORAGE_KEY = 'paperwise-theme'
 
 export function readStoredTheme(): Theme {
