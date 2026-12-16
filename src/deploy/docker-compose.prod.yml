@@ -15,6 +15,10 @@ x-backend: &backend
     APP_BASE_URL: https://${SITE_ADDRESS}
     SENTRY_RELEASE: ${IMAGE_TAG:-latest}
     SENTRY_AGENT_HINTS: "0"
+  volumes:
+    # Key files that are not env values, e.g. the Google service account key
+    # (GOOGLE_SERVICE_ACCOUNT_FILE=/run/secrets/paperwise/google-sa.json in .env).
+    - ./secrets:/run/secrets/paperwise:ro
   restart: unless-stopped
   depends_on:
     postgres: {condition: service_healthy}
