@@ -4,6 +4,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.routing import APIRoute
 
+from app.counterparty_access import RegistryCounterpartyAccess
 from app.infrastructure.google_sign_in import open_google_sign_in
 from app.infrastructure.redis_rate_limiter import open_redis_rate_limiter
 from app.infrastructure.s3 import open_s3_storage
@@ -73,6 +74,7 @@ def create_app(
     app.state.file_storage = file_storage
     app.state.pg_listener = pg_listener
     app.state.google_sign_in = None
+    app.state.counterparty_access = RegistryCounterpartyAccess()
 
     api = APIRouter(prefix="/api")
     api.include_router(health.router)

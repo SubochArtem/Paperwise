@@ -29,7 +29,11 @@ class ApprovedSupplierExamples:
         if match is None or match.tax_id_conflict:
             return []
         approved, total = await review.approved_documents_for_counterparty(
-            session, match.counterparty_id, limit=SUPPLIER_MEMORY_EXAMPLE_COUNT, offset=0
+            session,
+            match.counterparty_id,
+            document.owner_id,
+            limit=SUPPLIER_MEMORY_EXAMPLE_COUNT,
+            offset=0,
         )
         if total < SUPPLIER_MEMORY_MIN_APPROVED:
             return []

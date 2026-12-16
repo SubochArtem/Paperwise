@@ -1377,7 +1377,7 @@
             "description": "Review is already completed"
           },
           "422": {
-            "description": "Body does not match the document type"
+            "description": "Body does not match the document type or the counterparty is unknown"
           }
         }
       }

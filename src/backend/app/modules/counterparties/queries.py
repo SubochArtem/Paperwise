@@ -27,7 +27,7 @@ async def get_or_404(
     session: AsyncSession, user: CurrentUser, counterparty_id: UUID
 ) -> Counterparty:
     counterparty = await session.get(Counterparty, counterparty_id)
-    if counterparty is None or not (sees_all_data(user) or counterparty.owner_id == user.id):
+    if counterparty is None or not visible_to(user, counterparty):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Counterparty not found")
     return counterparty
 
@@ -47,3 +47,7 @@ async def ensure_tax_id_free(
         raise HTTPException(
             status.HTTP_409_CONFLICT, "A counterparty with this tax ID already exists"
         )
+
+
+def visible_to(user: CurrentUser, counterparty: Counterparty) -> bool:
+    return sees_all_data(user) or counterparty.owner_id == user.id
