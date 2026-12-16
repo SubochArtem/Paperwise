@@ -120,6 +120,7 @@ Fix, in priority order (✔ = reproduced on prod):
 ## Decisions
 
 - Python backend (FastAPI), React + TS frontend; no n8n.
+- CI logs in to Docker Hub (`DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` repo secrets, read-only token) before backend tests: anonymous pulls of testcontainers images hit the rate limit on shared runners.
 - API keys: opaque random keys hashed with SHA-256 (not JWT, so they can be revoked), no scopes or expiry yet; managed only from a browser session.
 - Modular monolith, vertical slices, no repositories, outbox events.
 - LLM: DeepSeek (V4.1 Flash, vision-capable) behind `LLMProvider`; verify exact model id in the DeepSeek console.
