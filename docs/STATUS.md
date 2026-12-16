@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- Items 1–4 merged (#29, #30). Item 6 on `fix/review-counterparty-owner` (checkpoint: new review → counterparties port). Next: item 7, then 9, 10, 11, 5, 8.
+- Items 1–4, 6, 7 merged (#29–#31, this PR). Next: item 9, then 10, 11, 5, 8.
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -107,7 +107,7 @@ Fix, in priority order (✔ = reproduced on prod):
 - [x] 4. Login throttling in Redis: 30 attempts per IP and 10 failures per email per 15 min → `429 too_many_login_attempts` before argon2 (UI says so); uvicorn takes the client IP from Caddy's `X-Forwarded-For`. Checked locally with real Redis. Not done: IPv6 /64 grouping (the VM has no public IPv6).
 - [ ] 5. A demo user's own IMAP server can stall or kill the worker: slow trickle under the 30 s socket timeout blocks sequential polling, arq timeout does not stop the `to_thread` thread; huge literals are read fully into memory (size check after download). The worker also dispatches the outbox, so the whole pipeline stops. Overall deadline per mailbox, cap bytes per message, poll mailboxes concurrently/isolated. Not reproduced on prod on purpose.
 - [x] 6. Approve checks the linked `counterparty_id` is visible to the reviewer (422 `Counterparty not found`) through review's `CounterpartyAccess` port; counterparty history and supplier memory list only documents of the registry's owner. Checked locally against the real API.
-- [ ] 7. ✔ `168.63.129.16` (Azure WireServer) passes `is_public_ip`; ports are limited to 143/993 for demo, but webhooks (admin) have no port limit. Add it to a blocklist in `shared/network.py`.
+- [x] 7. `is_public_ip` refuses `168.63.129.16` (Azure WireServer) via `BLOCKED_NETWORKS` in `shared/network.py`, also when embedded in IPv4-mapped, NAT64 (`64:ff9b::/96`, Python counts it global) or IPv4-compatible IPv6. Covers IMAP and webhooks.
 - [ ] 8. Demo users can write to any spreadsheet shared with the service account if they know its id (only ids used by another owner are refused; no unique index → TOCTOU). Consider a unique index on spreadsheet id; writes are `RAW`, no read-back.
 - [ ] 9. Caddy sends no security headers: add HSTS, `X-Frame-Options: DENY` / CSP `frame-ancestors 'none'` (clickjacking on Approve), `Referrer-Policy`, a basic CSP for the SPA.
 - [ ] 10. Sessions cannot be revoked: logout only deletes the cookie, JWT lives 12 h, password change does not invalidate. Add a per-user token version (bumped on logout-all / password change).
