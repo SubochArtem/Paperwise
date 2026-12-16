@@ -1,2 +1,2 @@
 {% extends "_document.html.j2" %}
-{% block extra %}<tr><td>Основание:</td><td>Договор поставки</td></tr>{% endblock %}
+{% block extra %}{% if not basis %}<tr><td>Основание:</td><td>Договор поставки</td></tr>{% endif %}{% endblock %}

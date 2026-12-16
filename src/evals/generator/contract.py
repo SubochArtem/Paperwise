@@ -9,7 +9,7 @@ from faker import Faker
 
 from generator import tax_ids
 from generator.model import CENT
-from generator.profiles import _MONTHS, Profile, format_money
+from generator.profiles import Profile, contract_date, format_money
 from generator.render import LABELS, _style
 
 
@@ -390,12 +390,6 @@ def _percent(value: Decimal) -> str:
 
 def _days(n: int, rng: random.Random) -> str:
     return f"{n} ({_DAY_WORDS[n]})" if rng.random() < 0.6 else str(n)
-
-
-def contract_date(value: date, style: int) -> str:
-    if style == 0:
-        return f"{value:%d.%m.%Y} г."
-    return f"«{value.day:02d}» {_MONTHS['ru'][value.month - 1]} {value.year} г."
 
 
 def _roles(kind: Kind) -> dict[str, str]:

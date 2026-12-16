@@ -27,11 +27,12 @@ from generator.render import (
     InvoiceTemplate,
     invoice_context,
     other_context,
+    reference_context,
     render_pdf,
 )
-from generator.spec import make_invoice, make_party
+from generator.spec import contract_reference, make_invoice, make_party
 
-GENERATOR_VERSION = 3
+GENERATOR_VERSION = 4
 
 DEFAULT_PROFILES = {"ru": 0.45, "by": 0.15, "en": 0.2, "de": 0.2}
 DEFAULT_VARIANTS = {Variant.TEXT: 0.5, Variant.SCAN: 0.35, Variant.PHOTO: 0.15}
@@ -55,6 +56,8 @@ class Options:
     # Weights of document types besides "invoice" (act, upd, waybill, contract); only Russian
     # profiles have them. Empty keeps the random stream, and so existing datasets, unchanged.
     document_types: Mapping[str, float] = field(default_factory=dict)
+    # Share of Russian-language financial documents that name the contract they are issued under.
+    contract_reference_rate: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -148,7 +151,7 @@ def make_sample(index: int, options: Options) -> Sample:
             truth, pdf = _contract_sample(fake, rng, profile, options)
         else:
             truth, pdf = _invoice_sample(
-                fake, rng, profile, template, options, pool_supplier=pool_supplier
+                fake, rng, profile, template, options, pool_supplier=pool_supplier, seed=seed
             )
     variant, data, ext = _output(pdf, variant, seed)
 
@@ -177,6 +180,7 @@ def _invoice_sample(
     options: Options,
     *,
     pool_supplier: PoolSupplier | None,
+    seed: int,
 ) -> tuple[dict[str, Any], bytes]:
     defects: list[Defect] = []
     if rng.random() < options.defect_rate:
@@ -199,7 +203,14 @@ def _invoice_sample(
     )
     if template.doc_type != "invoice":
         invoice = replace(invoice, due_date=None)
-    pdf = render_pdf(template.name, invoice_context(invoice, template, profile, rng))
+    reference: dict[str, Any] = {}
+    # A separate stream: turning references on leaves the rest of each sample unchanged.
+    reference_rng = random.Random(f"{seed}:contract-reference")
+    if profile.language == "ru" and reference_rng.random() < options.contract_reference_rate:
+        number, signed = contract_reference(reference_rng, invoice.issue_date)
+        invoice = replace(invoice, contract_number=number, contract_date=signed)
+        reference = reference_context(invoice, template, reference_rng)
+    pdf = render_pdf(template.name, invoice_context(invoice, template, profile, rng, reference))
     truth = {
         "doc_type": template.doc_type,
         "invoice": _printed(invoice_truth(invoice, template.columns), template.doc_type),
@@ -257,6 +268,7 @@ def generate(options: Options, out_dir: Path, workers: int = 1) -> list[dict[str
         "other_rate": options.other_rate,
         "supplier_pool": options.supplier_pool,
         "document_types": dict(options.document_types),
+        "contract_reference_rate": options.contract_reference_rate,
     }
     (out_dir / "dataset.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     return truths

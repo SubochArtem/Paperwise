@@ -237,6 +237,38 @@ def test_document_types_render_and_keep_default_stream(tmp_path: Path) -> None:
             assert value in text, (truth["id"], value)
 
 
+def test_contract_references_print_and_keep_the_rest_of_the_sample(tmp_path: Path) -> None:
+    base = Options(
+        count=40,
+        seed=6,
+        reference_date=REFERENCE,
+        variants={Variant.TEXT: 1},
+        other_rate=0,
+        profiles={"ru": 3, "by": 1, "en": 1},
+        document_types={"act": 0.2, "upd": 0.2, "waybill": 0.2},
+    )
+    options = Options(**{**base.__dict__, "contract_reference_rate": 1})
+    truths = generate(options, tmp_path)
+    for truth in truths:
+        invoice = truth["invoice"]
+        without = make_sample(int(truth["id"]), base).truth
+        assert without["invoice"]["contract_number"] is None
+        assert without["invoice"] | {"contract_number": None, "contract_date": None} == (
+            invoice | {"contract_number": None, "contract_date": None}
+        )
+        if truth["profile"] == "en":
+            assert invoice["contract_number"] is None
+            continue
+        signed = date.fromisoformat(invoice["contract_date"])
+        assert signed < date.fromisoformat(invoice["issue_date"])
+        text = _pdf_text(tmp_path / truth["file"])
+        assert invoice["contract_number"] in text, truth["id"]
+        assert any(value in text for value in (f"{signed:%d.%m.%Y}", f"«{signed.day:02d}»")), truth[
+            "id"
+        ]
+    assert {t["template"] for t in truths} >= {"classic", "modern", "act", "upd", "waybill"}
+
+
 def _contract_options(**overrides: object) -> Options:
     values: dict[str, object] = {
         "count": 30,

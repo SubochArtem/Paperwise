@@ -62,6 +62,20 @@ def invoice_number(rng: random.Random, profile: Profile, issued: date) -> str:
     return template.format(n=rng.randint(1, 9999), yy=f"{issued:%y}", yyyy=f"{issued:%Y}")
 
 
+CONTRACT_NUMBER_FORMATS = (
+    "{n}", "{n}/{yy}", "{n}-П", "Д-{n}", "ПС-{yyyy}/{n:03d}", "{n}/{yyyy}-К", "{n}-{yy}/У",
+)  # fmt: skip
+
+
+def contract_reference(rng: random.Random, issued: date) -> tuple[str, date]:
+    """Number and signing date of the contract an invoice is issued under."""
+    signed = issued - timedelta(days=rng.randint(5, 900))
+    number = rng.choice(CONTRACT_NUMBER_FORMATS).format(
+        n=rng.randint(1, 480), yy=f"{signed:%y}", yyyy=f"{signed:%Y}"
+    )
+    return number, signed
+
+
 def make_invoice(
     fake: Faker,
     rng: random.Random,

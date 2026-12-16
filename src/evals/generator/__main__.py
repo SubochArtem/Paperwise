@@ -72,6 +72,12 @@ def main(
             help="Share of act,upd,waybill,contract among Russian samples, e.g. act=0.1,contract=1"
         ),
     ] = None,
+    contract_reference_rate: Annotated[
+        float,
+        typer.Option(
+            min=0, max=1, help="Share of Russian-language documents naming their contract"
+        ),
+    ] = 0.0,
     workers: Annotated[int, typer.Option(min=1)] = max(1, (os.cpu_count() or 2) // 2),
     out: Annotated[Path, typer.Option(help="Base output directory")] = DEFAULT_OUT,
 ) -> None:
@@ -90,6 +96,7 @@ def main(
         other_rate=other_rate,
         supplier_pool=suppliers,
         document_types=_parse_shares(document_types),
+        contract_reference_rate=contract_reference_rate,
     )
     out_dir = out / name
     truths = generate(options, out_dir, workers)

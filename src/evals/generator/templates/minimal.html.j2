@@ -14,6 +14,7 @@
   <td class="num"><b>{{ supplier.name }}</b><br>{{ supplier.address }}</td>
 </tr></table>
 <p><span class="muted">{{ labels.buyer }}</span><br><b>{{ buyer.name }}</b><br>{{ buyer.address }}{% if buyer.tax_id %}<br>{{ tax_id_label }} {{ buyer.tax_id }}{% endif %}</p>
+{% if basis %}<p><span class="muted">{{ basis[0] }}</span><br>{{ basis[1] }}</p>{% endif %}
 <table class="lines">
   <thead><tr>
     <th>{{ labels.description }}</th>
