@@ -7,7 +7,9 @@ import {
 } from '@/api/generated/documents/documents'
 import type { DocumentStatus } from '@/api/generated/model'
 import { getListExportsQueryKey } from '@/api/generated/export/export'
+import { getGetDocumentExtractionQueryKey } from '@/api/generated/extraction/extraction'
 import { getGetDocumentReviewQueryKey, getListReviewsQueryKey } from '@/api/generated/review/review'
+import { getGetIssuesQueryKey } from '@/api/generated/validation/validation'
 
 export const DOCUMENT_STREAM_URL = '/api/documents/stream'
 
@@ -65,10 +67,14 @@ export function useDocumentStatusStream() {
     source.addEventListener('status', (event: MessageEvent<string>) => {
       const change = JSON.parse(event.data) as DocumentStatusChanged
       patchLists(queryClient, change)
-      void queryClient.invalidateQueries({ queryKey: getGetDocumentQueryKey(change.document_id) })
-      void queryClient.invalidateQueries({
-        queryKey: getGetDocumentReviewQueryKey(change.document_id),
-      })
+      for (const queryKey of [
+        getGetDocumentQueryKey(change.document_id),
+        getGetDocumentReviewQueryKey(change.document_id),
+        getGetDocumentExtractionQueryKey(change.document_id),
+        getGetIssuesQueryKey(change.document_id),
+      ]) {
+        void queryClient.invalidateQueries({ queryKey })
+      }
       refetchLists()
     })
 

@@ -7,6 +7,7 @@ import type { DocumentDetails } from '@/api/generated/model'
 import { useListExports } from '@/api/generated/export/export'
 import { useGetDocumentReview } from '@/api/generated/review/review'
 import { Button } from '@/components/ui/button'
+import { DocumentExtraction, DocumentIssues } from '@/documents/document-data'
 import { formatDateTime, formatFileSize } from '@/documents/format'
 import { RerunButton } from '@/documents/rerun-button'
 import { StatusBadge } from '@/documents/status-badge'
@@ -90,8 +91,10 @@ function DocumentView({ document }: { document: DocumentDetails }) {
             </Button>
           </div>
         </header>
+        <DocumentIssues document={document} />
         <History document={document} />
         <Exports documentId={document.id} />
+        <DocumentExtraction document={document} />
       </div>
       <div className="xl:sticky xl:top-8 xl:h-[calc(100svh-4rem)]">
         <DocumentPreview
