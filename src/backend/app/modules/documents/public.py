@@ -10,16 +10,19 @@ from app.modules.documents.access import can_see, ids_owned_by
 from app.modules.documents.domain import DocumentSource, DocumentStatus
 from app.modules.documents.features.change_status import change_status
 from app.modules.documents.features.upload_document import (
+    DemoDailyLimitError,
     EmptyFileError,
     IntakeResult,
     UnsupportedFileTypeError,
     receive_document,
+    receive_user_document,
 )
 from app.modules.documents.models import Document
 from app.modules.documents.ports import FileStorage
 from app.modules.identity.public import CurrentUser, sees_all_data
 
 __all__ = [
+    "DemoDailyLimitError",
     "DocumentInfo",
     "DocumentSource",
     "DocumentStatus",
@@ -32,6 +35,7 @@ __all__ = [
     "get_documents",
     "get_visible_document",
     "receive_document",
+    "receive_user_document",
     "start_rerun",
     "visible_document_ids",
 ]

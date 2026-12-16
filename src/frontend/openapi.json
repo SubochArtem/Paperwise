@@ -2119,9 +2119,6 @@
           "401": {
             "description": "Not authenticated"
           },
-          "403": {
-            "description": "Not available to demo users"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2157,9 +2154,6 @@
           "401": {
             "description": "Not authenticated"
           },
-          "403": {
-            "description": "Not available to demo users"
-          },
           "409": {
             "description": "The Telegram bot is not configured"
           },
@@ -2189,9 +2183,6 @@
           },
           "401": {
             "description": "Not authenticated"
-          },
-          "403": {
-            "description": "Not available to demo users"
           },
           "422": {
             "description": "Validation Error",

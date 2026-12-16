@@ -61,11 +61,6 @@ export type getTelegramStatusResponse401 = {
   status: 401
 }
 
-export type getTelegramStatusResponse403 = {
-  data: void
-  status: 403
-}
-
 export type getTelegramStatusResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -74,7 +69,7 @@ export type getTelegramStatusResponse422 = {
 export type getTelegramStatusResponseSuccess = (getTelegramStatusResponse200) & {
   headers: Headers;
 };
-export type getTelegramStatusResponseError = (getTelegramStatusResponse401 | getTelegramStatusResponse403 | getTelegramStatusResponse422) & {
+export type getTelegramStatusResponseError = (getTelegramStatusResponse401 | getTelegramStatusResponse422) & {
   headers: Headers;
 };
 
@@ -190,11 +185,6 @@ export type createTelegramLinkCodeResponse401 = {
   status: 401
 }
 
-export type createTelegramLinkCodeResponse403 = {
-  data: void
-  status: 403
-}
-
 export type createTelegramLinkCodeResponse409 = {
   data: void
   status: 409
@@ -208,7 +198,7 @@ export type createTelegramLinkCodeResponse422 = {
 export type createTelegramLinkCodeResponseSuccess = (createTelegramLinkCodeResponse201) & {
   headers: Headers;
 };
-export type createTelegramLinkCodeResponseError = (createTelegramLinkCodeResponse401 | createTelegramLinkCodeResponse403 | createTelegramLinkCodeResponse409 | createTelegramLinkCodeResponse422) & {
+export type createTelegramLinkCodeResponseError = (createTelegramLinkCodeResponse401 | createTelegramLinkCodeResponse409 | createTelegramLinkCodeResponse422) & {
   headers: Headers;
 };
 
@@ -299,11 +289,6 @@ export type unlinkTelegramResponse401 = {
   status: 401
 }
 
-export type unlinkTelegramResponse403 = {
-  data: void
-  status: 403
-}
-
 export type unlinkTelegramResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -312,7 +297,7 @@ export type unlinkTelegramResponse422 = {
 export type unlinkTelegramResponseSuccess = (unlinkTelegramResponse204) & {
   headers: Headers;
 };
-export type unlinkTelegramResponseError = (unlinkTelegramResponse401 | unlinkTelegramResponse403 | unlinkTelegramResponse422) & {
+export type unlinkTelegramResponseError = (unlinkTelegramResponse401 | unlinkTelegramResponse422) & {
   headers: Headers;
 };
 

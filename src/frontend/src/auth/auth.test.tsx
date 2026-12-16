@@ -75,13 +75,13 @@ describe('auth', () => {
       if (url.pathname === '/api/documents') return documentList([])
       return undefined
     })
-    const { router } = renderApp('/settings')
+    const { router } = renderApp('/evals')
 
     expect(await screen.findByRole('link', { name: 'Documents' })).toBeInTheDocument()
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/')
     })
-    for (const name of ['Settings', 'Exports', 'Evals']) {
+    for (const name of ['Exports', 'Evals']) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument()
     }
   })
