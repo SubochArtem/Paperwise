@@ -8,9 +8,11 @@ from app.modules.notifications.features.receive_from_telegram import receive_fro
 from app.modules.notifications.models import TelegramLink
 from app.modules.notifications.tests.factories import add_link, add_user
 from app.modules.notifications.tests.fakes import InMemoryFileStorage
+from app.shared.config import Settings
 
 PDF = b"%PDF-1.7\n%%EOF\n"
 BASE_URL = "http://paperwise.localhost:5173"
+SETTINGS = Settings(app_env="test", app_base_url=BASE_URL, demo_document_quota=1)
 
 
 async def receive(
@@ -23,7 +25,7 @@ async def receive(
         data,
         filename=filename,
         message_id=message_id,
-        app_base_url=BASE_URL,
+        settings=SETTINGS,
     )
 
 
@@ -84,3 +86,30 @@ async def test_rejects_bad_files(
     session: AsyncSession, link: TelegramLink, data: bytes, expected: str
 ) -> None:
     assert await receive(session, link, data, "x") == expected
+
+
+async def test_demo_users_file_is_theirs_and_counts_against_the_quota(
+    session: AsyncSession,
+) -> None:
+    user_id = await add_user(session, role="demo")
+    link = await add_link(session, user_id, chat_id=778)
+
+    await receive(session, link, PDF + uuid7().bytes, "first.pdf")
+    reply = await receive(session, link, PDF + uuid7().bytes, "second.pdf")
+
+    owner = await session.scalar(
+        text("SELECT owner_id FROM documents.documents WHERE filename = 'first.pdf'")
+    )
+    used = await session.scalar(
+        text("SELECT documents_uploaded FROM identity.users WHERE id = :id"), {"id": user_id}
+    )
+    assert (owner, used) == (user_id, 1)
+    assert reply == "All 1 demo documents are used, so this file was not taken in."
+
+
+async def test_deactivated_user_cannot_send_files(session: AsyncSession) -> None:
+    link = await add_link(session, await add_user(session, active=False), chat_id=779)
+
+    reply = await receive(session, link, PDF + uuid7().bytes, "a.pdf")
+
+    assert reply.startswith("This chat is not linked")

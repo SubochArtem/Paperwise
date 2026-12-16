@@ -40,7 +40,7 @@ export const navItems: readonly NavItem[] = [
   { to: '/exports', page: 'exports', icon: Send, staffOnly: true },
   { to: '/dashboard', page: 'dashboard', icon: LayoutDashboard },
   { to: '/evals', page: 'evals', icon: FlaskConical, staffOnly: true },
-  { to: '/settings', page: 'settings', icon: Settings, staffOnly: true },
+  { to: '/settings', page: 'settings', icon: Settings },
 ]
 
 export function isStaffOnlyPath(pathname: string): boolean {

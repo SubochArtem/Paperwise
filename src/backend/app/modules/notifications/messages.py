@@ -18,6 +18,8 @@ class Texts:
     too_large: str
     unsupported: str
     empty: str
+    quota_exceeded: str
+    daily_limit: str
     download_failed: str
     review_required: str
     extraction_failed: str
@@ -76,6 +78,8 @@ EN = Texts(
     too_large="The file is too large: the limit is {limit_mb} MB.",
     unsupported="Only PDF, PNG and JPEG files are supported.",
     empty="The file is empty.",
+    quota_exceeded="All {limit} demo documents are used, so this file was not taken in.",
+    daily_limit="The demo has reached today's document limit. Please try again tomorrow.",
     download_failed="Could not download the file from Telegram. Please send it again.",
     review_required="📝 <b>{filename}</b> needs review.",
     extraction_failed="⚠️ Could not process <b>{filename}</b>: {reason}",
@@ -124,6 +128,8 @@ RU = Texts(
     too_large="Файл слишком большой: максимум {limit_mb} МБ.",
     unsupported="Поддерживаются только файлы PDF, PNG и JPEG.",
     empty="Файл пустой.",
+    quota_exceeded="Все {limit} демо-документов использованы, файл не принят.",
+    daily_limit="Демо достигло дневного лимита документов. Попробуйте завтра.",
     download_failed="Не удалось скачать файл из Telegram. Пришлите его ещё раз.",
     review_required="📝 <b>{filename}</b> нужно проверить.",
     extraction_failed="⚠️ Не удалось обработать <b>{filename}</b>: {reason}",

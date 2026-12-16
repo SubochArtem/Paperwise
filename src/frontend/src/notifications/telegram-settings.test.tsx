@@ -2,7 +2,7 @@ import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TelegramStatus } from '@/api/generated/model'
-import { stubApi } from '@/test/api'
+import { meResponse, stubApi, testUser } from '@/test/api'
 import { renderApp } from '@/test/render'
 
 const LINK_URL = 'https://t.me/paperwise_bot?start=abc123'
@@ -88,5 +88,26 @@ describe('Telegram settings', () => {
 
     expect(await screen.findByRole('button', { name: 'Connect Telegram' })).toBeInTheDocument()
     expect(api.calls).toContain('DELETE /api/telegram/link')
+  })
+
+  it('is the only settings section for demo users', async () => {
+    const fetchMock = stubApi((url) => {
+      if (url.pathname === '/api/auth/me') {
+        return meResponse({
+          ...testUser,
+          role: 'demo',
+          document_quota: { limit: 20, used: 0, remaining: 20 },
+        })
+      }
+      if (url.pathname === '/api/telegram') return Response.json(status())
+      return undefined
+    })
+    renderApp('/settings')
+
+    expect(await screen.findByRole('button', { name: 'Connect Telegram' })).toBeInTheDocument()
+    const paths = fetchMock.mock.calls.map(([input]) => new URL(input, 'http://localhost').pathname)
+    expect(
+      paths.filter((path) => !['/api/health', '/api/auth/me', '/api/telegram'].includes(path)),
+    ).toEqual([])
   })
 })

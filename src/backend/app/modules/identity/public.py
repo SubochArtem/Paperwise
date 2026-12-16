@@ -23,6 +23,7 @@ __all__ = [
     "active_staff_ids",
     "active_user_ids",
     "current_user",
+    "get_active_user",
     "owner_scope",
     "require_staff",
     "sees_all_data",
@@ -49,6 +50,11 @@ async def active_user_ids(session: AsyncSession, ids: Collection[UUID]) -> set[U
         return set()
     found = await session.scalars(select(User.id).where(User.id.in_(ids), User.is_active))
     return set(found)
+
+
+async def get_active_user(session: AsyncSession, user_id: UUID) -> CurrentUser | None:
+    user = await session.get(User, user_id)
+    return CurrentUser.from_model(user) if user is not None and user.is_active else None
 
 
 async def active_staff_ids(session: AsyncSession, ids: Collection[UUID]) -> set[UUID]:

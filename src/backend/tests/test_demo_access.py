@@ -11,7 +11,6 @@ DEMO = CurrentUser(id=uuid7(), email="demo@example.com", role=Role.DEMO)
 STAFF_ONLY_PREFIXES = (
     "/api/export",
     "/api/mailboxes",
-    "/api/telegram",
     "/api/evals",
     "/api/extraction/settings",
 )

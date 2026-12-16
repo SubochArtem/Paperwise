@@ -18,12 +18,13 @@ from app.modules.documents.notifications import notify_status_changed
 from app.modules.documents.ports import FileStorage
 from app.modules.documents.schemas import DocumentSummary
 from app.modules.identity.public import (
+    CurrentUser,
     CurrentUserDep,
     DocumentQuotaExceededError,
     owner_scope,
     use_document_quota,
 )
-from app.shared.config import SettingsDep
+from app.shared.config import Settings, SettingsDep
 from app.shared.db import SessionDep
 from app.shared.outbox import publish
 
@@ -143,6 +144,40 @@ async def _check_demo_daily_limit(session: AsyncSession, limit: int) -> None:
         raise DemoDailyLimitError
 
 
+async def receive_user_document(
+    session: AsyncSession,
+    storage: FileStorage,
+    settings: Settings,
+    user: CurrentUser,
+    data: bytes,
+    *,
+    filename: str | None,
+    source: DocumentSource,
+    source_ref: str | None = None,
+) -> IntakeResult:
+    """Takes in a file on behalf of a user: owned by them and counted against the demo limits.
+
+    Raises DocumentQuotaExceededError or DemoDailyLimitError for a new file over the limits.
+    """
+    owner_id = owner_scope(user)
+
+    async def count_quota() -> None:
+        if owner_id is not None:
+            await _check_demo_daily_limit(session, settings.demo_daily_document_limit)
+        await use_document_quota(session, user, settings.demo_document_quota)
+
+    return await receive_document(
+        session,
+        storage,
+        data,
+        filename=filename,
+        source=source,
+        source_ref=source_ref,
+        owner_id=owner_id,
+        before_store=count_quota,
+    )
+
+
 class UploadDocumentResponse(DocumentSummary):
     duplicate: bool
 
@@ -175,22 +210,15 @@ async def upload_document(
     if len(data) > settings.max_upload_bytes:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "File is too large")
 
-    owner_id = owner_scope(user)
-
-    async def count_quota() -> None:
-        if owner_id is not None:
-            await _check_demo_daily_limit(session, settings.demo_daily_document_limit)
-        await use_document_quota(session, user, settings.demo_document_quota)
-
     try:
-        result = await receive_document(
+        result = await receive_user_document(
             session,
             storage,
+            settings,
+            user,
             data,
             filename=file.filename,
             source=DocumentSource.UPLOAD,
-            owner_id=owner_id,
-            before_store=count_quota,
         )
     except DocumentQuotaExceededError:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Document quota is used up") from None
