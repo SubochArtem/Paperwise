@@ -8,8 +8,9 @@
 - Contract eval set merged (#6).
 - Prompt `documents-v4` from the real-set baseline merged (#7).
 - Invoice → contract reference (`documents-v5`) merged (#8).
-- Prompt `documents-v6` (return TORG-12 parties, VAT-free UPD gross amounts), branch `feat/extraction-documents-v6`.
-- Next step: document details page (status history, file preview, extracted data, issues), then the open M7 items (real contracts in the contract set, synthetic invoices with a contract reference).
+- Prompt `documents-v6` merged (#9).
+- Document page: validation issues, extraction facts (prompt, model, tokens, cost, duration, error) and read-only extracted fields, branch `feat/documents-details-data`. Issues are shown only if the latest validation run belongs to the latest extraction. Contracts keep their own page.
+- Next step: the open M7 items (real contracts in the contract set, synthetic invoices with a contract reference).
 
 ## Demo access (done)
 
@@ -204,7 +205,6 @@ Each milestone ends with a user review checkpoint.
   - Scans/photos: remaining errors are OCR-like misreads of random Faker text (addresses, rare words, tax-ID digits), not systematic. Render dpi 150 → 220: exact 74% → 77%, unsafe auto 20 → 17; 300 dpi gives the same as 220 (plateau), so the default is 220. One scan still fails on a misread amount (`2.362.13`). A prompt hint for noisy images was not tried (unlikely to fix per-character misreads).
 
 - Frontend tests: `EventSource` is faked globally in `src/test/setup.ts` (`FakeEventSource.latest().emit(...)`); `stubApi()` / `makeDocument()` in `src/test/api.ts`. `DocumentStatusChanged` TS type in `documents/status-stream.ts` mirrors the backend model by hand.
-- Document details page (status history) is not built; the Review screen covers the file preview. Documents table does not link to reviews yet.
 - Create a local user before opening the UI: `uv run python -m app.modules.identity.cli create-user you@example.com --role admin` (from `src/backend`). Frontend tests: `stubApi` / `stubHealth` answer `/api/auth/me` with `testUser`; use `meResponse(null)` for a guest.
 - Review screen API is ready: `/api/reviews*` (orval client in `src/api/generated/review/`), plus `/api/documents/{id}/issues`, `/file`, `/extraction`.
 - Production run command (M8) must include `--timeout-graceful-shutdown`.

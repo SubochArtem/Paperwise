@@ -136,10 +136,13 @@ export function reviewList(items: ReviewSummary[], total = items.length): Respon
   return Response.json({ items, total } satisfies ReviewList)
 }
 
-export function issuesReport(issues: IssueOut[]): Response {
+export function issuesReport(
+  issues: IssueOut[],
+  extractionId = '00000000-0000-0000-0000-0000000000e1',
+): Response {
   return Response.json({
     validation_run_id: '00000000-0000-0000-0000-0000000000f1',
-    extraction_id: '00000000-0000-0000-0000-0000000000e1',
+    extraction_id: extractionId,
     decision: 'review',
     created_at: '2026-12-01T10:00:00Z',
     issues,

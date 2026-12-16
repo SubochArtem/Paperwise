@@ -33,7 +33,7 @@ Drop PDF, PNG or JPEG files, or paste them with Ctrl+V. Statuses update live (se
 
 ![Documents](docs/screenshots/en/02-documents.png)
 
-The document page shows the file, its metadata, the full status history and the export jobs.
+The document page shows the file, its metadata, validation issues, the full status history, the export jobs, and the latest extraction: prompt, model, tokens, cost and the extracted fields with problem fields highlighted.
 
 ![Document](docs/screenshots/en/03-document.png)
 
