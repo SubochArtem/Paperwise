@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useQuery } from '@tanstack/react-query'
-import { getMe } from '@/api/generated/identity/identity'
+import { getGetAuthOptionsQueryKey, getMe } from '@/api/generated/identity/identity'
 import type { Me } from '@/api/generated/model'
 import { ApiError } from '@/api/client'
 
@@ -36,9 +36,15 @@ export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401
 }
 
-// Called when the session ends: drop every cached response so nothing leaks to the next user.
+const publicQueryKeys: readonly unknown[] = [getGetAuthOptionsQueryKey()[0]]
+
+// Called when the session ends: drop every cached user response so nothing leaks to the next user.
+// Public queries stay: the login page may already be mounted and observing them.
 export function clearSession(queryClient: QueryClient): void {
-  queryClient.clear()
+  queryClient.removeQueries({
+    predicate: (query) => !publicQueryKeys.includes(query.queryKey[0]),
+  })
+  queryClient.getMutationCache().clear()
   queryClient.setQueryData(currentUserKey, null)
 }
 

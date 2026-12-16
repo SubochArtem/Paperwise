@@ -96,6 +96,7 @@ Goal (user request): non-admin users get their own dashboard without prices and 
 - [x] Personal API keys: Bearer auth on every protected route, keys in Settings for every role, Swagger at `/api/docs` (details in ARCHITECTURE "Identity")
 - [x] API polish: uploads with a key have source `api`, `GET /api/quota`, `GET /api/documents?source=&updated_since=`, guide page `/developers` (en/ru) linked from API keys
 - [x] Telegram: outcomes (approved/rejected) of API documents go to the key owner; per-user muted message kinds in Settings (`PUT /api/telegram/preferences`)
+- [x] Fix: Google sign-in button missing on the login page right after sign-out (`clearSession` keeps public `auth/options`)
 
 ## Decisions
 

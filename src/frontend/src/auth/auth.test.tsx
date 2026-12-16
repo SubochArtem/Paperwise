@@ -86,11 +86,12 @@ describe('auth', () => {
     }
   })
 
-  it('logs out and returns to the login page', async () => {
+  it('logs out and returns to the login page with Google sign-in', async () => {
     stubApi((url, init) => {
       if (url.pathname === '/api/auth/logout' && init.method === 'POST') {
         return new Response(null, { status: 204 })
       }
+      if (url.pathname === '/api/auth/options') return Response.json({ google: true })
       if (url.pathname === '/api/documents') return documentList([])
       return undefined
     })
@@ -99,6 +100,7 @@ describe('auth', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeInTheDocument()
   })
 
   it('returns to the login page when the session expires', async () => {
