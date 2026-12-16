@@ -39,6 +39,25 @@ describe('auth', () => {
     expect(documentCalls.length).toBeGreaterThan(0)
   })
 
+  it('says so when there were too many sign-in attempts', async () => {
+    stubApi((url) => {
+      if (url.pathname === '/api/auth/me') return meResponse(null)
+      if (url.pathname === '/api/auth/login') {
+        return Response.json({ detail: 'too_many_login_attempts' }, { status: 429 })
+      }
+      return undefined
+    })
+    renderApp('/login')
+
+    await userEvent.type(await screen.findByLabelText('Email'), testUser.email)
+    await userEvent.type(screen.getByLabelText('Password'), 'secret')
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many sign-in attempts. Try again in 15 minutes.',
+    )
+  })
+
   it('offers Google sign-in when it is configured and reports a failed attempt', async () => {
     stubApi((url) => {
       if (url.pathname === '/api/auth/me') return meResponse(null)

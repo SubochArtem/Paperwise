@@ -18,3 +18,18 @@ class FakeGoogleSignIn:
         if code not in self.identities:
             raise GoogleSignInError("unknown code")
         return self.identities[code]
+
+
+class FakeRateLimiter:
+    def __init__(self) -> None:
+        self.counts: dict[str, int] = {}
+
+    async def hit(self, key: str, window_seconds: int) -> int:
+        self.counts[key] = self.counts.get(key, 0) + 1
+        return self.counts[key]
+
+    async def count(self, key: str) -> int:
+        return self.counts.get(key, 0)
+
+    async def reset(self, key: str) -> None:
+        self.counts.pop(key, None)

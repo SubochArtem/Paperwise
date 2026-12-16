@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { type SubmitEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getGoogleLoginUrl, useGetAuthOptions, useLogin } from '@/api/generated/identity/identity'
+import { ApiError } from '@/api/client'
 import { currentUserKey, isUnauthorized, safeRedirect } from '@/auth/session'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -42,7 +43,9 @@ export function LoginPage({
   const error = login.isError
     ? isUnauthorized(login.error)
       ? t('login.wrongCredentials')
-      : t('login.failed')
+      : login.error instanceof ApiError && login.error.status === 429
+        ? t('login.tooManyAttempts')
+        : t('login.failed')
     : googleFailed
       ? t('login.googleFailed')
       : null

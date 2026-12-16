@@ -89,6 +89,9 @@
           "401": {
             "description": "Wrong email or password"
           },
+          "429": {
+            "description": "Too many login attempts"
+          },
           "422": {
             "description": "Validation Error",
             "content": {

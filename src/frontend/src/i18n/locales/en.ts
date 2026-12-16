@@ -46,6 +46,7 @@ export const en = {
     submit: 'Sign in',
     submitting: 'Signing in…',
     wrongCredentials: 'Wrong email or password',
+    tooManyAttempts: 'Too many sign-in attempts. Try again in 15 minutes.',
     failed: 'Could not sign in. Try again later.',
     logout: 'Sign out',
     google: 'Sign in with Google',

@@ -73,6 +73,11 @@ class Settings(BaseSettings):
     demo_document_quota: int = 20
     # New demo documents accepted per UTC day across all demo users: bounds daily LLM spend.
     demo_daily_document_limit: int = 200
+    # Password login throttling: attempts per client IP and failed attempts per email are counted
+    # in a fixed window; over either limit the login gets 429 before the password is checked.
+    login_window_seconds: int = 15 * 60
+    login_max_attempts_per_ip: int = 30
+    login_max_failures_per_email: int = 10
     # Lets webhook targets point to localhost and private networks; local development only.
     webhook_allow_private_networks: bool = False
     # Telegram bot (intake and notifications); both unset disable it.

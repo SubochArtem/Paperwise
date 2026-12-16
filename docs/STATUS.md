@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- In progress: M10 items 1–3 on `fix/security-key-scope-and-limits`, PR waiting for user review (checkpoint: auth rules and infra change). Next: item 4 (login rate limiting).
+- Items 1–3 merged (#29). In progress: item 4 (login rate limiting) on `fix/security-login-rate-limit`, PR waiting for user review (checkpoint: auth rule, API now needs Redis). Next: item 6 (approve with another owner's counterparty), then 7.
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -104,7 +104,7 @@ Fix, in priority order (✔ = reproduced on prod):
 - [x] 1. Keys get `403 browser_session_required` on Telegram link code, export target and mailbox create/update (and key management); `/developers` updated.
 - [x] 2. `EXTRACTION_MAX_ATTEMPTS=3` extraction rows per document (first run included), then `409 rerun_limit_reached` (UI says so); page text clipped to 12,000 chars. Reruns are not counted against the demo quota (the cap bounds them).
 - [x] 3. Caddy `request_body { max_size 25MB }` on `/api/*`; checked locally: 30 MB → 413 (also chunked), 20 MB passes.
-- [ ] 4. No login rate limiting (`identity/features/login.py`); each attempt runs argon2 (64 MiB) → password brute force on the admin and CPU/memory exhaustion. Per-IP and per-email limits (Redis).
+- [x] 4. Login throttling in Redis: 30 attempts per IP and 10 failures per email per 15 min → `429 too_many_login_attempts` before argon2 (UI says so); uvicorn takes the client IP from Caddy's `X-Forwarded-For`. Checked locally with real Redis. Not done: IPv6 /64 grouping (the VM has no public IPv6).
 - [ ] 5. A demo user's own IMAP server can stall or kill the worker: slow trickle under the 30 s socket timeout blocks sequential polling, arq timeout does not stop the `to_thread` thread; huge literals are read fully into memory (size check after download). The worker also dispatches the outbox, so the whole pipeline stops. Overall deadline per mailbox, cap bytes per message, poll mailboxes concurrently/isolated. Not reproduced on prod on purpose.
 - [ ] 6. ✔ Approve accepts another owner's `counterparty_id` (`review/features/approve_review.py`): the attacker's invoice shows up in the victim's counterparty history (with `approved_by`) and in supplier-memory examples (prompt poisoning). Needs the UUID (74 random bits). Check owner on approve; filter `approved_documents_for_counterparty` by owner.
 - [ ] 7. ✔ `168.63.129.16` (Azure WireServer) passes `is_public_ip`; ports are limited to 143/993 for demo, but webhooks (admin) have no port limit. Add it to a blocklist in `shared/network.py`.

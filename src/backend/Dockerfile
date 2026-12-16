@@ -14,4 +14,6 @@ COPY app app
 COPY migrations migrations
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "3"]
+# Only Caddy reaches the API, and it replaces any client-sent X-Forwarded-For, so the header gives
+# the real client IP (login rate limiting).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "3", "--forwarded-allow-ips", "*"]

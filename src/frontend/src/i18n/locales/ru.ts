@@ -48,6 +48,7 @@ export const ru: Translation = {
     submit: 'Войти',
     submitting: 'Вход…',
     wrongCredentials: 'Неверный email или пароль',
+    tooManyAttempts: 'Слишком много попыток входа. Попробуйте через 15 минут.',
     failed: 'Не удалось войти. Попробуйте позже.',
     logout: 'Выйти',
     google: 'Войти через Google',
