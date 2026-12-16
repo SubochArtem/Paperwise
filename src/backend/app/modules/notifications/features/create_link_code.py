@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import delete
 
-from app.modules.identity.public import CurrentUserDep
+from app.modules.identity.public import BROWSER_ONLY, SessionCurrentUserDep
 from app.modules.notifications import domain
 from app.modules.notifications.models import TelegramLinkCode
 from app.modules.notifications.schemas import TelegramLinkCodeResponse
@@ -16,10 +16,13 @@ router = APIRouter(tags=["notifications"])
 @router.post(
     "/telegram/link-code",
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_409_CONFLICT: {"description": "The Telegram bot is not configured"}},
+    responses={
+        **BROWSER_ONLY,
+        status.HTTP_409_CONFLICT: {"description": "The Telegram bot is not configured"},
+    },
 )
 async def create_telegram_link_code(
-    session: SessionDep, settings: SettingsDep, user: CurrentUserDep
+    session: SessionDep, settings: SettingsDep, user: SessionCurrentUserDep
 ) -> TelegramLinkCodeResponse:
     """A one-time deep link that connects the Telegram chat that opens it to the current user."""
     if not settings.telegram_enabled:

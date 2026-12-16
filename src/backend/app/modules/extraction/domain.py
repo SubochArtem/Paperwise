@@ -12,6 +12,9 @@ MIN_TEXT_LAYER_CHARS = 50
 # Fonts without a ToUnicode map extract as U+FFFD; such a text layer is unusable.
 MAX_UNREADABLE_CHAR_SHARE = 0.1
 POINTS_PER_INCH = 72
+# A real invoice page has a few thousand characters; a crafted text layer must not inflate the
+# paid prompt.
+MAX_PAGE_TEXT_CHARS = 12_000
 
 
 class PageMode(StrEnum):
@@ -35,6 +38,10 @@ def render_zoom(width_pt: float, height_pt: float, *, dpi: int, max_side_px: int
     if longest <= 0:
         return zoom
     return min(zoom, max_side_px / longest)
+
+
+def clip_page_text(text: str) -> str:
+    return text.strip()[:MAX_PAGE_TEXT_CHARS]
 
 
 def page_heading(number: int, page_count: int) -> str:

@@ -320,3 +320,15 @@ async def test_staff_do_not_see_demo_mailboxes(client: AsyncClient, session: Asy
     await add_mailbox(session, owner_id=await add_demo_user(session))
 
     assert (await client.get("/api/mailboxes")).json() == []
+
+
+async def test_api_key_cannot_create_or_change_mailboxes(client: AsyncClient) -> None:
+    mailbox_id = (await client.post("/api/mailboxes", json=BODY)).json()["id"]
+    key = {"Authorization": "Bearer pw_key"}
+
+    created = await client.post("/api/mailboxes", json=BODY, headers=key)
+    updated = await client.put(f"/api/mailboxes/{mailbox_id}", json=BODY, headers=key)
+
+    assert created.status_code == updated.status_code == 403
+    assert created.json() == {"detail": "browser_session_required"}
+    assert len((await client.get("/api/mailboxes")).json()) == 1

@@ -8,7 +8,7 @@ from app.modules.export.queries import (
     get_target_or_404,
 )
 from app.modules.export.schemas import ExportTargetIn, ExportTargetOut
-from app.modules.identity.public import CurrentUserDep
+from app.modules.identity.public import BROWSER_ONLY, SessionCurrentUserDep
 from app.shared.config import SettingsDep
 from app.shared.db import SessionDep
 
@@ -18,6 +18,7 @@ router = APIRouter(tags=["export"])
 @router.put(
     "/export-targets/{target_id:uuid}",
     responses={
+        **BROWSER_ONLY,
         status.HTTP_404_NOT_FOUND: {"description": "Export target not found"},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "Invalid target, or a kind or spreadsheet not allowed for demo users"
@@ -29,7 +30,7 @@ async def update_export_target(
     body: ExportTargetIn,
     session: SessionDep,
     settings: SettingsDep,
-    user: CurrentUserDep,
+    user: SessionCurrentUserDep,
 ) -> ExportTargetOut:
     ensure_public_webhook(body, settings)
     target = await get_target_or_404(session, user, target_id)

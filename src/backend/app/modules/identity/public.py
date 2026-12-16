@@ -5,9 +5,11 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.dependencies import (
+    BROWSER_ONLY,
     STAFF_ONLY,
     ApiKeyRequestDep,
     CurrentUserDep,
+    SessionCurrentUserDep,
     current_user,
     require_staff,
 )
@@ -16,12 +18,14 @@ from app.modules.identity.models import User
 from app.modules.identity.schemas import CurrentUser
 
 __all__ = [
+    "BROWSER_ONLY",
     "STAFF_ONLY",
     "ApiKeyRequestDep",
     "CurrentUser",
     "CurrentUserDep",
     "DocumentQuotaExceededError",
     "Role",
+    "SessionCurrentUserDep",
     "active_staff_ids",
     "active_user_ids",
     "current_user",

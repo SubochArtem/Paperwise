@@ -218,6 +218,11 @@ export type createMailboxResponse401 = {
   status: 401
 }
 
+export type createMailboxResponse403 = {
+  data: void
+  status: 403
+}
+
 export type createMailboxResponse409 = {
   data: void
   status: 409
@@ -231,7 +236,7 @@ export type createMailboxResponse422 = {
 export type createMailboxResponseSuccess = (createMailboxResponse201) & {
   headers: Headers;
 };
-export type createMailboxResponseError = (createMailboxResponse401 | createMailboxResponse409 | createMailboxResponse422) & {
+export type createMailboxResponseError = (createMailboxResponse401 | createMailboxResponse403 | createMailboxResponse409 | createMailboxResponse422) & {
   headers: Headers;
 };
 
@@ -318,6 +323,11 @@ export type updateMailboxResponse401 = {
   status: 401
 }
 
+export type updateMailboxResponse403 = {
+  data: void
+  status: 403
+}
+
 export type updateMailboxResponse404 = {
   data: void
   status: 404
@@ -331,7 +341,7 @@ export type updateMailboxResponse422 = {
 export type updateMailboxResponseSuccess = (updateMailboxResponse200) & {
   headers: Headers;
 };
-export type updateMailboxResponseError = (updateMailboxResponse401 | updateMailboxResponse404 | updateMailboxResponse422) & {
+export type updateMailboxResponseError = (updateMailboxResponse401 | updateMailboxResponse403 | updateMailboxResponse404 | updateMailboxResponse422) & {
   headers: Headers;
 };
 

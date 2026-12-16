@@ -294,7 +294,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -336,7 +341,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
       }
     },
     "/api/api-keys/{api_key_id}": {
@@ -346,6 +356,11 @@
         ],
         "summary": "Revoke Api Key",
         "operationId": "revoke_api_key",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "api_key_id",
@@ -750,6 +765,9 @@
           "401": {
             "description": "Not authenticated"
           },
+          "403": {
+            "description": "Needs a browser session, not an API key"
+          },
           "409": {
             "description": "A demo user already has a mailbox"
           },
@@ -811,6 +829,9 @@
           },
           "401": {
             "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Needs a browser session, not an API key"
           },
           "404": {
             "description": "Mailbox not found"
@@ -955,7 +976,7 @@
             "description": "Document not found"
           },
           "409": {
-            "description": "Only failed documents can be rerun"
+            "description": "The document has not failed, or its extraction attempts are used up"
           },
           "422": {
             "description": "Validation Error",
@@ -1988,6 +2009,9 @@
           "401": {
             "description": "Not authenticated"
           },
+          "403": {
+            "description": "Needs a browser session, not an API key"
+          },
           "409": {
             "description": "A demo user already has a target"
           },
@@ -2089,6 +2113,9 @@
           },
           "401": {
             "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Needs a browser session, not an API key"
           },
           "404": {
             "description": "Export target not found"
@@ -2477,6 +2504,9 @@
           },
           "401": {
             "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Needs a browser session, not an API key"
           },
           "409": {
             "description": "The Telegram bot is not configured"

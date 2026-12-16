@@ -367,3 +367,16 @@ class TestDemoUser:
         assert [job["id"] for job in listed["items"]] == [str(own_job.id)]
         assert (await client.post(f"/api/exports/{other_job.id}/retry")).status_code == 404
         assert (await client.post(f"/api/exports/{own_job.id}/retry")).status_code == 202
+
+
+async def test_api_key_cannot_create_or_change_targets(client: AsyncClient) -> None:
+    target = await create(client)
+    key = {"Authorization": "Bearer pw_key"}
+    body = {"name": "ERP", "config": WEBHOOK}
+
+    created = await client.post("/api/export-targets", json=body, headers=key)
+    updated = await client.put(f"/api/export-targets/{target['id']}", json=body, headers=key)
+
+    assert created.status_code == updated.status_code == 403
+    assert created.json() == {"detail": "browser_session_required"}
+    assert len((await client.get("/api/export-targets")).json()) == 1
