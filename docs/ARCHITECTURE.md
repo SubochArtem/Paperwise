@@ -359,5 +359,5 @@ Implementation:
 - Analytics covers the user's own scope (`owner_scope`: a demo user's documents, the organization's for staff). LLM costs are staff-only: the analytics summary and the extraction endpoint return them as null to demo users; the dashboard shows a demo user's remaining quota instead. The status SSE payload carries `owner_id`; a demo user's stream skips other owners' events.
 
 
-- Secrets only in `.env` (git-ignored); `.env.example` lists names.
+- Secrets only in `.env` (git-ignored); `.env.example` lists names. Key files (the Google service account key) live in `/opt/paperwise/secrets/` on the VM, mounted read-only into backend containers at `/run/secrets/paperwise/` (owned by uid 1000, the container user).
 - Synthetic data only for the public demo. For real clients: masking, self-hosted model option, retention policy.
