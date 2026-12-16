@@ -56,6 +56,7 @@ class DocumentSource(StrEnum):
     UPLOAD = "upload"
     EMAIL = "email"
     TELEGRAM = "telegram"
+    API = "api"
 
 
 _SIGNATURES: tuple[tuple[bytes, str], ...] = (

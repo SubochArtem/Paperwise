@@ -107,6 +107,16 @@ async def current_user(user: Annotated[User, Depends(load_current_user)]) -> Cur
 CurrentUserDep = Annotated[CurrentUser, Depends(current_user)]
 
 
+async def uses_api_key(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> bool:
+    """Whether the request is authenticated with a personal API key rather than a session."""
+    return credentials is not None
+
+
+ApiKeyRequestDep = Annotated[bool, Depends(uses_api_key)]
+
+
 async def require_staff(user: CurrentUserDep) -> CurrentUser:
     if user.role == Role.DEMO:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not available in the demo")

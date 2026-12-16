@@ -16,6 +16,7 @@ async def add_document(
     status: DocumentStatus = DocumentStatus.RECEIVED,
     data: bytes | None = None,
     owner_id: UUID | None = None,
+    source: DocumentSource = DocumentSource.UPLOAD,
 ) -> Document:
     data = data if data is not None else PDF + uuid7().bytes
     sha256 = domain.file_hash(data)
@@ -26,7 +27,7 @@ async def add_document(
         filename=filename,
         mime_type="application/pdf",
         size_bytes=len(data),
-        source=DocumentSource.UPLOAD,
+        source=source,
         status=status,
     )
     session.add(document)

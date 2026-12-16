@@ -18,6 +18,7 @@ from app.modules.documents.notifications import notify_status_changed
 from app.modules.documents.ports import FileStorage
 from app.modules.documents.schemas import DocumentSummary
 from app.modules.identity.public import (
+    ApiKeyRequestDep,
     CurrentUser,
     CurrentUserDep,
     DocumentQuotaExceededError,
@@ -205,6 +206,7 @@ async def upload_document(
     storage: FileStorageDep,
     settings: SettingsDep,
     user: CurrentUserDep,
+    via_api_key: ApiKeyRequestDep,
 ) -> UploadDocumentResponse:
     data = await file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
@@ -218,7 +220,7 @@ async def upload_document(
             user,
             data,
             filename=file.filename,
-            source=DocumentSource.UPLOAD,
+            source=DocumentSource.API if via_api_key else DocumentSource.UPLOAD,
         )
     except DocumentQuotaExceededError:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Document quota is used up") from None
