@@ -2,7 +2,7 @@
 
 ## Current
 
-- Milestone: **M9 — Self-service for demo users** (in progress)
+- Milestone: **M9 — Self-service for demo users** (all tasks done; last PR waits for user review)
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -91,7 +91,7 @@ Goal (user request): non-admin users get their own dashboard without prices and 
 - [x] Notifications only to owners: demo documents → their owner, organization documents → staff (`identity.public.active_staff_ids`)
 - [x] Telegram for demo users: link one chat, intake owned by the user (`documents.public.receive_user_document`: quota + daily limit, reused by email); Settings visible to demo users with personal sections only
 - [x] One mailbox per demo user (owner on mailboxes, quota, public host + ports 993/143, public-only IMAP connect)
-- [ ] One Google Sheets target per demo user (owner on targets, export of own documents)
+- [x] One Google Sheets target per demo user (owner on targets, jobs/retry/download scoped, another owner's spreadsheet refused); Exports page visible to demo users
 
 ## Decisions
 

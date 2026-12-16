@@ -19,10 +19,13 @@ export interface TargetFormValues {
   linesSheet: string
 }
 
-export function initialValues(target?: ExportTargetOut): TargetFormValues {
+export function initialValues(
+  target?: ExportTargetOut,
+  defaultKind: TargetKind = 'webhook',
+): TargetFormValues {
   const config = target?.config
   return {
-    kind: config?.kind ?? 'webhook',
+    kind: config?.kind ?? defaultKind,
     name: target?.name ?? '',
     enabled: target?.enabled ?? true,
     url: config?.kind === 'webhook' ? config.url : '',
@@ -85,12 +88,20 @@ export function spreadsheetUrl(spreadsheetId: string): string {
   return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/edit`
 }
 
-export type SaveError = 'invalid' | 'privateUrl' | 'failed'
+export type SaveError = 'invalid' | 'privateUrl' | 'spreadsheetInUse' | 'exists' | 'failed'
+
+const errorByDetail: Record<string, SaveError> = {
+  webhook_url_not_public: 'privateUrl',
+  spreadsheet_in_use: 'spreadsheetInUse',
+  target_exists: 'exists',
+}
 
 export function saveErrorOf(error: unknown): SaveError {
-  if (!(error instanceof ApiError) || error.status !== 422) return 'failed'
+  if (!(error instanceof ApiError)) return 'failed'
   const body = error.body as { detail?: unknown } | null
-  return body?.detail === 'webhook_url_not_public' ? 'privateUrl' : 'invalid'
+  const known = typeof body?.detail === 'string' ? errorByDetail[body.detail] : undefined
+  if (known) return known
+  return error.status === 422 ? 'invalid' : 'failed'
 }
 
 export type DeleteError = 'hasJobs' | 'failed'

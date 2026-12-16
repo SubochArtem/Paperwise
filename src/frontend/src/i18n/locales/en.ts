@@ -527,6 +527,8 @@ export const en = {
     targets: {
       title: 'Export targets',
       description: 'Every approved document is sent to each enabled target.',
+      demoDescription:
+        'Your approved invoices are added to one Google Sheet of yours. Share the spreadsheet with the account below as Editor.',
       add: 'Add target',
       newTitle: 'New export target',
       editTitle: 'Edit export target',
@@ -578,6 +580,9 @@ export const en = {
       errors: {
         invalid: 'Check the URL: it must start with http:// or https://.',
         privateUrl: 'The URL must point to a public address, not localhost or a private network.',
+        spreadsheetInUse:
+          'This spreadsheet is already connected by someone else. Use a spreadsheet of your own.',
+        exists: 'You already have an export target.',
         invalidSheets: 'Check the spreadsheet link and use different names for the two sheets.',
         failed: 'Could not save. Try again.',
         delete: {

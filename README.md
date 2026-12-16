@@ -23,7 +23,7 @@ intake (upload · email · Telegram)
 
 ### Sign-in
 
-Staff sign in with a password. Anyone can try the demo with Google. Demo users get a document quota, see only their own data and cannot reach the administration pages.
+Staff sign in with a password. Anyone can try the demo with Google. Demo users get a document quota and see only their own data. They can connect their own Telegram chat, mailbox and Google Sheet, but cannot reach the administration pages.
 
 ![Login](docs/screenshots/en/00-login.png)
 
@@ -93,7 +93,7 @@ Every PDF, PNG or JPEG attached to a new email becomes a document with the sourc
 
 ### Google Sheets export
 
-Create a spreadsheet, share it with the service account shown in the form, then add it as an export target. Each approved invoice is appended as one row to the invoices sheet. Its line items go to an optional second sheet. Missing sheets are created with a header row.
+Create a spreadsheet, share it with the service account shown in the form, then add it as an export target. Each approved invoice is appended as one row to the invoices sheet. Its line items go to an optional second sheet. Missing sheets are created with a header row. Demo users can connect one spreadsheet of their own and get only their invoices there; they also see their own export jobs and can download their approved invoices.
 
 ![Google Sheets target](docs/screenshots/en/17-google-sheets-target.png)
 

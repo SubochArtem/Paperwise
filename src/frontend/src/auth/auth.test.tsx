@@ -81,7 +81,7 @@ describe('auth', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/')
     })
-    for (const name of ['Exports', 'Evals']) {
+    for (const name of ['Evals']) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument()
     }
   })

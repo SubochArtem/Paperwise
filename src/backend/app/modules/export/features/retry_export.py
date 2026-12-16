@@ -8,7 +8,9 @@ from app.modules.export.domain import JobStatus
 from app.modules.export.events import ExportRequested
 from app.modules.export.features.list_exports import export_job_out
 from app.modules.export.models import ExportJob, ExportTarget
+from app.modules.export.queries import owned_by
 from app.modules.export.schemas import ExportJobOut
+from app.modules.identity.public import CurrentUserDep
 from app.shared.db import SessionDep
 from app.shared.outbox import publish
 
@@ -23,8 +25,13 @@ router = APIRouter(tags=["export"])
         status.HTTP_409_CONFLICT: {"description": "Only failed jobs can be retried"},
     },
 )
-async def retry_export(job_id: UUID, session: SessionDep) -> ExportJobOut:
-    job = await session.scalar(select(ExportJob).where(ExportJob.id == job_id).with_for_update())
+async def retry_export(job_id: UUID, session: SessionDep, user: CurrentUserDep) -> ExportJobOut:
+    job = await session.scalar(
+        select(ExportJob)
+        .join(ExportTarget, ExportTarget.id == ExportJob.target_id)
+        .where(ExportJob.id == job_id, owned_by(user))
+        .with_for_update(of=ExportJob)
+    )
     if job is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Export job not found")
     if job.status != JobStatus.FAILED:

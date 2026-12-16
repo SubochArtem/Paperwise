@@ -7,7 +7,9 @@ from sqlalchemy import func, select
 from app.modules.documents import public as documents
 from app.modules.export.domain import JobStatus
 from app.modules.export.models import ExportJob, ExportTarget
+from app.modules.export.queries import owned_by
 from app.modules.export.schemas import ExportJobList, ExportJobOut
+from app.modules.identity.public import CurrentUserDep
 from app.shared.db import SessionDep
 
 router = APIRouter(tags=["export"])
@@ -18,13 +20,16 @@ MAX_LIMIT = 200
 @router.get("/exports")
 async def list_exports(
     session: SessionDep,
+    user: CurrentUserDep,
+    *,
     status: Annotated[list[JobStatus] | None, Query()] = None,
     document_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> ExportJobList:
-    """Newest first."""
-    query = select(ExportJob)
+    """Jobs of the targets the user manages, newest first."""
+    query = select(ExportJob).join(ExportTarget, ExportTarget.id == ExportJob.target_id)
+    query = query.where(owned_by(user))
     if status:
         query = query.where(ExportJob.status.in_(status))
     if document_id is not None:
@@ -33,7 +38,6 @@ async def list_exports(
     rows = (
         await session.execute(
             query.add_columns(ExportTarget.name)
-            .join(ExportTarget, ExportTarget.id == ExportJob.target_id)
             .order_by(ExportJob.created_at.desc(), ExportJob.id.desc())
             .limit(limit)
             .offset(offset)

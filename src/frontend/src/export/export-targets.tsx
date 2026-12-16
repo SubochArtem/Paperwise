@@ -10,9 +10,16 @@ import {
   useUpdateExportTarget,
 } from '@/api/generated/export/export'
 import type { ExportTargetOut } from '@/api/generated/model'
+import { useCurrentUser } from '@/auth/session'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { deleteErrorOf, saveErrorOf, spreadsheetUrl, withEnabled } from '@/export/form'
+import {
+  deleteErrorOf,
+  saveErrorOf,
+  spreadsheetUrl,
+  withEnabled,
+  type TargetKind,
+} from '@/export/form'
 import { TargetForm } from '@/export/target-form'
 
 export function ExportTargets() {
@@ -21,15 +28,20 @@ export function ExportTargets() {
   const targets = data?.status === 200 ? data.data : undefined
   const [creating, setCreating] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  // A demo user exports their own documents to one Google Sheet.
+  const isDemo = useCurrentUser()?.role === 'demo'
+  const canAdd = !isDemo || targets?.length === 0
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">{t('export.targets.title')}</h2>
-          <p className="text-sm text-muted-foreground">{t('export.targets.description')}</p>
+          <p className="text-sm text-muted-foreground">
+            {isDemo ? t('export.targets.demoDescription') : t('export.targets.description')}
+          </p>
         </div>
-        {!creating && (
+        {!creating && canAdd && (
           <Button
             onClick={() => {
               setCreating(true)
@@ -42,6 +54,7 @@ export function ExportTargets() {
       </div>
       {creating && (
         <CreateTarget
+          kinds={isDemo ? demoKinds : undefined}
           onDone={() => {
             setCreating(false)
           }}
@@ -86,7 +99,9 @@ function useInvalidateTargets() {
   return () => queryClient.invalidateQueries({ queryKey: getListExportTargetsQueryKey() })
 }
 
-function CreateTarget({ onDone }: { onDone: () => void }) {
+const demoKinds: TargetKind[] = ['google_sheets']
+
+function CreateTarget({ kinds, onDone }: { kinds?: TargetKind[]; onDone: () => void }) {
   const { t } = useTranslation()
   const invalidate = useInvalidateTargets()
   const create = useCreateExportTarget({
@@ -99,11 +114,12 @@ function CreateTarget({ onDone }: { onDone: () => void }) {
   })
   return (
     <TargetForm
+      kinds={kinds}
       submitLabel={
         create.isPending ? t('export.targets.actions.creating') : t('export.targets.actions.create')
       }
       busy={create.isPending}
-      error={create.error ? saveErrorOf(create.error) : null}
+      error={create.isError ? saveErrorOf(create.error) : null}
       onChange={create.reset}
       onCancel={onDone}
       onSubmit={(data) => {
@@ -131,7 +147,7 @@ function EditTarget({ target, onDone }: { target: ExportTargetOut; onDone: () =>
         update.isPending ? t('export.targets.actions.saving') : t('export.targets.actions.save')
       }
       busy={update.isPending}
-      error={update.error ? saveErrorOf(update.error) : null}
+      error={update.isError ? saveErrorOf(update.error) : null}
       onChange={update.reset}
       onCancel={onDone}
       onSubmit={(data) => {

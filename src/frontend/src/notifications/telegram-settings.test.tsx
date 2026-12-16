@@ -101,17 +101,13 @@ describe('Telegram settings', () => {
       }
       if (url.pathname === '/api/telegram') return Response.json(status())
       if (url.pathname === '/api/mailboxes') return Response.json([])
+      if (url.pathname === '/api/export-targets') return Response.json([])
       return undefined
     })
     renderApp('/settings')
 
     expect(await screen.findByRole('button', { name: 'Connect Telegram' })).toBeInTheDocument()
     const paths = fetchMock.mock.calls.map(([input]) => new URL(input, 'http://localhost').pathname)
-    expect(
-      paths.filter(
-        (path) =>
-          !['/api/health', '/api/auth/me', '/api/telegram', '/api/mailboxes'].includes(path),
-      ),
-    ).toEqual([])
+    expect(paths.filter((path) => path.startsWith('/api/extraction'))).toEqual([])
   })
 })

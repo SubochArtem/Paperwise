@@ -86,11 +86,6 @@ export type listExportTargetsResponse401 = {
   status: 401
 }
 
-export type listExportTargetsResponse403 = {
-  data: void
-  status: 403
-}
-
 export type listExportTargetsResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -99,7 +94,7 @@ export type listExportTargetsResponse422 = {
 export type listExportTargetsResponseSuccess = (listExportTargetsResponse200) & {
   headers: Headers;
 };
-export type listExportTargetsResponseError = (listExportTargetsResponse401 | listExportTargetsResponse403 | listExportTargetsResponse422) & {
+export type listExportTargetsResponseError = (listExportTargetsResponse401 | listExportTargetsResponse422) & {
   headers: Headers;
 };
 
@@ -215,20 +210,20 @@ export type createExportTargetResponse401 = {
   status: 401
 }
 
-export type createExportTargetResponse403 = {
+export type createExportTargetResponse409 = {
   data: void
-  status: 403
+  status: 409
 }
 
 export type createExportTargetResponse422 = {
-  data: HTTPValidationError
+  data: void
   status: 422
 }
 
 export type createExportTargetResponseSuccess = (createExportTargetResponse201) & {
   headers: Headers;
 };
-export type createExportTargetResponseError = (createExportTargetResponse401 | createExportTargetResponse403 | createExportTargetResponse422) & {
+export type createExportTargetResponseError = (createExportTargetResponse401 | createExportTargetResponse409 | createExportTargetResponse422) & {
   headers: Headers;
 };
 
@@ -262,7 +257,7 @@ export const createExportTarget = async (exportTargetIn: ExportTargetIn, options
 
 export const getCreateExportTargetMutationKey = () => ['createExportTarget'] as const;
 
-export const getCreateExportTargetMutationOptions = <TError = void | HTTPValidationError,
+export const getCreateExportTargetMutationOptions = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExportTarget>>, TError,CreateExportTargetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createExportTarget>>, TError,CreateExportTargetMutationVariables, TContext> => {
 
@@ -291,11 +286,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateExportTargetMutationResult = NonNullable<Awaited<ReturnType<typeof createExportTarget>>>
     export type CreateExportTargetMutationBody = ExportTargetIn
-    export type CreateExportTargetMutationError = void | HTTPValidationError
+    export type CreateExportTargetMutationError = void
     export type CreateExportTargetMutationVariables = {data: ExportTargetIn}
 
     /** @summary Create Export Target */
-export const useCreateExportTarget = <TError = void | HTTPValidationError,
+export const useCreateExportTarget = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExportTarget>>, TError,CreateExportTargetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createExportTarget>>,
@@ -315,11 +310,6 @@ export type getGoogleSheetsAccountResponse401 = {
   status: 401
 }
 
-export type getGoogleSheetsAccountResponse403 = {
-  data: void
-  status: 403
-}
-
 export type getGoogleSheetsAccountResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -328,7 +318,7 @@ export type getGoogleSheetsAccountResponse422 = {
 export type getGoogleSheetsAccountResponseSuccess = (getGoogleSheetsAccountResponse200) & {
   headers: Headers;
 };
-export type getGoogleSheetsAccountResponseError = (getGoogleSheetsAccountResponse401 | getGoogleSheetsAccountResponse403 | getGoogleSheetsAccountResponse422) & {
+export type getGoogleSheetsAccountResponseError = (getGoogleSheetsAccountResponse401 | getGoogleSheetsAccountResponse422) & {
   headers: Headers;
 };
 
@@ -457,25 +447,20 @@ export type updateExportTargetResponse401 = {
   status: 401
 }
 
-export type updateExportTargetResponse403 = {
-  data: void
-  status: 403
-}
-
 export type updateExportTargetResponse404 = {
   data: void
   status: 404
 }
 
 export type updateExportTargetResponse422 = {
-  data: HTTPValidationError
+  data: void
   status: 422
 }
 
 export type updateExportTargetResponseSuccess = (updateExportTargetResponse200) & {
   headers: Headers;
 };
-export type updateExportTargetResponseError = (updateExportTargetResponse401 | updateExportTargetResponse403 | updateExportTargetResponse404 | updateExportTargetResponse422) & {
+export type updateExportTargetResponseError = (updateExportTargetResponse401 | updateExportTargetResponse404 | updateExportTargetResponse422) & {
   headers: Headers;
 };
 
@@ -510,7 +495,7 @@ export const updateExportTarget = async (targetId: string,
 
 export const getUpdateExportTargetMutationKey = () => ['updateExportTarget'] as const;
 
-export const getUpdateExportTargetMutationOptions = <TError = void | HTTPValidationError,
+export const getUpdateExportTargetMutationOptions = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExportTarget>>, TError,UpdateExportTargetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateExportTarget>>, TError,UpdateExportTargetMutationVariables, TContext> => {
 
@@ -539,11 +524,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateExportTargetMutationResult = NonNullable<Awaited<ReturnType<typeof updateExportTarget>>>
     export type UpdateExportTargetMutationBody = ExportTargetIn
-    export type UpdateExportTargetMutationError = void | HTTPValidationError
+    export type UpdateExportTargetMutationError = void
     export type UpdateExportTargetMutationVariables = {targetId: string;data: ExportTargetIn}
 
     /** @summary Update Export Target */
-export const useUpdateExportTarget = <TError = void | HTTPValidationError,
+export const useUpdateExportTarget = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExportTarget>>, TError,UpdateExportTargetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateExportTarget>>,
@@ -561,11 +546,6 @@ export const useUpdateExportTarget = <TError = void | HTTPValidationError,
 export type deleteExportTargetResponse401 = {
   data: void
   status: 401
-}
-
-export type deleteExportTargetResponse403 = {
-  data: void
-  status: 403
 }
 
 export type deleteExportTargetResponse404 = {
@@ -586,7 +566,7 @@ export type deleteExportTargetResponse422 = {
 export type deleteExportTargetResponseSuccess = (deleteExportTargetResponse204) & {
   headers: Headers;
 };
-export type deleteExportTargetResponseError = (deleteExportTargetResponse401 | deleteExportTargetResponse403 | deleteExportTargetResponse404 | deleteExportTargetResponse409 | deleteExportTargetResponse422) & {
+export type deleteExportTargetResponseError = (deleteExportTargetResponse401 | deleteExportTargetResponse404 | deleteExportTargetResponse409 | deleteExportTargetResponse422) & {
   headers: Headers;
 };
 
@@ -678,11 +658,6 @@ export type downloadApprovedInvoicesResponse401 = {
   status: 401
 }
 
-export type downloadApprovedInvoicesResponse403 = {
-  data: void
-  status: 403
-}
-
 export type downloadApprovedInvoicesResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -691,7 +666,7 @@ export type downloadApprovedInvoicesResponse422 = {
 export type downloadApprovedInvoicesResponseSuccess = (downloadApprovedInvoicesResponse200ApplicationVndOpenxmlformatsOfficedocumentSpreadsheetmlSheet | downloadApprovedInvoicesResponse200TextCsv) & {
   headers: Headers;
 };
-export type downloadApprovedInvoicesResponseError = (downloadApprovedInvoicesResponse401 | downloadApprovedInvoicesResponse403 | downloadApprovedInvoicesResponse422) & {
+export type downloadApprovedInvoicesResponseError = (downloadApprovedInvoicesResponse401 | downloadApprovedInvoicesResponse422) & {
   headers: Headers;
 };
 
@@ -715,6 +690,7 @@ export const getDownloadApprovedInvoicesUrl = (params?: DownloadApprovedInvoices
 /**
  * Approved invoices, oldest first. XLSX has an invoices and a lines sheet; CSV holds the
  * table chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file.
+ * Covers the user's own documents: a demo user's, or the organization's for staff.
  * @summary Download Approved Invoices
  */
 export const downloadApprovedInvoices = async (params?: DownloadApprovedInvoicesParams, options?: Parameters<typeof apiFetch>[1]): Promise<downloadApprovedInvoicesResponse> => {
@@ -764,6 +740,7 @@ export type DownloadApprovedInvoicesQueryError = void | HTTPValidationError
 /**
  * Approved invoices, oldest first. XLSX has an invoices and a lines sheet; CSV holds the
  * table chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file.
+ * Covers the user's own documents: a demo user's, or the organization's for staff.
  * @summary Download Approved Invoices
  */
 export function useDownloadApprovedInvoices<TData = Awaited<ReturnType<typeof downloadApprovedInvoices>>, TError = void | HTTPValidationError>(
@@ -779,6 +756,7 @@ export function useDownloadApprovedInvoices<TData = Awaited<ReturnType<typeof do
 /**
  * Approved invoices, oldest first. XLSX has an invoices and a lines sheet; CSV holds the
  * table chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file.
+ * Covers the user's own documents: a demo user's, or the organization's for staff.
  * @summary Download Approved Invoices
  */
 export function useDownloadApprovedInvoices<TData = Awaited<ReturnType<typeof downloadApprovedInvoices>>, TError = void | HTTPValidationError>(
@@ -794,6 +772,7 @@ export function useDownloadApprovedInvoices<TData = Awaited<ReturnType<typeof do
 /**
  * Approved invoices, oldest first. XLSX has an invoices and a lines sheet; CSV holds the
  * table chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file.
+ * Covers the user's own documents: a demo user's, or the organization's for staff.
  * @summary Download Approved Invoices
  */
 export function useDownloadApprovedInvoices<TData = Awaited<ReturnType<typeof downloadApprovedInvoices>>, TError = void | HTTPValidationError>(
@@ -803,6 +782,7 @@ export function useDownloadApprovedInvoices<TData = Awaited<ReturnType<typeof do
 /**
  * Approved invoices, oldest first. XLSX has an invoices and a lines sheet; CSV holds the
  * table chosen by `rows`. `tz` is an IANA zone for the approval timestamps in the file.
+ * Covers the user's own documents: a demo user's, or the organization's for staff.
  * @summary Download Approved Invoices
  */
 export function useDownloadApprovedInvoices<TData = Awaited<ReturnType<typeof downloadApprovedInvoices>>, TError = void | HTTPValidationError>(
@@ -832,11 +812,6 @@ export type listExportsResponse401 = {
   status: 401
 }
 
-export type listExportsResponse403 = {
-  data: void
-  status: 403
-}
-
 export type listExportsResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -845,7 +820,7 @@ export type listExportsResponse422 = {
 export type listExportsResponseSuccess = (listExportsResponse200) & {
   headers: Headers;
 };
-export type listExportsResponseError = (listExportsResponse401 | listExportsResponse403 | listExportsResponse422) & {
+export type listExportsResponseError = (listExportsResponse401 | listExportsResponse422) & {
   headers: Headers;
 };
 
@@ -875,7 +850,7 @@ export const getListExportsUrl = (params?: ListExportsParams,) => {
 }
 
 /**
- * Newest first.
+ * Jobs of the targets the user manages, newest first.
  * @summary List Exports
  */
 export const listExports = async (params?: ListExportsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listExportsResponse> => {
@@ -923,7 +898,7 @@ export type ListExportsQueryError = void | HTTPValidationError
 
 
 /**
- * Newest first.
+ * Jobs of the targets the user manages, newest first.
  * @summary List Exports
  */
 export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = void | HTTPValidationError>(
@@ -937,7 +912,7 @@ export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Newest first.
+ * Jobs of the targets the user manages, newest first.
  * @summary List Exports
  */
 export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = void | HTTPValidationError>(
@@ -951,7 +926,7 @@ export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Newest first.
+ * Jobs of the targets the user manages, newest first.
  * @summary List Exports
  */
 export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = void | HTTPValidationError>(
@@ -959,7 +934,7 @@ export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Newest first.
+ * Jobs of the targets the user manages, newest first.
  * @summary List Exports
  */
 export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = void | HTTPValidationError>(
@@ -989,11 +964,6 @@ export type retryExportResponse401 = {
   status: 401
 }
 
-export type retryExportResponse403 = {
-  data: void
-  status: 403
-}
-
 export type retryExportResponse404 = {
   data: void
   status: 404
@@ -1012,7 +982,7 @@ export type retryExportResponse422 = {
 export type retryExportResponseSuccess = (retryExportResponse202) & {
   headers: Headers;
 };
-export type retryExportResponseError = (retryExportResponse401 | retryExportResponse403 | retryExportResponse404 | retryExportResponse409 | retryExportResponse422) & {
+export type retryExportResponseError = (retryExportResponse401 | retryExportResponse404 | retryExportResponse409 | retryExportResponse422) & {
   headers: Headers;
 };
 

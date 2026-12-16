@@ -16,18 +16,19 @@ logger = structlog.get_logger(__name__)
 
 
 async def queue_exports(session: AsyncSession, event: DocumentApproved) -> None:
-    """Creates one job per enabled target; a document without targets stays approved.
-    Contracts are not exported: targets receive invoice data."""
+    """Creates one job per enabled target of the document's owner (a demo user's own target, or
+    the organization's targets); a document without targets stays approved. Contracts are not
+    exported: targets receive invoice data."""
     if event.is_contract:
         return
     document = await documents.get_document(session, event.document_id)
     if document is None:
         raise LookupError(f"Document {event.document_id} not found")
-    if document.owner_id is not None:
-        # Targets belong to the organization; a demo user's documents never leave Paperwise.
-        logger.info("export_skipped_demo_document", document_id=str(event.document_id))
-        return
-    targets = await session.scalars(select(ExportTarget.id).where(ExportTarget.enabled))
+    targets = await session.scalars(
+        select(ExportTarget.id).where(
+            ExportTarget.enabled, ExportTarget.owner_id.is_not_distinct_from(document.owner_id)
+        )
+    )
     for target_id in targets:
         job_id = await session.scalar(
             insert(ExportJob)

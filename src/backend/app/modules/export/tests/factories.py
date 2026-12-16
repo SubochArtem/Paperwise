@@ -36,13 +36,19 @@ SPREADSHEET_ID = "1O39q-pTf5B1V_PpIRw96kodz6MA17-Xz0000000000"
 
 
 async def add_sheets_target(
-    session: AsyncSession, *, lines_sheet: str | None = None, name: str = "Sheets"
+    session: AsyncSession,
+    *,
+    lines_sheet: str | None = None,
+    name: str = "Sheets",
+    owner_id: UUID | None = None,
+    spreadsheet_id: str = SPREADSHEET_ID,
 ) -> ExportTarget:
     target = ExportTarget(
+        owner_id=owner_id,
         name=name,
         kind=TargetKind.GOOGLE_SHEETS,
         config={
-            "spreadsheet_id": SPREADSHEET_ID,
+            "spreadsheet_id": spreadsheet_id,
             "invoices_sheet": "Invoices",
             "lines_sheet": lines_sheet,
         },
