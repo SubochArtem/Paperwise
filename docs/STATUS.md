@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- In progress: nothing. Next session starts with M10 items 1–3 in one PR (checkpoint: auth rules and infra change, user review before merge).
+- In progress: M10 items 1–3 on `fix/security-key-scope-and-limits`, PR waiting for user review (checkpoint: auth rules and infra change). Next: item 4 (login rate limiting).
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -101,9 +101,9 @@ Goal (user request): non-admin users get their own dashboard without prices and 
 ### M10 — Security hardening
 Source: E2E + attack run on prod (2026-12-16) with admin and two demo API keys (`PROD_ADMIN_API_KEY`, `PROD_DEMO_API_KEY_A/B` in local `src/backend/.env`). Held up: ~170 cross-owner id probes (read and write) all 403/404; lists, filters, CSV, SSE scoped; forged JWT (`alg:none`, weak HS256) and junk Bearer rejected; HTML/SVG/GIF uploads 415, >20 MB 413; XSS filename rendered as text, file served `application/pdf` + `nosniff`; IMAP connect-time guard blocks `127.1`, `localtest.me`, `nip.io`, octal; only 22/80/443 open, SSH keys only, GlitchTip sign-up closed. Pipeline, UI review/approve, Sheets export, IMAP intake all worked end to end.
 Fix, in priority order (✔ = reproduced on prod):
-- [ ] 1. ✔ A leaked API key outlives its revocation: keys may call `POST /api/telegram/link-code` (attacker links own chat, keeps notifications + intake), `POST /api/export-targets` (staff key → webhook with every org invoice), `POST/PUT /api/mailboxes`. Use `SessionUserDep` there, as API-key management already does; update the `/developers` page.
-- [ ] 2. ✔ Unlimited `POST /api/documents/{id}/extraction/rerun` (5 reruns of one doc accepted): a document failing after the paid LLM call (schema-invalid output, prompt injection) burns money per rerun. Cap attempts per document and/or count reruns against the demo quota and daily cap. Also cap text length per page in `document_content.py`.
-- [ ] 3. No request body limit: FastAPI parses the body before auth, Starlette spools file parts without limit (the 20 MB check runs after), JSON bodies unbounded → anonymous disk/memory DoS. Add `request_body { max_size 25MB }` to the Caddyfile `/api/*` handle.
+- [x] 1. Keys get `403 browser_session_required` on Telegram link code, export target and mailbox create/update (and key management); `/developers` updated.
+- [x] 2. `EXTRACTION_MAX_ATTEMPTS=3` extraction rows per document (first run included), then `409 rerun_limit_reached` (UI says so); page text clipped to 12,000 chars. Reruns are not counted against the demo quota (the cap bounds them).
+- [x] 3. Caddy `request_body { max_size 25MB }` on `/api/*`; checked locally: 30 MB → 413 (also chunked), 20 MB passes.
 - [ ] 4. No login rate limiting (`identity/features/login.py`); each attempt runs argon2 (64 MiB) → password brute force on the admin and CPU/memory exhaustion. Per-IP and per-email limits (Redis).
 - [ ] 5. A demo user's own IMAP server can stall or kill the worker: slow trickle under the 30 s socket timeout blocks sequential polling, arq timeout does not stop the `to_thread` thread; huge literals are read fully into memory (size check after download). The worker also dispatches the outbox, so the whole pipeline stops. Overall deadline per mailbox, cap bytes per message, poll mailboxes concurrently/isolated. Not reproduced on prod on purpose.
 - [ ] 6. ✔ Approve accepts another owner's `counterparty_id` (`review/features/approve_review.py`): the attacker's invoice shows up in the victim's counterparty history (with `approved_by`) and in supplier-memory examples (prompt poisoning). Needs the UUID (74 random bits). Check owner on approve; filter `approved_documents_for_counterparty` by owner.
