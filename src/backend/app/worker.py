@@ -156,7 +156,7 @@ async def startup(ctx: dict[str, Any]) -> None:
     stack.push_async_callback(engine.dispose)
     ctx["session_factory"] = create_session_factory(engine)
     ctx["poll_mailboxes"] = PollMailboxes(
-        ctx["session_factory"], ImapMailboxClient(), storage, settings.max_upload_bytes
+        ctx["session_factory"], ImapMailboxClient(), storage, settings
     )
     ctx["registry"] = build_registry(
         llm, storage, webhook, settings, sheets=sheets, telegram=telegram

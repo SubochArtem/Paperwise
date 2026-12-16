@@ -464,6 +464,7 @@
           "mailboxes"
         ],
         "summary": "List Mailboxes",
+        "description": "The organization's mailboxes for staff, the user's own mailbox for a demo user.",
         "operationId": "list_mailboxes",
         "responses": {
           "200": {
@@ -482,9 +483,6 @@
           },
           "401": {
             "description": "Not authenticated"
-          },
-          "403": {
-            "description": "Not available to demo users"
           },
           "422": {
             "description": "Validation Error",
@@ -528,11 +526,11 @@
           "401": {
             "description": "Not authenticated"
           },
-          "403": {
-            "description": "Not available to demo users"
+          "409": {
+            "description": "A demo user already has a mailbox"
           },
           "422": {
-            "description": "Password is required"
+            "description": "Password is required, or the server is not allowed for demo users"
           }
         }
       }
@@ -580,21 +578,11 @@
           "401": {
             "description": "Not authenticated"
           },
-          "403": {
-            "description": "Not available to demo users"
-          },
           "404": {
             "description": "Mailbox not found"
           },
           "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
+            "description": "The server is not allowed for demo users"
           }
         }
       },
@@ -622,9 +610,6 @@
           },
           "401": {
             "description": "Not authenticated"
-          },
-          "403": {
-            "description": "Not available to demo users"
           },
           "404": {
             "description": "Mailbox not found"

@@ -50,6 +50,18 @@ export function toMailboxIn(values: MailboxFormValues): MailboxIn {
   return values.password ? { ...body, password: values.password } : body
 }
 
-export function isInvalidError(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 422
+export type SaveError = 'invalid' | 'hostNotPublic' | 'portNotAllowed' | 'exists' | 'failed'
+
+const errorByDetail: Record<string, SaveError> = {
+  mailbox_host_not_public: 'hostNotPublic',
+  mailbox_port_not_allowed: 'portNotAllowed',
+  mailbox_exists: 'exists',
+}
+
+export function saveErrorOf(error: unknown): SaveError {
+  if (!(error instanceof ApiError)) return 'failed'
+  const body = error.body as { detail?: unknown } | null
+  const known = typeof body?.detail === 'string' ? errorByDetail[body.detail] : undefined
+  if (known) return known
+  return error.status === 422 ? 'invalid' : 'failed'
 }

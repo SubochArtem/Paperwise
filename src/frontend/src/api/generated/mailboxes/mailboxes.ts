@@ -81,11 +81,6 @@ export type listMailboxesResponse401 = {
   status: 401
 }
 
-export type listMailboxesResponse403 = {
-  data: void
-  status: 403
-}
-
 export type listMailboxesResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -94,7 +89,7 @@ export type listMailboxesResponse422 = {
 export type listMailboxesResponseSuccess = (listMailboxesResponse200) & {
   headers: Headers;
 };
-export type listMailboxesResponseError = (listMailboxesResponse401 | listMailboxesResponse403 | listMailboxesResponse422) & {
+export type listMailboxesResponseError = (listMailboxesResponse401 | listMailboxesResponse422) & {
   headers: Headers;
 };
 
@@ -109,6 +104,7 @@ export const getListMailboxesUrl = () => {
 }
 
 /**
+ * The organization's mailboxes for staff, the user's own mailbox for a demo user.
  * @summary List Mailboxes
  */
 export const listMailboxes = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listMailboxesResponse> => {
@@ -155,7 +151,10 @@ export type ListMailboxesQueryResult = NonNullable<Awaited<ReturnType<typeof lis
 export type ListMailboxesQueryError = void | HTTPValidationError
 
 
-/** @summary List Mailboxes */
+/**
+ * The organization's mailboxes for staff, the user's own mailbox for a demo user.
+ * @summary List Mailboxes
+ */
 export function useListMailboxes<TData = Awaited<ReturnType<typeof listMailboxes>>, TError = void | HTTPValidationError>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMailboxes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -166,7 +165,10 @@ export function useListMailboxes<TData = Awaited<ReturnType<typeof listMailboxes
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List Mailboxes */
+/**
+ * The organization's mailboxes for staff, the user's own mailbox for a demo user.
+ * @summary List Mailboxes
+ */
 export function useListMailboxes<TData = Awaited<ReturnType<typeof listMailboxes>>, TError = void | HTTPValidationError>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMailboxes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -177,12 +179,18 @@ export function useListMailboxes<TData = Awaited<ReturnType<typeof listMailboxes
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List Mailboxes */
+/**
+ * The organization's mailboxes for staff, the user's own mailbox for a demo user.
+ * @summary List Mailboxes
+ */
 export function useListMailboxes<TData = Awaited<ReturnType<typeof listMailboxes>>, TError = void | HTTPValidationError>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMailboxes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List Mailboxes */
+/**
+ * The organization's mailboxes for staff, the user's own mailbox for a demo user.
+ * @summary List Mailboxes
+ */
 export function useListMailboxes<TData = Awaited<ReturnType<typeof listMailboxes>>, TError = void | HTTPValidationError>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMailboxes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -210,9 +218,9 @@ export type createMailboxResponse401 = {
   status: 401
 }
 
-export type createMailboxResponse403 = {
+export type createMailboxResponse409 = {
   data: void
-  status: 403
+  status: 409
 }
 
 export type createMailboxResponse422 = {
@@ -223,7 +231,7 @@ export type createMailboxResponse422 = {
 export type createMailboxResponseSuccess = (createMailboxResponse201) & {
   headers: Headers;
 };
-export type createMailboxResponseError = (createMailboxResponse401 | createMailboxResponse403 | createMailboxResponse422) & {
+export type createMailboxResponseError = (createMailboxResponse401 | createMailboxResponse409 | createMailboxResponse422) & {
   headers: Headers;
 };
 
@@ -310,25 +318,20 @@ export type updateMailboxResponse401 = {
   status: 401
 }
 
-export type updateMailboxResponse403 = {
-  data: void
-  status: 403
-}
-
 export type updateMailboxResponse404 = {
   data: void
   status: 404
 }
 
 export type updateMailboxResponse422 = {
-  data: HTTPValidationError
+  data: void
   status: 422
 }
 
 export type updateMailboxResponseSuccess = (updateMailboxResponse200) & {
   headers: Headers;
 };
-export type updateMailboxResponseError = (updateMailboxResponse401 | updateMailboxResponse403 | updateMailboxResponse404 | updateMailboxResponse422) & {
+export type updateMailboxResponseError = (updateMailboxResponse401 | updateMailboxResponse404 | updateMailboxResponse422) & {
   headers: Headers;
 };
 
@@ -363,7 +366,7 @@ export const updateMailbox = async (mailboxId: string,
 
 export const getUpdateMailboxMutationKey = () => ['updateMailbox'] as const;
 
-export const getUpdateMailboxMutationOptions = <TError = void | HTTPValidationError,
+export const getUpdateMailboxMutationOptions = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMailbox>>, TError,UpdateMailboxMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMailbox>>, TError,UpdateMailboxMutationVariables, TContext> => {
 
@@ -392,11 +395,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateMailboxMutationResult = NonNullable<Awaited<ReturnType<typeof updateMailbox>>>
     export type UpdateMailboxMutationBody = MailboxIn
-    export type UpdateMailboxMutationError = void | HTTPValidationError
+    export type UpdateMailboxMutationError = void
     export type UpdateMailboxMutationVariables = {mailboxId: string;data: MailboxIn}
 
     /** @summary Update Mailbox */
-export const useUpdateMailbox = <TError = void | HTTPValidationError,
+export const useUpdateMailbox = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMailbox>>, TError,UpdateMailboxMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateMailbox>>,
@@ -416,11 +419,6 @@ export type deleteMailboxResponse401 = {
   status: 401
 }
 
-export type deleteMailboxResponse403 = {
-  data: void
-  status: 403
-}
-
 export type deleteMailboxResponse404 = {
   data: void
   status: 404
@@ -434,7 +432,7 @@ export type deleteMailboxResponse422 = {
 export type deleteMailboxResponseSuccess = (deleteMailboxResponse204) & {
   headers: Headers;
 };
-export type deleteMailboxResponseError = (deleteMailboxResponse401 | deleteMailboxResponse403 | deleteMailboxResponse404 | deleteMailboxResponse422) & {
+export type deleteMailboxResponseError = (deleteMailboxResponse401 | deleteMailboxResponse404 | deleteMailboxResponse422) & {
   headers: Headers;
 };
 

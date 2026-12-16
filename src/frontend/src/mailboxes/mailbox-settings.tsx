@@ -13,13 +13,15 @@ import type { MailboxIn, MailboxOut } from '@/api/generated/model'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useCurrentUser } from '@/auth/session'
 import { formatDateTime } from '@/documents/format'
 import {
   initialValues,
   isComplete,
-  isInvalidError,
+  saveErrorOf,
   toMailboxIn,
   type MailboxFormValues,
+  type SaveError,
 } from '@/mailboxes/form'
 
 export function MailboxSettings() {
@@ -28,15 +30,20 @@ export function MailboxSettings() {
   const mailboxes = data?.status === 200 ? data.data : undefined
   const [creating, setCreating] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  // A demo user connects one personal mailbox.
+  const isDemo = useCurrentUser()?.role === 'demo'
+  const canAdd = !isDemo || mailboxes?.length === 0
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">{t('mailboxes.title')}</h2>
-          <p className="text-sm text-muted-foreground">{t('mailboxes.description')}</p>
+          <p className="text-sm text-muted-foreground">
+            {isDemo ? t('mailboxes.demoDescription') : t('mailboxes.description')}
+          </p>
         </div>
-        {!creating && (
+        {!creating && canAdd && (
           <Button
             onClick={() => {
               setCreating(true)
@@ -108,8 +115,7 @@ function CreateMailbox({ onDone }: { onDone: () => void }) {
     <MailboxForm
       submitLabel={create.isPending ? t('mailboxes.creating') : t('mailboxes.create')}
       busy={create.isPending}
-      failed={create.isError}
-      invalid={isInvalidError(create.error)}
+      error={create.isError ? saveErrorOf(create.error) : null}
       onChange={create.reset}
       onCancel={onDone}
       onSubmit={(data) => {
@@ -135,8 +141,7 @@ function EditMailbox({ mailbox, onDone }: { mailbox: MailboxOut; onDone: () => v
       initial={mailbox}
       submitLabel={update.isPending ? t('mailboxes.saving') : t('mailboxes.save')}
       busy={update.isPending}
-      failed={update.isError}
-      invalid={isInvalidError(update.error)}
+      error={update.isError ? saveErrorOf(update.error) : null}
       onChange={update.reset}
       onCancel={onDone}
       onSubmit={(data) => {
@@ -212,7 +217,7 @@ function MailboxRow({ mailbox, onEdit }: { mailbox: MailboxOut; onEdit: () => vo
       </div>
       {(toggle.isError || remove.isError) && (
         <p role="alert" className="text-sm text-destructive">
-          {t('mailboxes.failed')}
+          {t('mailboxes.errors.failed')}
         </p>
       )}
     </li>
@@ -223,8 +228,7 @@ interface FormProps {
   initial?: MailboxOut
   submitLabel: string
   busy: boolean
-  failed: boolean
-  invalid: boolean
+  error: SaveError | null
   onChange: () => void
   onSubmit: (body: MailboxIn) => void
   onCancel: () => void
@@ -234,8 +238,7 @@ function MailboxForm({
   initial,
   submitLabel,
   busy,
-  failed,
-  invalid,
+  error,
   onChange,
   onSubmit,
   onCancel,
@@ -351,9 +354,9 @@ function MailboxForm({
           }}
         />
       </Field>
-      {(failed || invalid) && (
+      {error && (
         <p role="alert" className="text-sm text-destructive">
-          {invalid ? t('mailboxes.invalid') : t('mailboxes.failed')}
+          {t(`mailboxes.errors.${error}`)}
         </p>
       )}
       <div className="flex gap-2">
