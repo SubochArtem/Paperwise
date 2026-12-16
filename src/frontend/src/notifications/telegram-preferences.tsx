@@ -20,7 +20,9 @@ export function TelegramPreferences({ muted }: { muted: NotificationKind[] }) {
 
   return (
     <fieldset className="flex flex-col gap-2 border-t pt-3">
-      <legend className="float-left mb-1 text-sm font-medium">{t('telegram.preferences.title')}</legend>
+      <legend className="float-left mb-1 text-sm font-medium">
+        {t('telegram.preferences.title')}
+      </legend>
       {kinds.map((kind) => (
         <label key={kind} className="flex items-start gap-2 text-sm">
           <input
