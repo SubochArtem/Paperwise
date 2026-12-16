@@ -154,3 +154,28 @@ async def test_number_of_keys_is_limited(client: AsyncClient) -> None:
 
     assert response.status_code == 409
     assert (await client.post("/api/api-keys", json={"name": " "})).status_code == 422
+
+
+async def test_quota_is_reported_for_a_key(
+    app: FastAPI, client: AsyncClient, session: AsyncSession, user: User
+) -> None:
+    created = await create_key(client)
+    user.documents_uploaded = 3
+    await session.flush()
+
+    async with make_client(app) as anonymous:
+        assert (await anonymous.get("/api/quota")).status_code == 401
+        response = await anonymous.get("/api/quota", headers=bearer(created["key"]))
+
+    assert response.status_code == 200
+    assert response.json() == {"unlimited": False, "limit": 20, "used": 3, "remaining": 17}
+
+
+async def test_staff_quota_is_unlimited(app: FastAPI, session: AsyncSession) -> None:
+    admin = await create_user(session, "bob@example.com", PASSWORD, Role.ADMIN)
+
+    async with make_client(app) as bob:
+        await bob.post("/api/auth/login", json={"email": admin.email, "password": PASSWORD})
+        response = await bob.get("/api/quota")
+
+    assert response.json() == {"unlimited": True, "limit": None, "used": None, "remaining": None}

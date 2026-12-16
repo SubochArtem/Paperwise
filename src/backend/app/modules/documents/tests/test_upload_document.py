@@ -52,6 +52,17 @@ async def test_upload_stores_file_and_publishes_event(
     assert events[0].payload["file_key"] == document.file_key
 
 
+async def test_upload_with_an_api_key_is_marked_as_api(client: AsyncClient) -> None:
+    response = await client.post(
+        "/api/documents",
+        files={"file": ("invoice.pdf", PDF, "application/pdf")},
+        headers={"Authorization": "Bearer pw_key"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["source"] == "api"
+
+
 async def test_same_file_returns_existing_document(
     client: AsyncClient, session: AsyncSession
 ) -> None:

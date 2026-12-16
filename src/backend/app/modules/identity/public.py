@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.dependencies import (
     STAFF_ONLY,
+    ApiKeyRequestDep,
     CurrentUserDep,
     current_user,
     require_staff,
@@ -16,6 +17,7 @@ from app.modules.identity.schemas import CurrentUser
 
 __all__ = [
     "STAFF_ONLY",
+    "ApiKeyRequestDep",
     "CurrentUser",
     "CurrentUserDep",
     "DocumentQuotaExceededError",

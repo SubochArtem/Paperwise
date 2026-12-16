@@ -1,10 +1,11 @@
+from datetime import UTC, datetime, timedelta
 from uuid import uuid7
 
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.documents import public
-from app.modules.documents.domain import DocumentStatus
+from app.modules.documents.domain import DocumentSource, DocumentStatus
 from app.modules.documents.models import StatusHistory
 from app.modules.documents.tests.factories import PDF, add_document
 from app.modules.documents.tests.fakes import InMemoryFileStorage
@@ -40,8 +41,29 @@ async def test_list_filters_by_status(client: AsyncClient, session: AsyncSession
     assert {item["id"] for item in body["items"]} == {str(review.id), str(failed.id)}
 
 
+async def test_list_filters_by_source_and_change_time(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    await add_document(session)
+    old = await add_document(session, source=DocumentSource.API)
+    recent = await add_document(session, source=DocumentSource.API)
+    now = datetime.now(UTC)
+    old.updated_at = now - timedelta(days=2)
+    recent.updated_at = now
+    await session.flush()
+
+    by_source = (await client.get("/api/documents", params={"source": "api"})).json()
+    assert {item["id"] for item in by_source["items"]} == {str(old.id), str(recent.id)}
+    assert by_source["items"][0]["source"] == "api"
+
+    since = (now - timedelta(days=1)).isoformat()
+    changed = await client.get("/api/documents", params={"source": "api", "updated_since": since})
+    assert [item["id"] for item in changed.json()["items"]] == [str(recent.id)]
+
+
 async def test_list_rejects_unknown_status_and_bad_limit(client: AsyncClient) -> None:
     assert (await client.get("/api/documents", params={"status": "nope"})).status_code == 422
+    assert (await client.get("/api/documents", params={"source": "fax"})).status_code == 422
     assert (await client.get("/api/documents", params={"limit": 0})).status_code == 422
     assert (await client.get("/api/documents", params={"limit": 201})).status_code == 422
 
