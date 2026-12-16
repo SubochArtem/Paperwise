@@ -42,6 +42,21 @@ describe('rerun button', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not rerun')
   })
 
+  it('says when the attempts are used up', async () => {
+    stubApi((url, init) => {
+      if (url.pathname === RERUN_PATH && init.method === 'POST') {
+        return Response.json({ detail: 'rerun_limit_reached' }, { status: 409 })
+      }
+      if (url.pathname !== '/api/documents') return undefined
+      return documentList([makeDocument({ status: 'failed' })])
+    })
+    renderApp('/documents')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Rerun' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No attempts left for this document')
+  })
+
   it('is shown only for failed documents', async () => {
     stubApi((url) =>
       url.pathname === '/api/documents'

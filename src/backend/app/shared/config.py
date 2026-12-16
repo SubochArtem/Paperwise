@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     # Dispatched outbox rows and consumer receipts older than this are deleted daily.
     outbox_retention_days: int = 14
     extraction_max_pages: int = 20
+    # LLM attempts per document, the first run included; a rerun beyond it is refused, because a
+    # document that fails after the paid call would otherwise burn money on every rerun.
+    extraction_max_attempts: int = 3
     extraction_render_dpi: int = 220
     extraction_supplier_memory: bool = True
     extraction_max_image_side_px: int = 2000

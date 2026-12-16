@@ -8,8 +8,10 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.extraction.events import ExtractionStarted
+from app.modules.extraction.models import Extraction
 from app.modules.extraction.router import router
 from app.modules.identity.public import CurrentUser, Role, current_user
+from app.shared.config import Settings
 from app.shared.db import get_session
 from app.shared.outbox import OutboxMessage
 
@@ -27,6 +29,7 @@ def viewer(request: pytest.FixtureRequest) -> CurrentUser:
 async def client(session: AsyncSession, viewer: CurrentUser) -> AsyncIterator[AsyncClient]:
     app = FastAPI()
     app.include_router(router, prefix="/api")
+    app.state.settings = Settings(app_env="test", extraction_max_attempts=2)
 
     async def test_session() -> AsyncIterator[AsyncSession]:
         yield session
@@ -122,3 +125,25 @@ async def test_demo_user_cannot_touch_another_owner_document(
     extraction = await client.get(f"/api/documents/{document_id}/extraction")
 
     assert (rerun.status_code, extraction.status_code) == (404, 404)
+
+
+async def test_rerun_is_refused_once_attempts_are_used_up(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    document_id = await add_document(session, "failed")
+    session.add(Extraction(document_id=document_id, attempt=1, prompt_version="v", error="bad"))
+    await session.flush()
+
+    allowed = await client.post(f"/api/documents/{document_id}/extraction/rerun")
+    await session.execute(
+        text("UPDATE documents.documents SET status = 'failed' WHERE id = :id"),
+        {"id": document_id},
+    )
+    session.add(Extraction(document_id=document_id, attempt=2, prompt_version="v", error="bad"))
+    await session.flush()
+    refused = await client.post(f"/api/documents/{document_id}/extraction/rerun")
+
+    assert (allowed.status_code, refused.status_code) == (202, 409)
+    assert refused.json() == {"detail": "rerun_limit_reached"}
+    assert await document_status(session, document_id) == "failed"
+    assert len(await started_events(session)) == 1

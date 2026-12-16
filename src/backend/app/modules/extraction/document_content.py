@@ -6,6 +6,7 @@ from app.modules.extraction.domain import (
     IMAGE_MIME_TYPES,
     PDF_MIME_TYPE,
     PageMode,
+    clip_page_text,
     page_heading,
     page_mode,
     render_zoom,
@@ -62,7 +63,7 @@ def load_document_content(
             mode = page_mode(text)
             modes.append(mode)
             if mode is PageMode.TEXT:
-                parts.append(TextPart(f"{heading}\n{text.strip()}"))
+                parts.append(TextPart(f"{heading}\n{clip_page_text(text)}"))
                 continue
             zoom = render_zoom(page.rect.width, page.rect.height, dpi=dpi, max_side_px=max_side_px)
             pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)

@@ -3,10 +3,12 @@ from decimal import Decimal
 import pytest
 
 from app.modules.extraction.domain import (
+    MAX_PAGE_TEXT_CHARS,
     MIN_TEXT_LAYER_CHARS,
     InputMode,
     PageMode,
     TokenPrices,
+    clip_page_text,
     input_mode,
     llm_cost,
     normalize_amount,
@@ -108,3 +110,8 @@ def test_llm_cost_is_rounded_to_millionths() -> None:
 
     assert llm_cost(usage, PRICES) == Decimal("0.000000")
     assert llm_cost(usage, PRICES).as_tuple().exponent == -6
+
+
+def test_clip_page_text() -> None:
+    assert clip_page_text("  Invoice 42\n") == "Invoice 42"
+    assert clip_page_text("x" * (MAX_PAGE_TEXT_CHARS + 100)) == "x" * MAX_PAGE_TEXT_CHARS

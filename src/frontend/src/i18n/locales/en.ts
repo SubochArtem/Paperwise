@@ -98,7 +98,11 @@ export const en = {
     },
     source: { upload: 'Upload', email: 'Email', telegram: 'Telegram', api: 'API' },
     filter: { label: 'Status filter', all: 'All' },
-    rerun: { action: 'Rerun', failed: 'Could not rerun' },
+    rerun: {
+      action: 'Rerun',
+      failed: 'Could not rerun',
+      limitReached: 'No attempts left for this document',
+    },
     pagination: {
       range: '{{from}}–{{to}} of {{total}}',
       previous: 'Previous',
@@ -464,6 +468,8 @@ export const en = {
       settings: 'Create a key in Settings',
       quota:
         'GET /api/quota shows how many documents you can still upload. Sending a file you have already uploaded is free and returns the existing document.',
+      browserOnly:
+        'Some settings need you signed in through the browser and answer 403 to a key: API keys, linking Telegram, export targets and mailboxes. A leaked key therefore cannot set up access that outlives its revocation.',
     },
     quickstart: {
       title: 'Quick start',
@@ -491,7 +497,8 @@ export const en = {
       file: 'Original file.',
       extraction: 'Extracted data of the latest attempt: invoice or contract fields.',
       issues: 'Validation result: decision and issues found.',
-      rerun: 'Run extraction again, e.g. after a failure.',
+      rerun:
+        'Run extraction of a failed document again. A document gets 3 extraction attempts in total.',
       review: 'Review of the document, if it needs one.',
       approve:
         'Approve with the data to keep: {"invoice": {...}} or {"contract": {...}}, optionally counterparty_id.',
@@ -504,7 +511,9 @@ export const en = {
     errorsText: 'Errors come as JSON with a “detail” field.',
     errors: {
       unauthorized: 'Missing, invalid or revoked key.',
-      forbidden: 'Document limit is used up, or the action is not available in the demo.',
+      forbidden:
+        'Document limit is used up, the action is not available in the demo, or it needs a browser sign-in.',
+      conflict: 'Rerun of a document that has not failed, or no extraction attempts left.',
       notFound: 'No such document, or it belongs to someone else.',
       tooLarge: 'File is too large.',
       unsupported: 'Not a PDF, PNG or JPEG.',
