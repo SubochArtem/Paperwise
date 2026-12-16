@@ -1,7 +1,7 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { TelegramStatus } from '@/api/generated/model'
+import type { TelegramLinkInfo, TelegramStatus } from '@/api/generated/model'
 import { meResponse, stubApi, testUser } from '@/test/api'
 import { renderApp } from '@/test/render'
 
@@ -11,7 +11,7 @@ function status(link: TelegramStatus['link'] = null): TelegramStatus {
   return { enabled: true, bot_username: 'paperwise_bot', link }
 }
 
-const linked = status({ username: 'alice', linked_at: '2026-12-08T10:00:00Z' })
+const linked = status({ username: 'alice', linked_at: '2026-12-08T10:00:00Z', muted: [] })
 
 function stubTelegram(initial: TelegramStatus) {
   let current = initial
@@ -26,6 +26,11 @@ function stubTelegram(initial: TelegramStatus) {
     calls.push(`${method} ${url.pathname}`)
     if (method === 'POST') {
       return Response.json({ url: LINK_URL, expires_at: '2026-12-08T10:15:00Z' }, { status: 201 })
+    }
+    if (method === 'PUT' && current.link) {
+      const body = JSON.parse(init.body as string) as Pick<TelegramLinkInfo, 'muted'>
+      current = status({ ...current.link, muted: body.muted })
+      return Response.json(current.link)
     }
     if (method === 'DELETE') {
       current = status()
@@ -77,6 +82,21 @@ describe('Telegram settings', () => {
     expect(await screen.findByText('@alice')).toBeInTheDocument()
     expect(screen.getByText('Connected')).toBeInTheDocument()
     expect(api.calls).toContain('POST /api/telegram/link-code')
+  })
+
+  it('turns message kinds off and on', async () => {
+    const telegram = stubTelegram(linked)
+    renderApp('/settings')
+
+    const approved = await screen.findByRole('checkbox', { name: /^Approved/ })
+    expect(approved).toBeChecked()
+    await userEvent.click(approved)
+
+    expect(telegram.calls).toContain('PUT /api/telegram/preferences')
+    await waitFor(() => {
+      expect(screen.getByRole('checkbox', { name: /^Approved/ })).not.toBeChecked()
+    })
+    expect(screen.getByRole('checkbox', { name: /^Needs review/ })).toBeChecked()
   })
 
   it('disconnects after confirmation', async () => {

@@ -2531,6 +2531,58 @@
         ]
       }
     },
+    "/api/telegram/preferences": {
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Update Telegram Preferences",
+        "operationId": "update_telegram_preferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramLinkInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Telegram is not linked"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
     "/api/evals/runs": {
       "get": {
         "tags": [
@@ -6120,6 +6172,18 @@
         ],
         "title": "Me"
       },
+      "NotificationKind": {
+        "type": "string",
+        "enum": [
+          "review_required",
+          "extraction_failed",
+          "export_failed",
+          "approved",
+          "rejected",
+          "contract_expiring"
+        ],
+        "title": "NotificationKind"
+      },
       "OutboxHealth": {
         "properties": {
           "pending": {
@@ -7193,14 +7257,38 @@
             "type": "string",
             "format": "date-time",
             "title": "Linked At"
+          },
+          "muted": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationKind"
+            },
+            "type": "array",
+            "title": "Muted"
           }
         },
         "type": "object",
         "required": [
           "username",
-          "linked_at"
+          "linked_at",
+          "muted"
         ],
         "title": "TelegramLinkInfo"
+      },
+      "TelegramPreferences": {
+        "properties": {
+          "muted": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationKind"
+            },
+            "type": "array",
+            "title": "Muted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "muted"
+        ],
+        "title": "TelegramPreferences"
       },
       "TelegramStatus": {
         "properties": {

@@ -26,6 +26,8 @@ import type {
 import type {
   HTTPValidationError,
   TelegramLinkCodeResponse,
+  TelegramLinkInfo,
+  TelegramPreferences,
   TelegramStatus
 } from '../model';
 
@@ -34,6 +36,26 @@ import { apiFetch } from '../../client';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -373,4 +395,104 @@ export const useUnlinkTelegram = <TError = void | HTTPValidationError,
         TContext
       > => {
       return useMutation(getUnlinkTelegramMutationOptions(options), queryClient);
+    }
+    export type updateTelegramPreferencesResponse200 = {
+  data: TelegramLinkInfo
+  status: 200
+}
+
+export type updateTelegramPreferencesResponse401 = {
+  data: void
+  status: 401
+}
+
+export type updateTelegramPreferencesResponse404 = {
+  data: void
+  status: 404
+}
+
+export type updateTelegramPreferencesResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type updateTelegramPreferencesResponseSuccess = (updateTelegramPreferencesResponse200) & {
+  headers: Headers;
+};
+export type updateTelegramPreferencesResponseError = (updateTelegramPreferencesResponse401 | updateTelegramPreferencesResponse404 | updateTelegramPreferencesResponse422) & {
+  headers: Headers;
+};
+
+export type updateTelegramPreferencesResponse = (updateTelegramPreferencesResponseSuccess | updateTelegramPreferencesResponseError)
+
+export const getUpdateTelegramPreferencesUrl = () => {
+
+
+
+
+  return `/api/telegram/preferences`
+}
+
+/**
+ * @summary Update Telegram Preferences
+ */
+export const updateTelegramPreferences = async (telegramPreferences: TelegramPreferences, options?: Parameters<typeof apiFetch>[1]): Promise<updateTelegramPreferencesResponse> => {
+
+  return apiFetch<updateTelegramPreferencesResponse>(getUpdateTelegramPreferencesUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(telegramPreferences)
+  }
+);}
+
+
+
+
+
+export const getUpdateTelegramPreferencesMutationKey = () => ['updateTelegramPreferences'] as const;
+
+export const getUpdateTelegramPreferencesMutationOptions = <TError = void | HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTelegramPreferences>>, TError,UpdateTelegramPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTelegramPreferences>>, TError,UpdateTelegramPreferencesMutationVariables, TContext> => {
+
+const mutationKey = getUpdateTelegramPreferencesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTelegramPreferences>>, UpdateTelegramPreferencesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateTelegramPreferences(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTelegramPreferencesMutationResult = NonNullable<Awaited<ReturnType<typeof updateTelegramPreferences>>>
+    export type UpdateTelegramPreferencesMutationBody = TelegramPreferences
+    export type UpdateTelegramPreferencesMutationError = void | HTTPValidationError
+    export type UpdateTelegramPreferencesMutationVariables = {data: TelegramPreferences}
+
+    /** @summary Update Telegram Preferences */
+export const useUpdateTelegramPreferences = <TError = void | HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTelegramPreferences>>, TError,UpdateTelegramPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateTelegramPreferences>>,
+        TError,
+        UpdateTelegramPreferencesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateTelegramPreferencesMutationOptions(options), queryClient);
     }

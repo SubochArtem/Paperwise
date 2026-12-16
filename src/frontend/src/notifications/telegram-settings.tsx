@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/documents/format'
+import { TelegramPreferences } from '@/notifications/telegram-preferences'
 
 const LINK_POLL_MS = 3000
 
@@ -87,6 +88,9 @@ export function TelegramSettings() {
               >
                 {unlink.isPending ? t('telegram.disconnecting') : t('telegram.disconnect')}
               </Button>
+              <div className="basis-full">
+                <TelegramPreferences muted={status.link.muted} />
+              </div>
             </div>
           ) : waiting ? (
             <div className="flex flex-col gap-3">
