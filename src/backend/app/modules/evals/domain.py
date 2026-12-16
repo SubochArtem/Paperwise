@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 
 from app.modules.evals.schemas import FieldError, GroupMetrics, RunSummary
-from app.modules.extraction.public import FINANCIAL_TYPES, Contract, DocType, Invoice
+from app.modules.extraction.public import FINANCIAL_TYPES, Contract, DocType, Invoice, Penalty
 
 COST_QUANTUM = Decimal("0.000001")
 RATIO_DIGITS = 4
@@ -74,8 +74,12 @@ def compare_documents(
 ) -> tuple[int, list[FieldError]]:
     """Returns the number of compared fields and the wrong ones.
 
-    Fields null on both sides are not counted; lines are compared by position.
+    Fields null on both sides are not counted; lines are compared by position, penalties by value.
     """
+    if isinstance(expected, Contract) and isinstance(actual, Contract):
+        actual = actual.model_copy(
+            update={"penalties": align_penalties(expected.penalties, actual.penalties)}
+        )
     want, got = flatten(expected), flatten(actual)
     paths = list(want) + [path for path in got if path not in want]
     errors = [
@@ -84,6 +88,29 @@ def compare_documents(
         if not values_equal(want.get(path), got.get(path))
     ]
     return len(paths), errors
+
+
+def align_penalties(expected: Sequence[Penalty], actual: Sequence[Penalty]) -> list[Penalty]:
+    """Reorders `actual` so each penalty equal to an expected one sits at that one's index.
+
+    The order of clauses carries no data, and one skipped clause would otherwise shift every
+    later penalty into a mismatch. The rest keep their order in the free slots.
+    """
+    remaining = list(actual)
+    slots: list[Penalty | None] = []
+    for want in expected:
+        match = next((p for p in remaining if _penalty_key(p) == _penalty_key(want)), None)
+        if match is not None:
+            remaining.remove(match)
+        slots.append(match)
+    unmatched = iter(remaining)
+    # An empty penalty flattens to nothing, so a gap scores as missing fields, not as a shift.
+    aligned = [slot if slot is not None else next(unmatched, Penalty()) for slot in slots]
+    return aligned + list(unmatched)
+
+
+def _penalty_key(penalty: Penalty) -> tuple[object, ...]:
+    return (penalty.payer, penalty.rate_percent, penalty.period, penalty.cap_percent)
 
 
 def _show(value: FieldValue | None) -> str | None:
