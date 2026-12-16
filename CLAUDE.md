@@ -32,7 +32,7 @@ src/deploy/      docker-compose, Caddyfile
 
 ## Project phase
 
-- Post-MVP: the repo is on GitHub (`SubochArtem/paperwise`). CI runs lint, typecheck and tests on every PR; CD deploys to the user's Azure VM on every push to `main`. The user has Azure CLI configured.
+- Post-MVP: the repo is on GitHub (`SubochArtem/Paperwise`). CI runs lint, typecheck and tests on every PR; CD deploys to the user's Azure VM on every push to `main`. The user has Azure CLI configured.
 
 ## Git workflow
 
