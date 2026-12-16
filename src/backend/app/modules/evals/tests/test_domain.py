@@ -218,6 +218,40 @@ def test_contract_comparison() -> None:
     ]
 
 
+def test_penalties_are_compared_regardless_of_order() -> None:
+    day = {"payer": "customer", "rate_percent": "0.1", "period": "day"}
+    fine = {"payer": "customer", "rate_percent": "5", "period": "once"}
+    supplier = {"payer": "supplier", "rate_percent": "0.1", "period": "day"}
+    expected = contract(penalties=[fine, day, supplier])
+
+    _, errors = compare_documents(expected, contract(penalties=[supplier, day]))
+
+    assert [(e.path, e.expected, e.actual) for e in errors] == [
+        ("penalties[0].payer", "customer", None),
+        ("penalties[0].rate_percent", "5", None),
+        ("penalties[0].period", "once", None),
+    ]
+
+
+def test_unmatched_penalties_are_compared_in_their_order() -> None:
+    expected = contract(penalties=[{"payer": "supplier", "rate_percent": "1", "period": "day"}])
+    actual = contract(
+        penalties=[
+            {"payer": "customer", "rate_percent": "1", "period": "day"},
+            {"payer": "customer", "rate_percent": "10", "period": "once"},
+        ]
+    )
+
+    _, errors = compare_documents(expected, actual)
+
+    assert [(e.path, e.expected, e.actual) for e in errors] == [
+        ("penalties[0].payer", "supplier", "customer"),
+        ("penalties[1].payer", None, "customer"),
+        ("penalties[1].rate_percent", None, "10"),
+        ("penalties[1].period", None, "once"),
+    ]
+
+
 def test_unexpected_issues_exclude_what_the_ground_truth_raises() -> None:
     result = score_sample(
         variant="text",

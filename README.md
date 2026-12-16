@@ -119,7 +119,7 @@ Settings cover supplier memory, Telegram, mailboxes and export targets. Supplier
 
 ### Evals
 
-Extraction quality is measured on synthetic invoices, acts, UPDs and waybills (some of them name the contract they are issued under, in the "Основание" row, the title or the text), on synthetic contracts with planted risky clauses (auto-renewal, one-sided penalties or termination, price changes, unlimited liability, expired terms and more), and on 29 real filled-in samples (invoices, UPDs, TORG-12 waybills, acts) with hand-checked ground truth. Each run reports field accuracy, exact matches, straight-through rate, unsafe auto-approvals, issues found and false alarms, cost and latency. Two runs can be compared side by side. Runs are started from the CLI.
+Extraction quality is measured on synthetic invoices, acts, UPDs and waybills (some of them name the contract they are issued under, in the "Основание" row, the title or the text), on synthetic contracts with planted risky clauses (auto-renewal, one-sided penalties or termination, price changes, unlimited liability, expired terms and more), on 29 real filled-in samples (invoices, UPDs, TORG-12 waybills, acts) and on 12 real contracts (supply, services, work, lease; signed contracts and companies' drafts) with hand-checked ground truth. Each run reports field accuracy, exact matches, straight-through rate, unsafe auto-approvals, issues found and false alarms, cost and latency. Two runs can be compared side by side. Runs are started from the CLI.
 
 ![Eval runs](docs/screenshots/en/10-evals.png)
 
