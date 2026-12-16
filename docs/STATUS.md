@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M9 — Self-service for demo users** (done)
-- In progress: Telegram preferences (`feat/notifications-preferences`).
+- In progress: nothing; API polish and Telegram preferences are merged.
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
