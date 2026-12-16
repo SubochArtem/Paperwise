@@ -8,7 +8,7 @@ from app.modules.export.queries import (
     ensure_public_webhook,
 )
 from app.modules.export.schemas import ExportTargetIn, ExportTargetOut
-from app.modules.identity.public import CurrentUserDep, owner_scope
+from app.modules.identity.public import BROWSER_ONLY, SessionCurrentUserDep, owner_scope
 from app.shared.config import SettingsDep
 from app.shared.db import SessionDep
 
@@ -19,6 +19,7 @@ router = APIRouter(tags=["export"])
     "/export-targets",
     status_code=status.HTTP_201_CREATED,
     responses={
+        **BROWSER_ONLY,
         status.HTTP_409_CONFLICT: {"description": "A demo user already has a target"},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "Invalid target, or a kind or spreadsheet not allowed for demo users"
@@ -26,7 +27,7 @@ router = APIRouter(tags=["export"])
     },
 )
 async def create_export_target(
-    body: ExportTargetIn, session: SessionDep, settings: SettingsDep, user: CurrentUserDep
+    body: ExportTargetIn, session: SessionDep, settings: SettingsDep, user: SessionCurrentUserDep
 ) -> ExportTargetOut:
     ensure_public_webhook(body, settings)
     await ensure_allowed_for_demo(session, body, user)

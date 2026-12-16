@@ -8,7 +8,13 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.modules.documents.models import Mailbox
-from app.modules.identity.public import CurrentUser, CurrentUserDep, owner_scope
+from app.modules.identity.public import (
+    BROWSER_ONLY,
+    CurrentUser,
+    CurrentUserDep,
+    SessionCurrentUserDep,
+    owner_scope,
+)
 from app.shared.db import SessionDep
 from app.shared.network import is_private_host
 
@@ -104,13 +110,16 @@ async def list_mailboxes(session: SessionDep, user: CurrentUserDep) -> list[Mail
     "/mailboxes",
     status_code=status.HTTP_201_CREATED,
     responses={
+        **BROWSER_ONLY,
         status.HTTP_409_CONFLICT: {"description": "A demo user already has a mailbox"},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "Password is required, or the server is not allowed for demo users"
         },
     },
 )
-async def create_mailbox(body: MailboxIn, session: SessionDep, user: CurrentUserDep) -> MailboxOut:
+async def create_mailbox(
+    body: MailboxIn, session: SessionDep, user: SessionCurrentUserDep
+) -> MailboxOut:
     if not body.password:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Password is required")
     _ensure_allowed_server(body, user)
@@ -132,6 +141,7 @@ async def create_mailbox(body: MailboxIn, session: SessionDep, user: CurrentUser
 @router.put(
     "/mailboxes/{mailbox_id:uuid}",
     responses={
+        **BROWSER_ONLY,
         status.HTTP_404_NOT_FOUND: {"description": "Mailbox not found"},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "The server is not allowed for demo users"
@@ -139,7 +149,7 @@ async def create_mailbox(body: MailboxIn, session: SessionDep, user: CurrentUser
     },
 )
 async def update_mailbox(
-    mailbox_id: UUID, body: MailboxIn, session: SessionDep, user: CurrentUserDep
+    mailbox_id: UUID, body: MailboxIn, session: SessionDep, user: SessionCurrentUserDep
 ) -> MailboxOut:
     mailbox = await _get_or_404(session, user, mailbox_id)
     _ensure_allowed_server(body, user)

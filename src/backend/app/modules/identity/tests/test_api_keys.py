@@ -126,11 +126,12 @@ async def test_keys_are_managed_only_with_a_session(app: FastAPI, client: AsyncC
 
     async with make_client(app) as anonymous:
         headers = bearer(created["key"])
-        assert (await anonymous.get("/api/api-keys", headers=headers)).status_code == 401
+        assert (await anonymous.get("/api/api-keys", headers=headers)).status_code == 403
         response = await anonymous.post("/api/api-keys", json={"name": "x"}, headers=headers)
-        assert response.status_code == 401
+        assert response.status_code == 403
+        assert response.json()["detail"] == "browser_session_required"
         response = await anonymous.delete(f"/api/api-keys/{created['id']}", headers=headers)
-        assert response.status_code == 401
+        assert response.status_code == 403
 
 
 async def test_user_cannot_see_or_revoke_someone_elses_key(

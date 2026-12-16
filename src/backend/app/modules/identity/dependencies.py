@@ -127,8 +127,36 @@ STAFF_ONLY: dict[int | str, dict[str, Any]] = {
     status.HTTP_403_FORBIDDEN: {"description": "Not available to demo users"}
 }
 UserModelDep = Annotated[User, Depends(load_current_user)]
-# Managing API keys needs a browser session, so a leaked key cannot mint new ones.
-SessionUserDep = Annotated[User, Depends(load_session_user)]
+
+BROWSER_SESSION_REQUIRED = "browser_session_required"
+
+
+async def load_browser_user(
+    session: SessionDep,
+    settings: SettingsDep,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    token: Annotated[str | None, Cookie(alias=SESSION_COOKIE, include_in_schema=False)] = None,
+) -> User:
+    if credentials is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, BROWSER_SESSION_REQUIRED)
+    return await load_session_user(session, settings, token)
+
+
+# Actions that would outlive a key's revocation (new keys, a linked Telegram chat, export
+# targets, mailboxes) need a browser session, so a leaked key cannot set up lasting access.
+SessionUserDep = Annotated[User, Depends(load_browser_user)]
+
+
+async def session_current_user(user: CurrentUserDep, api_key: ApiKeyRequestDep) -> CurrentUser:
+    if api_key:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, BROWSER_SESSION_REQUIRED)
+    return user
+
+
+SessionCurrentUserDep = Annotated[CurrentUser, Depends(session_current_user)]
+BROWSER_ONLY: dict[int | str, dict[str, Any]] = {
+    status.HTTP_403_FORBIDDEN: {"description": "Needs a browser session, not an API key"}
+}
 
 
 def get_google_sign_in(request: Request) -> GoogleSignIn | None:

@@ -105,3 +105,13 @@ async def test_preferences_mute_kinds_of_a_linked_chat(
     assert status["link"]["muted"] == ["approved", "review_required"]
     bad = await client.put("/api/telegram/preferences", json={"muted": ["spam"]})
     assert bad.status_code == 422
+
+
+async def test_api_key_cannot_create_link_code(client: AsyncClient, session: AsyncSession) -> None:
+    response = await client.post(
+        "/api/telegram/link-code", headers={"Authorization": "Bearer pw_key"}
+    )
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": "browser_session_required"}
+    assert list(await session.scalars(select(TelegramLinkCode.code))) == []
