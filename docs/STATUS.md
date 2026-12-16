@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M9 — Self-service for demo users** (done)
-- In progress: personal API keys (`feat/identity-api-keys`), waits for user review (new auth method).
+- In progress: API polish (`feat/documents-api-source`): source `api`, `/api/quota`, list filters, `/developers` guide page.
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -94,6 +94,7 @@ Goal (user request): non-admin users get their own dashboard without prices and 
 - [x] One mailbox per demo user (owner on mailboxes, quota, public host + ports 993/143, public-only IMAP connect)
 - [x] One Google Sheets target per demo user (owner on targets, jobs/retry/download scoped, another owner's spreadsheet refused); Exports page visible to demo users
 - [x] Personal API keys: Bearer auth on every protected route, keys in Settings for every role, Swagger at `/api/docs` (details in ARCHITECTURE "Identity")
+- [x] API polish: uploads with a key have source `api`, `GET /api/quota`, `GET /api/documents?source=&updated_since=`, guide page `/developers` (en/ru) linked from API keys
 
 ## Decisions
 

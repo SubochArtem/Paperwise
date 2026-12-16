@@ -113,11 +113,12 @@ Link a chat from Settings with a one-time link, then send invoices to the bot as
 
 ### API access
 
-Connect your own systems and scripts: create a personal API key in Settings → API keys and send it as `Authorization: Bearer pw_...`. A key acts as its owner, with the same access, data and document quota; it is shown once, can be revoked at any time, and cannot create other keys. The interactive API reference is at `/api/docs`.
+Connect your own systems and scripts: create a personal API key in Settings → API keys and send it as `Authorization: Bearer pw_...`. A key acts as its owner, with the same access, data and document quota; it is shown once, can be revoked at any time, and cannot create other keys. Documents sent with a key get the source `api`. `GET /api/quota` returns the remaining document quota, and `GET /api/documents` filters by `source`, `status` and `updated_since` for polling. A short guide with ready-to-run examples is at `/developers` (linked from the API keys section); the full interactive reference is at `/api/docs`.
 
 ```bash
 curl -H "Authorization: Bearer $PAPERWISE_API_KEY" -F file=@invoice.pdf https://<host>/api/documents
 curl -H "Authorization: Bearer $PAPERWISE_API_KEY" https://<host>/api/documents/<id>
+curl -H "Authorization: Bearer $PAPERWISE_API_KEY" https://<host>/api/quota
 ```
 
 ### Settings
