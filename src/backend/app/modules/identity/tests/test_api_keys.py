@@ -15,6 +15,7 @@ from app.modules.identity.domain import (
 from app.modules.identity.features.create_user import create_user
 from app.modules.identity.models import ApiKey, User
 from app.modules.identity.router import router
+from app.modules.identity.tests.fakes import FakeRateLimiter
 from app.shared.config import Settings
 from app.shared.db import get_session
 
@@ -26,6 +27,7 @@ async def app(session: AsyncSession) -> FastAPI:
     app = FastAPI()
     app.include_router(router, prefix="/api")
     app.state.settings = Settings(app_env="test", auth_secret_key="t" * 32)
+    app.state.rate_limiter = FakeRateLimiter()
 
     async def test_session() -> AsyncIterator[AsyncSession]:
         yield session

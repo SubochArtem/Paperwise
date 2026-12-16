@@ -16,7 +16,7 @@ from app.modules.identity.domain import (
     read_token,
 )
 from app.modules.identity.models import ApiKey, User
-from app.modules.identity.ports import GoogleSignIn
+from app.modules.identity.ports import GoogleSignIn, RateLimiter
 from app.modules.identity.schemas import CurrentUser
 from app.shared.config import Settings, SettingsDep
 from app.shared.db import SessionDep
@@ -164,3 +164,10 @@ def get_google_sign_in(request: Request) -> GoogleSignIn | None:
 
 
 GoogleSignInDep = Annotated[GoogleSignIn | None, Depends(get_google_sign_in)]
+
+
+def get_rate_limiter(request: Request) -> RateLimiter:
+    return cast(RateLimiter, request.app.state.rate_limiter)
+
+
+RateLimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]

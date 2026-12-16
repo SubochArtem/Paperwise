@@ -23,6 +23,7 @@ dependencies = [
     "pyjwt>=2.15.1",
     "pymupdf>=2.2",
     "python-multipart>=0.0.34",
+    "redis>=5.3.1",
     "sentry-sdk>=3.1.0",
     "sqlalchemy[asyncio]>=2.1.10",
     "structlog>=26.1.0",

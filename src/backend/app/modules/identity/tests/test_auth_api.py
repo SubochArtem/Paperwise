@@ -11,18 +11,30 @@ from app.modules.identity.domain import Role, issue_token
 from app.modules.identity.features.create_user import UserError, create_user, set_password
 from app.modules.identity.models import User
 from app.modules.identity.router import router
+from app.modules.identity.tests.fakes import FakeRateLimiter
 from app.shared.config import Settings
 from app.shared.db import get_session
 
 PASSWORD = "correct horse"
-SETTINGS = Settings(app_env="test", auth_secret_key="t" * 32)
+SETTINGS = Settings(
+    app_env="test",
+    auth_secret_key="t" * 32,
+    login_max_attempts_per_ip=8,
+    login_max_failures_per_email=3,
+)
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
+def limiter() -> FakeRateLimiter:
+    return FakeRateLimiter()
+
+
+@pytest.fixture
+async def client(session: AsyncSession, limiter: FakeRateLimiter) -> AsyncIterator[AsyncClient]:
     app = FastAPI()
     app.include_router(router, prefix="/api")
     app.state.settings = SETTINGS
+    app.state.rate_limiter = limiter
 
     async def test_session() -> AsyncIterator[AsyncSession]:
         yield session
@@ -71,6 +83,36 @@ async def test_wrong_credentials_are_rejected(client: AsyncClient, user: User) -
     assert await login(client, user.email, "wrong password") == 401
     assert await login(client, "nobody@example.com") == 401
     assert SESSION_COOKIE not in client.cookies
+
+
+async def test_failed_logins_for_an_email_are_throttled_until_a_success_resets_them(
+    client: AsyncClient, user: User, limiter: FakeRateLimiter
+) -> None:
+    assert await login(client, user.email, "wrong") == 401
+    assert await login(client, user.email, "wrong") == 401
+    assert await login(client, user.email) == 200
+    for _ in range(3):
+        assert await login(client, user.email, "wrong") == 401
+
+    response = await client.post(
+        "/api/auth/login", json={"email": "ANNA@example.com", "password": PASSWORD}
+    )
+
+    assert response.status_code == 429
+    assert response.json() == {"detail": "too_many_login_attempts"}
+    assert response.headers["retry-after"] == str(SETTINGS.login_window_seconds)
+    assert limiter.counts == {"login:ip:127.0.0.1": 7, "login:email:anna@example.com": 3}
+
+
+async def test_login_attempts_from_one_ip_are_throttled_across_emails(
+    client: AsyncClient, user: User
+) -> None:
+    for number in range(7):
+        assert await login(client, f"user{number}@example.com") == 401
+    assert await login(client, user.email) == 200
+
+    assert await login(client, user.email) == 429
+    assert await login(client, "other@example.com") == 429
 
 
 async def test_inactive_user_cannot_log_in_or_use_a_session(

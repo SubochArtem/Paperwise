@@ -92,10 +92,15 @@ export type loginResponse422 = {
   status: 422
 }
 
+export type loginResponse429 = {
+  data: void
+  status: 429
+}
+
 export type loginResponseSuccess = (loginResponse200) & {
   headers: Headers;
 };
-export type loginResponseError = (loginResponse401 | loginResponse422) & {
+export type loginResponseError = (loginResponse401 | loginResponse422 | loginResponse429) & {
   headers: Headers;
 };
 
