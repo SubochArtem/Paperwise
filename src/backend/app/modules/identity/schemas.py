@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -35,3 +36,11 @@ class Me(CurrentUser):
                 limit=quota_limit, used=used, remaining=max(quota_limit - used, 0)
             )
         return cls(**CurrentUser.from_model(user).model_dump(), document_quota=quota)
+
+
+class ApiKeyInfo(BaseModel):
+    id: UUID
+    name: str
+    hint: str
+    created_at: datetime
+    last_used_at: datetime | None

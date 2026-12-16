@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -6,6 +8,8 @@ from uuid import UUID
 import jwt
 
 TOKEN_ALGORITHM = "HS256"
+API_KEY_PREFIX = "pw_"
+MAX_API_KEYS_PER_USER = 10
 
 
 class Role(StrEnum):
@@ -52,3 +56,20 @@ def read_token(token: str, settings: TokenSettings) -> UUID | None:
         return UUID(claims["sub"])
     except jwt.InvalidTokenError, ValueError:
         return None
+
+
+def generate_api_key() -> str:
+    return API_KEY_PREFIX + secrets.token_urlsafe(32)
+
+
+def is_api_key(token: str) -> bool:
+    return token.startswith(API_KEY_PREFIX)
+
+
+def hash_api_key(key: str) -> str:
+    # The key is 256 random bits, so a fast unsalted hash is enough to make a leaked table useless.
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+def api_key_hint(key: str) -> str:
+    return key[: len(API_KEY_PREFIX) + 4]
