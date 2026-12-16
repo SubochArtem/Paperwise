@@ -4,8 +4,10 @@
  * Paperwise
  * OpenAPI spec version: 0.1.0
  */
+import type { NotificationKind } from './notificationKind';
 
 export interface TelegramLinkInfo {
   username: string | null;
   linked_at: string;
+  muted: NotificationKind[];
 }

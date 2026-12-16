@@ -107,7 +107,7 @@ Line items sheet: one row per invoice line with quantity, unit, price, net, VAT 
 
 ### Telegram bot
 
-Link a chat from Settings with a one-time link, then send invoices to the bot as files or photos. The bot replies to each document with its outcome. It also notifies linked users when a document needs review or fails to process, and reminds them 30, 7 and 1 days before a contract ends (renewing contracts excluded). Messages go only to the document's owner: demo users hear about their own documents, staff about the organization's. Demo users can link their own chat too; documents sent to the bot count against their quota.
+Link a chat from Settings with a one-time link, then send invoices to the bot as files or photos. The bot replies to each document with its outcome. It also notifies linked users when a document needs review or fails to process, and reminds them 30, 7 and 1 days before a contract ends (renewing contracts excluded). Messages go only to the document's owner: demo users hear about their own documents, staff about the organization's. Documents sent with an API key get their outcome in Telegram too. Settings let each user choose which messages to receive. Demo users can link their own chat too; documents sent to the bot count against their quota.
 
 ![Telegram bot](docs/screenshots/telegram-bot.png)
 

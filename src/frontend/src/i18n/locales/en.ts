@@ -538,7 +538,7 @@ export const en = {
   telegram: {
     title: 'Telegram',
     description:
-      'Send invoices to the bot as files or photos. It notifies you when a document needs review or fails, and reports the outcome of documents you sent.',
+      'Send invoices to the bot as files or photos. It notifies you when a document needs review or fails, and reports the outcome of documents you sent through the bot or the API.',
     loading: 'Loading…',
     loadError: 'Could not load Telegram settings.',
     notConfigured:
@@ -555,6 +555,29 @@ export const en = {
     disconnecting: 'Disconnecting…',
     confirmDisconnect: 'Disconnect Telegram? The bot will stop accepting documents from this chat.',
     failed: 'Something went wrong. Try again.',
+    preferences: {
+      title: 'Messages to send',
+      kinds: {
+        review_required: {
+          label: 'Needs review',
+          hint: 'A document is waiting for a decision.',
+        },
+        extraction_failed: {
+          label: 'Processing failed',
+          hint: 'A document could not be read.',
+        },
+        export_failed: { label: 'Export failed', hint: 'An export to a target failed.' },
+        approved: {
+          label: 'Approved',
+          hint: 'Outcome of documents you sent through the bot or the API.',
+        },
+        rejected: {
+          label: 'Rejected',
+          hint: 'Outcome of documents you sent through the bot or the API.',
+        },
+        contract_expiring: { label: 'Contract expiring', hint: 'A contract ends soon.' },
+      },
+    },
   },
   mailboxes: {
     title: 'Mailboxes',

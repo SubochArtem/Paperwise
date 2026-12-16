@@ -1,7 +1,8 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import BigInteger, DateTime, String, func
+from sqlalchemy import BigInteger, DateTime, String, func, text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.shared.db import Base
@@ -16,6 +17,8 @@ class TelegramLink(Base):
     username: Mapped[str | None] = mapped_column(String(64))
     language: Mapped[str] = mapped_column(String(5))
     linked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Kinds the user turned off; new kinds are on by default.
+    muted: Mapped[list[str]] = mapped_column(ARRAY(String(32)), server_default=text("'{}'"))
 
 
 class TelegramLinkCode(Base):
