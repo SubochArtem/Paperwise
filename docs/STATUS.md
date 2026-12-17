@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- Items 1–4, 6, 7, 9, 10 merged (#29–#35), item 11 in this PR. Next: item 5, then 8.
+- Items 1–4, 6, 7, 9–11 merged (#29–#36), item 5 in this PR. Next: item 8.
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -105,7 +105,7 @@ Fix, in priority order (✔ = reproduced on prod):
 - [x] 2. `EXTRACTION_MAX_ATTEMPTS=3` extraction rows per document (first run included), then `409 rerun_limit_reached` (UI says so); page text clipped to 12,000 chars. Reruns are not counted against the demo quota (the cap bounds them).
 - [x] 3. Caddy `request_body { max_size 25MB }` on `/api/*`; checked locally: 30 MB → 413 (also chunked), 20 MB passes.
 - [x] 4. Login throttling in Redis: 30 attempts per IP and 10 failures per email per 15 min → `429 too_many_login_attempts` before argon2 (UI says so); uvicorn takes the client IP from Caddy's `X-Forwarded-For`. Checked locally with real Redis. Not done: IPv6 /64 grouping (the VM has no public IPv6).
-- [ ] 5. A demo user's own IMAP server can stall or kill the worker: slow trickle under the 30 s socket timeout blocks sequential polling, arq timeout does not stop the `to_thread` thread; huge literals are read fully into memory (size check after download). The worker also dispatches the outbox, so the whole pipeline stops. Overall deadline per mailbox, cap bytes per message, poll mailboxes concurrently/isolated. Not reproduced on prod on purpose.
+- [x] 5. IMAP polling is bounded per mailbox: 45 s deadline (a timer shuts the socket down), messages over 30 MB skipped by `RFC822.SIZE` before download, 40 MB per poll, every byte counted (a lying server fails only its own poll); mailboxes polled 3 at a time, no overlapping runs. Checked with a scripted IMAP server in tests (trickle, huge literal) and TLS against `imap.gmail.com`.
 - [x] 6. Approve checks the linked `counterparty_id` is visible to the reviewer (422 `Counterparty not found`) through review's `CounterpartyAccess` port; counterparty history and supplier memory list only documents of the registry's owner. Checked locally against the real API.
 - [x] 7. `is_public_ip` refuses `168.63.129.16` (Azure WireServer) via `BLOCKED_NETWORKS` in `shared/network.py`, also when embedded in IPv4-mapped, NAT64 (`64:ff9b::/96`, Python counts it global) or IPv4-compatible IPv6. Covers IMAP and webhooks.
 - [ ] 8. Demo users can write to any spreadsheet shared with the service account if they know its id (only ids used by another owner are refused; no unique index → TOCTOU). Consider a unique index on spreadsheet id; writes are `RAW`, no read-back.
@@ -203,7 +203,7 @@ Fix, in priority order (✔ = reproduced on prod):
 
 - Invoices without a contract reference are still checked against the supplier's most recent contract in force. Export (CSV/Sheets) has no contract columns yet: adding them changes the sheet layout users already have.
 
-- Mailbox polling is not guarded against overlapping runs; duplicates are absorbed by hash dedup. Only implicit TLS or plain IMAP, no STARTTLS.
+- Mailbox polling skips a run while the previous one still runs only within one worker process. Only implicit TLS or plain IMAP, no STARTTLS. A message skipped as oversized is only logged, not shown to the user.
 
 - arq 0.28 pins redis-py <6 and calls deprecated `close()` (warning filtered in pytest).
 - Dispatched outbox rows and `processed_events` are purged daily at 03:00 UTC after `OUTBOX_RETENTION_DAYS` (14).

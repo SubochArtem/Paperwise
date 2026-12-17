@@ -1,6 +1,8 @@
+import asyncio
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from datetime import UTC, datetime
+from uuid import UUID
 
 import structlog
 from sqlalchemy import select
@@ -25,6 +27,7 @@ from app.shared.mail import MailAttachment, MailboxError, MailboxLocation, MailM
 logger = structlog.get_logger(__name__)
 
 MESSAGES_PER_POLL = 20
+CONCURRENT_POLLS = 3
 QUOTA_USED_UP = "Document quota is used up; new mail is not taken in"
 DAILY_LIMIT_REACHED = "Demo daily limit is reached; mail will be taken in tomorrow"
 
@@ -45,23 +48,44 @@ class PollMailboxes:
         client: MailboxClient,
         storage: FileStorage,
         settings: Settings,
+        *,
+        concurrency: int = CONCURRENT_POLLS,
     ) -> None:
         self._session_factory = session_factory
         self._client = client
         self._storage = storage
         self._settings = settings
+        self._running = asyncio.Lock()
+        self._slots = asyncio.Semaphore(concurrency)
 
     async def __call__(self) -> int:
         """Polls every enabled mailbox once; returns the number of new documents."""
-        async with self._session_factory() as session:
-            ids = list(await session.scalars(select(Mailbox.id).where(Mailbox.enabled)))
-        received = 0
-        for mailbox_id in ids:
+        if self._running.locked():
+            logger.info("mailbox_poll_still_running")
+            return 0
+        async with self._running:
             async with self._session_factory() as session:
-                mailbox = await session.get(Mailbox, mailbox_id)
-                if mailbox is not None and mailbox.enabled:
-                    received += await self._poll(session, mailbox)
+                ids = list(await session.scalars(select(Mailbox.id).where(Mailbox.enabled)))
+            # Concurrent, so one slow mail server holds up only its own mailbox.
+            results = await asyncio.gather(
+                *(self._poll_one(mailbox_id) for mailbox_id in ids), return_exceptions=True
+            )
+        received = 0
+        for mailbox_id, result in zip(ids, results, strict=True):
+            if isinstance(result, BaseException):
+                logger.error(
+                    "mailbox_poll_task_failed", mailbox_id=str(mailbox_id), exc_info=result
+                )
+            else:
+                received += result
         return received
+
+    async def _poll_one(self, mailbox_id: UUID) -> int:
+        async with self._slots, self._session_factory() as session:
+            mailbox = await session.get(Mailbox, mailbox_id)
+            if mailbox is None or not mailbox.enabled:
+                return 0
+            return await self._poll(session, mailbox)
 
     async def _poll(self, session: AsyncSession, mailbox: Mailbox) -> int:
         log = logger.bind(mailbox_id=str(mailbox.id))
@@ -119,6 +143,13 @@ class PollMailboxes:
 
         received = 0
         for message in batch.messages:
+            if message.oversized_bytes is not None:
+                logger.warning(
+                    "mailbox_message_too_large",
+                    mailbox_id=str(mailbox.id),
+                    uid=message.uid,
+                    size=message.oversized_bytes,
+                )
             for attachment in message.attachments:
                 if len(attachment.data) > self._settings.max_upload_bytes:
                     continue
