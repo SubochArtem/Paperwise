@@ -2,8 +2,8 @@
 
 ## Current
 
-- Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- Items 1–11 and 13 merged (#29–#39); item 12 (zero-downtime deploys) in this PR, the last item of M10 (checkpoint: user review before merge). After merge: watch the first deploy (it switches layouts: ~4 s of refused connections while `caddy` takes ports 80/443 from the old `web`), then `rm /opt/paperwise/Caddyfile` on the VM (moved to `caddy/Caddyfile`) and run `curl -I` checks. Next: M10 review, then pick the next milestone with the user.
+- Milestone: **M10 — Security hardening** ✅ (all 13 items merged, #29–#40, reviewed by the user 2026-12-17). Next: pick the next milestone with the user (open: Telegram flow on prod not yet checked, leftovers of the prod E2E run, backups not set up).
+- Zero-downtime deploys live since #40: the layout switch cost 1 s of failed health probes; `/opt/paperwise/Caddyfile` removed; prod headers checked with `curl -I` (SPA `no-cache`, assets `immutable`, HSTS, CSP).
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
