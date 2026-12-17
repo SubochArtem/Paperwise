@@ -5,6 +5,7 @@ import { ReviewStatus } from '@/api/generated/model'
 import { useListReviews } from '@/api/generated/review/review'
 import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/documents/format'
+import { formatAmount } from '@/lib/format'
 
 const PAGE_SIZE = 25
 const statuses = Object.values(ReviewStatus)
@@ -102,9 +103,7 @@ function ReviewQueuePage() {
                       <td className="max-w-64 truncate px-3 py-2">{item.supplier_name ?? '—'}</td>
                       <td className="px-3 py-2">{item.invoice_number ?? '—'}</td>
                       <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
-                        {item.gross_total
-                          ? `${item.gross_total} ${item.currency ?? ''}`.trim()
-                          : '—'}
+                        {formatAmount(item.gross_total, item.currency, i18n.language)}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         {formatDateTime(date, i18n.language)}
