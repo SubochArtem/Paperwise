@@ -31,5 +31,6 @@ async def set_password(session: AsyncSession, email: str, password: str) -> User
     if user is None:
         raise UserError(f"User {email} not found")
     user.password_hash = await hash_password(password)
+    user.session_version += 1
     await session.flush()
     return user

@@ -65,6 +65,6 @@ async def login(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
 
     await limiter.reset(email_key)
-    set_session_cookie(response, user.id, settings)
+    set_session_cookie(response, user, settings)
     logger.info("login_succeeded", user_id=str(user.id))
     return Me.build(user, settings.demo_document_quota)

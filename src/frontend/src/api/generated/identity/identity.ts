@@ -182,12 +182,19 @@ export const useLogin = <TError = void | HTTPValidationError,
   status: 204
 }
 
+export type logoutResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
 export type logoutResponseSuccess = (logoutResponse204) & {
   headers: Headers;
 };
-;
+export type logoutResponseError = (logoutResponse422) & {
+  headers: Headers;
+};
 
-export type logoutResponse = (logoutResponseSuccess)
+export type logoutResponse = (logoutResponseSuccess | logoutResponseError)
 
 export const getLogoutUrl = () => {
 
@@ -198,6 +205,7 @@ export const getLogoutUrl = () => {
 }
 
 /**
+ * Signs the user out on every device: a copied cookie must not outlive the logout.
  * @summary Logout
  */
 export const logout = async ( options?: Parameters<typeof apiFetch>[1]): Promise<logoutResponse> => {
@@ -217,7 +225,7 @@ export const logout = async ( options?: Parameters<typeof apiFetch>[1]): Promise
 
 export const getLogoutMutationKey = () => ['logout'] as const;
 
-export const getLogoutMutationOptions = <TError = unknown,
+export const getLogoutMutationOptions = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext> => {
 
@@ -246,11 +254,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>
 
-    export type LogoutMutationError = unknown
+    export type LogoutMutationError = HTTPValidationError
 
 
-    /** @summary Logout */
-export const useLogout = <TError = unknown,
+    /**
+ * Signs the user out on every device: a copied cookie must not outlive the logout.
+ * @summary Logout
+ */
+export const useLogout = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof logout>>,

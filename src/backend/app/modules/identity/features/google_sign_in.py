@@ -103,7 +103,7 @@ async def google_callback(
     await session.commit()
     logger.info("google_sign_in_succeeded", user_id=str(user.id))
     response = RedirectResponse(safe_redirect(target), status.HTTP_302_FOUND)
-    set_session_cookie(response, user.id, settings)
+    set_session_cookie(response, user, settings)
     return _finish(response, settings)
 
 
