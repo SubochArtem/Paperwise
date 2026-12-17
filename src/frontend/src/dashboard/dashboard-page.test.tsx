@@ -112,6 +112,9 @@ describe('Dashboard', () => {
     expect(screen.getByText('3 of 20 used')).toBeInTheDocument()
     expect(screen.queryByText('LLM cost')).not.toBeInTheDocument()
     expect(screen.queryByText('Cost per document')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('meter', { name: 'Demo documents left today' }),
+    ).not.toBeInTheDocument()
     expect(screen.getByText('Volume, STP rate and time per document.')).toBeInTheDocument()
   })
 
