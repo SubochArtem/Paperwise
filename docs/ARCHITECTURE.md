@@ -41,7 +41,7 @@ docs/              architecture, status
 src/backend/       FastAPI app, modules, worker, bot
 src/frontend/      React app
 src/evals/         datasets, generator, eval runs
-src/deploy/        docker-compose, Caddyfile
+src/deploy/        docker-compose, caddy/Caddyfile, deploy.sh
 ```
 
 ## Processes
@@ -52,7 +52,8 @@ All backend processes run from the same codebase with different entrypoints.
 api        FastAPI: REST + SSE
 worker     arq: outbox dispatch, pipeline steps, mailbox polling, exports
 bot        aiogram: Telegram chat linking and intake (notifications are sent by the worker)
-web        built frontend served by Caddy
+caddy      TLS, reverse proxy to api, serves the frontend from the web-dist volume
+web        one-shot: publishes the frontend build into web-dist
 postgres · redis · s3 (SeaweedFS)
 ```
 
@@ -344,6 +345,7 @@ Implementation:
 
 - Session: HS256 JWT (`sub` = user id, `ver` = `users.session_version`, `exp`) in an httpOnly cookie `paperwise_session`, `Path=/api`, `SameSite=Lax` (CSRF protection for the same-origin SPA), `Secure` in production. The user row is loaded on every request, so a deactivated user loses access immediately, and a token whose `ver` differs from the row is rejected. Logout and a password change (CLI `set-password`) increment the version, which revokes every session of the user on all devices (no per-device logout; API keys are separate and unaffected).
 - Every API route except health, login and logout requires a user (`main.py` wraps module routers with `Depends(identity.public.current_user)`; checked by `tests/test_auth.py`).
+- Deploys (`src/deploy/deploy.sh`, run on the VM by `deploy.yml`) have no downtime: Caddy is a long-lived `caddy` image container that only reloads its config (`caddy reload`), so open connections and TLS survive; the one-shot `web` container copies the build into the `web-dist` volume (`src/frontend/publish.sh`: assets first, `index.html` last and atomically) and keeps hashed assets referenced by the last 5 builds, because routes are code-split and an open tab still lazy-loads chunks of its own build (assets are `immutable`, everything else `no-cache`). The API rolls: a new container starts next to the old one (`--scale api=N+1 --no-recreate`), the old one is stopped once the new one is healthy, and a new container that is not healthy within 2 minutes is removed, leaving the old one serving and failing the deploy. Caddy resolves `api` per connection and retries for up to 30 s (failed connections always, GETs on any transport error), so the swap and a single restart produce no 502; SSE streams reconnect. Worker and bot are recreated in place. Migrations run (`migrate`) while the previous API and worker still serve, so a migration must stay compatible with the previous release (expand first, drop in a later release). Never run plain `docker compose up` for `api` on the VM: it recreates it with downtime.
 - Login throttling (`identity/features/login.py`, `RateLimiter` port, adapter `infrastructure/redis_rate_limiter.py`: Redis `INCR` + `EXPIRE NX`, a fixed window started by the first hit): every password login counts against the client IP, failed ones against the email; over `LOGIN_MAX_ATTEMPTS_PER_IP` (30) or at `LOGIN_MAX_FAILURES_PER_EMAIL` (10) per `LOGIN_WINDOW_SECONDS` (900) the login gets `429 too_many_login_attempts` with `Retry-After` before argon2 runs; a success resets the email's count. The email limit lets anyone lock an account's password login for one window (accepted: bounded, and it stops distributed brute force). The client IP comes from `X-Forwarded-For`: uvicorn trusts it (`--forwarded-allow-ips *` in the image) because only Caddy reaches the API and Caddy replaces client-sent values. Concurrent argon2 checks are bounded by the default thread pool, so memory is bounded too.
 - Users are created with a CLI (`python -m app.modules.identity.cli`); roles `admin` / `reviewer` / `demo` are not enforced yet.
 - Google sign-in (authorization code flow): `GET /api/auth/google/login?redirect=` sets a short-lived `paperwise_oauth_state` cookie (`<state>:<path>`, `Path=/api/auth/google/callback`) and redirects to Google; the callback checks the state, exchanges the code and verifies the ID token (`GoogleSignIn` port, adapter `infrastructure/google_sign_in.py`, google-auth + httpx2), then sets the normal session cookie. Users are found by `google_sub`, else by a verified email (links only a `demo` account; a staff account with that email is refused with `/login?error=google_password`, so whoever controls the address at Google cannot take it over), else created with role `demo` and no password. Any other failure redirects to `/login?error=google`. `GET /api/auth/options` tells the UI whether Google is configured (`GOOGLE_CLIENT_ID/SECRET`); the redirect URI is `GOOGLE_REDIRECT_URI` or `APP_BASE_URL` + `/api/auth/google/callback`.

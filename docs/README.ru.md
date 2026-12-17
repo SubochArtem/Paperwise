@@ -149,7 +149,7 @@ curl -H "Authorization: Bearer $PAPERWISE_API_KEY" https://<host>/api/quota
 - **LLM:** DeepSeek за портом `LLMProvider`, провайдера можно заменить.
 - **Фронтенд:** React, TypeScript, Vite, TanStack Router и Query, Tailwind, shadcn/ui, orval (сгенерированный API-клиент), i18next.
 - **Архитектура:** модульный монолит с вертикальными слайсами и событиями через транзакционный outbox. Границы модулей проверяет import-linter. Подробнее в [ARCHITECTURE.md](ARCHITECTURE.md).
-- **Поставка:** CI в GitHub Actions (линтер, проверка типов, тесты). CD собирает образы в GHCR и разворачивает их через Docker Compose за Caddy на VM в Azure.
+- **Поставка:** CI в GitHub Actions (линтер, проверка типов, тесты). CD собирает образы в GHCR и разворачивает их через Docker Compose за Caddy на VM в Azure без простоя (поэтапная замена API, перезагрузка конфига Caddy).
 
 ## Локальный запуск
 
@@ -189,5 +189,5 @@ docs/            архитектура, статус, скриншоты
 src/backend/     FastAPI-приложение, модули, воркер, Telegram-бот
 src/frontend/    React-приложение
 src/evals/       генератор синтетических документов и наборы данных
-src/deploy/      Docker Compose (dev и prod), Caddyfile
+src/deploy/      Docker Compose (dev и prod), Caddyfile, скрипт деплоя
 ```
