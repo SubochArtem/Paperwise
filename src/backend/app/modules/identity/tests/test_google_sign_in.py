@@ -104,18 +104,44 @@ async def test_returning_user_is_found_by_google_subject(
     assert [user.email for user in users] == ["anna@example.com"]
 
 
-async def test_verified_email_links_an_existing_account(
+@pytest.mark.parametrize("role", [Role.ADMIN, Role.REVIEWER])
+async def test_verified_email_does_not_link_a_staff_account(
+    client: AsyncClient, session: AsyncSession, google: FakeGoogleSignIn, role: Role
+) -> None:
+    staff = await create_user(session, "anna@example.com", "correct horse", role)
+    google.identities["anna"] = ANNA
+
+    assert await finish(client, await start(client)) == "/login?error=google_password"
+
+    assert staff.google_sub is None
+    assert SESSION_COOKIE not in client.cookies
+    assert STATE_COOKIE not in client.cookies
+    users = (await session.scalars(select(User))).all()
+    assert [user.id for user in users] == [staff.id]
+
+
+async def test_staff_account_linked_earlier_can_still_sign_in(
     client: AsyncClient, session: AsyncSession, google: FakeGoogleSignIn
 ) -> None:
     admin = await create_user(session, "anna@example.com", "correct horse", Role.ADMIN)
+    admin.google_sub = "google-anna"
+    google.identities["anna"] = ANNA
+
+    assert await finish(client, await start(client)) == "/"
+
+    assert (await client.get("/api/auth/me")).json()["role"] == "admin"
+
+
+async def test_verified_email_links_a_demo_account_without_google(
+    client: AsyncClient, session: AsyncSession, google: FakeGoogleSignIn
+) -> None:
+    demo = await create_user(session, "anna@example.com", "correct horse", Role.DEMO)
     google.identities["anna"] = ANNA
 
     await finish(client, await start(client))
 
-    assert admin.google_sub == "google-anna"
-    me = (await client.get("/api/auth/me")).json()
-    assert me["role"] == "admin"
-    assert me["document_quota"] is None
+    assert demo.google_sub == "google-anna"
+    assert (await client.get("/api/auth/me")).json()["role"] == "demo"
 
 
 async def test_unverified_email_does_not_take_over_an_account(

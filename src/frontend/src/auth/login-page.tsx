@@ -11,12 +11,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
+export type GoogleError = 'failed' | 'passwordAccount'
+
 export function LoginPage({
   redirectTo,
-  googleFailed = false,
+  googleError,
 }: {
   redirectTo?: string
-  googleFailed?: boolean
+  googleError?: GoogleError
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -46,9 +48,11 @@ export function LoginPage({
       : login.error instanceof ApiError && login.error.status === 429
         ? t('login.tooManyAttempts')
         : t('login.failed')
-    : googleFailed
+    : googleError === 'failed'
       ? t('login.googleFailed')
-      : null
+      : googleError === 'passwordAccount'
+        ? t('login.googlePasswordAccount')
+        : null
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-4">

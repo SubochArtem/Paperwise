@@ -71,6 +71,15 @@ describe('auth', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Could not sign in with Google')
   })
 
+  it('tells a staff member to use their password when Google refuses their account', async () => {
+    stubApi((url) => (url.pathname === '/api/auth/me' ? meResponse(null) : undefined))
+    renderApp('/login?error=google_password')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This email belongs to a staff account. Sign in with your email and password.',
+    )
+  })
+
   it('hides Google sign-in when it is not configured', async () => {
     stubApi((url) => (url.pathname === '/api/auth/me' ? meResponse(null) : undefined))
     renderApp('/login')
