@@ -6,12 +6,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import Date, cast, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.analytics.domain import Outcome, stp_rate
 from app.modules.analytics.models import DocumentMetric
 from app.modules.documents import public as documents
 from app.modules.identity.public import CurrentUserDep, owner_scope, sees_all_data
 from app.modules.validation import public as validation
+from app.shared.config import SettingsDep
 from app.shared.db import SessionDep
 
 router = APIRouter(tags=["analytics"])
@@ -44,11 +46,20 @@ class IssueCount(BaseModel):
     count: int
 
 
+class DemoDailyUsage(BaseModel):
+    limit: int
+    used: int
+    remaining: int
+    resets_at: datetime
+
+
 class AnalyticsSummary(BaseModel):
     days: int
     totals: Totals
     daily: list[DayVolume]
     top_issues: list[IssueCount]
+    # Staff only: new demo documents accepted today by all demo users together.
+    demo_daily: DemoDailyUsage | None
 
 
 @router.get(
@@ -58,13 +69,15 @@ class AnalyticsSummary(BaseModel):
 async def get_analytics_summary(
     session: SessionDep,
     user: CurrentUserDep,
+    settings: SettingsDep,
     days: Annotated[int, Query(ge=1, le=365)] = 30,
     tz: str = "UTC",
 ) -> AnalyticsSummary:
     """Documents finished (approved or rejected) in the last `days` local days, today included.
 
     Covers the user's own documents: a demo user's, or the organization's for staff. LLM costs
-    are shown to staff only (null for demo users).
+    are shown to staff only (null for demo users), and so is `demo_daily`: the shared daily
+    limit of new demo documents (UTC day).
     """
     try:
         zone = ZoneInfo(tz)
@@ -142,6 +155,20 @@ async def get_analytics_summary(
             IssueCount(rule_code=rule.rule_code, count=rule.count)
             for rule in await validation.rule_counts(session, since, TOP_ISSUES, owner_id)
         ],
+        demo_daily=await _demo_daily(session, settings.demo_daily_document_limit)
+        if show_costs
+        else None,
+    )
+
+
+async def _demo_daily(session: AsyncSession, limit: int) -> DemoDailyUsage:
+    used = await documents.demo_documents_accepted_today(session)
+    tomorrow = datetime.now(UTC).date() + timedelta(days=1)
+    return DemoDailyUsage(
+        limit=limit,
+        used=used,
+        remaining=max(0, limit - used),
+        resets_at=datetime.combine(tomorrow, datetime.min.time(), tzinfo=UTC),
     )
 
 

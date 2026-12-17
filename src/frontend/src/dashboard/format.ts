@@ -41,3 +41,9 @@ export function formatDay(isoDate: string, language: string): string {
     timeZone: 'UTC',
   }).format(new Date(`${isoDate}T00:00:00Z`))
 }
+
+export function formatTime(isoDateTime: string, language: string): string {
+  return new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }).format(
+    new Date(isoDateTime),
+  )
+}
