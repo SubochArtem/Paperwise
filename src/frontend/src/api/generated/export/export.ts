@@ -225,10 +225,15 @@ export type createExportTargetResponse422 = {
   status: 422
 }
 
+export type createExportTargetResponse503 = {
+  data: void
+  status: 503
+}
+
 export type createExportTargetResponseSuccess = (createExportTargetResponse201) & {
   headers: Headers;
 };
-export type createExportTargetResponseError = (createExportTargetResponse401 | createExportTargetResponse403 | createExportTargetResponse409 | createExportTargetResponse422) & {
+export type createExportTargetResponseError = (createExportTargetResponse401 | createExportTargetResponse403 | createExportTargetResponse409 | createExportTargetResponse422 | createExportTargetResponse503) & {
   headers: Headers;
 };
 
@@ -467,10 +472,15 @@ export type updateExportTargetResponse422 = {
   status: 422
 }
 
+export type updateExportTargetResponse503 = {
+  data: void
+  status: 503
+}
+
 export type updateExportTargetResponseSuccess = (updateExportTargetResponse200) & {
   headers: Headers;
 };
-export type updateExportTargetResponseError = (updateExportTargetResponse401 | updateExportTargetResponse403 | updateExportTargetResponse404 | updateExportTargetResponse422) & {
+export type updateExportTargetResponseError = (updateExportTargetResponse401 | updateExportTargetResponse403 | updateExportTargetResponse404 | updateExportTargetResponse422 | updateExportTargetResponse503) & {
   headers: Headers;
 };
 

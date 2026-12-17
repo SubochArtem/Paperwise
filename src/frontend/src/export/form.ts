@@ -88,11 +88,22 @@ export function spreadsheetUrl(spreadsheetId: string): string {
   return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/edit`
 }
 
-export type SaveError = 'invalid' | 'privateUrl' | 'spreadsheetInUse' | 'exists' | 'failed'
+export type SaveError =
+  | 'invalid'
+  | 'privateUrl'
+  | 'spreadsheetInUse'
+  | 'spreadsheetNotOwned'
+  | 'spreadsheetNotShared'
+  | 'spreadsheetCheckFailed'
+  | 'exists'
+  | 'failed'
 
 const errorByDetail: Record<string, SaveError> = {
   webhook_url_not_public: 'privateUrl',
   spreadsheet_in_use: 'spreadsheetInUse',
+  spreadsheet_not_owned: 'spreadsheetNotOwned',
+  spreadsheet_not_shared: 'spreadsheetNotShared',
+  spreadsheet_check_failed: 'spreadsheetCheckFailed',
   target_exists: 'exists',
 }
 

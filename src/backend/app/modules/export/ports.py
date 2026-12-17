@@ -12,12 +12,16 @@ class WebhookClient(Protocol):
 
 
 class SheetsClient(Protocol):
-    """Google Sheets API calls; each raises `SheetsApiError`."""
+    """Google Sheets (and Drive metadata) API calls; each raises `SheetsApiError`."""
 
     @property
     def service_account_email(self) -> str: ...
 
     async def get_spreadsheet(self, spreadsheet_id: str) -> SpreadsheetInfo: ...
+
+    async def get_owner_emails(self, spreadsheet_id: str) -> list[str]:
+        """Owners of the spreadsheet file in Google Drive; empty on a shared drive."""
+        ...
 
     async def add_sheet(self, spreadsheet_id: str, title: str) -> None: ...
 

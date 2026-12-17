@@ -14,7 +14,11 @@ from google.oauth2.service_account import Credentials
 from app.shared.google_sheets import SheetsApiError, SheetValue, SpreadsheetInfo
 
 API_URL = "https://sheets.googleapis.com/v4/spreadsheets"
-SCOPES = ("https://www.googleapis.com/auth/spreadsheets",)
+DRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
+SCOPES = (
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive.metadata.readonly",
+)
 TIMEOUT_SECONDS = 20.0
 MAX_ERROR_MESSAGE_LENGTH = 500
 
@@ -39,6 +43,18 @@ class GoogleSheetsClient:
             time_zone=data["properties"]["timeZone"],
             sheet_titles=[sheet["properties"]["title"] for sheet in data.get("sheets", [])],
         )
+
+    async def get_owner_emails(self, spreadsheet_id: str) -> list[str]:
+        data = await self._request(
+            "GET",
+            f"/{spreadsheet_id}",
+            params={"fields": "owners(emailAddress)", "supportsAllDrives": "true"},
+            base_url=DRIVE_FILES_URL,
+        )
+        # Files on a shared drive have no owners.
+        return [
+            owner["emailAddress"] for owner in data.get("owners", []) if "emailAddress" in owner
+        ]
 
     async def add_sheet(self, spreadsheet_id: str, title: str) -> None:
         properties = {"title": title, "gridProperties": {"frozenRowCount": 1}}
@@ -71,11 +87,12 @@ class GoogleSheetsClient:
         *,
         params: dict[str, str] | None = None,
         json: dict[str, Any] | None = None,
+        base_url: str = API_URL,
     ) -> dict[str, Any]:
         headers = {"Authorization": f"Bearer {await self._token()}"}
         try:
             response = await self._client.request(
-                method, API_URL + path, params=params, json=json, headers=headers
+                method, base_url + path, params=params, json=json, headers=headers
             )
         except httpx2.HTTPError as error:
             raise SheetsApiError(None, f"{type(error).__name__}: {error}") from error
