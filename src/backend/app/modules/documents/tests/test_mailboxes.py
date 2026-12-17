@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from uuid import UUID, uuid7
@@ -45,7 +46,8 @@ def poll(
         yield session
 
     settings = Settings(app_env="test", max_upload_bytes=MAX_BYTES, demo_document_quota=1)
-    return PollMailboxes(same_session, mail, storage, settings)
+    # One shared test session cannot serve concurrent polls.
+    return PollMailboxes(same_session, mail, storage, settings, concurrency=1)
 
 
 async def add_demo_user(session: AsyncSession, *, active: bool = True) -> UUID:
@@ -131,6 +133,36 @@ async def test_poll_imports_supported_attachments_and_moves_position(
     ]
     assert mailbox.last_uid == 12
     assert mail.calls == [(10, 7)]
+
+
+async def test_oversized_message_is_skipped_and_passed(
+    poll: PollMailboxes, mail: FakeMailboxClient, session: AsyncSession
+) -> None:
+    mailbox = await add_mailbox(session, last_uid=10, uid_validity=7)
+    oversized = MailMessage(uid=11, sender="", subject="", attachments=[], oversized_bytes=10**9)
+    mail.batch = MailboxBatch(uid_validity=7, reset_to_uid=None, messages=[oversized])
+
+    assert await poll() == 0
+
+    assert mailbox.last_uid == 11
+    assert mailbox.last_error is None
+
+
+async def test_poll_does_not_start_while_the_previous_one_runs(
+    poll: PollMailboxes, mail: FakeMailboxClient, session: AsyncSession
+) -> None:
+    mailbox = await add_mailbox(session, last_uid=10, uid_validity=7)
+    mail.batch = MailboxBatch(uid_validity=7, reset_to_uid=None, messages=[message(11)])
+    mail.hold = asyncio.Event()
+    first = asyncio.create_task(poll())
+    await mail.entered.wait()
+
+    assert await poll() == 0
+
+    mail.hold.set()
+    assert await first == 0
+    assert mail.calls == [(10, 7)]
+    assert mailbox.last_uid == 11
 
 
 async def test_same_attachment_twice_makes_one_document(

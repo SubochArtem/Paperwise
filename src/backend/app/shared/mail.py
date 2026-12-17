@@ -26,6 +26,8 @@ class MailMessage:
     sender: str
     subject: str
     attachments: Sequence[MailAttachment]
+    # Set instead of attachments for a message too large to download.
+    oversized_bytes: int | None = None
 
 
 @dataclass(frozen=True)
