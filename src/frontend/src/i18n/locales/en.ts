@@ -645,7 +645,7 @@ export const en = {
       title: 'Export targets',
       description: 'Every approved document is sent to each enabled target.',
       demoDescription:
-        'Your approved invoices are added to one Google Sheet of yours. Share the spreadsheet with the account below as Editor.',
+        'Your approved invoices are added to one Google Sheet owned by the Google account you signed in with. Share the spreadsheet with the account below as Editor.',
       add: 'Add target',
       newTitle: 'New export target',
       editTitle: 'Edit export target',
@@ -699,6 +699,11 @@ export const en = {
         privateUrl: 'The URL must point to a public address, not localhost or a private network.',
         spreadsheetInUse:
           'This spreadsheet is already connected by someone else. Use a spreadsheet of your own.',
+        spreadsheetNotOwned:
+          'This spreadsheet is not owned by the Google account you signed in with. Create one in your own Google Drive.',
+        spreadsheetNotShared:
+          'The spreadsheet was not found. Check the link and share it with the account above as Editor.',
+        spreadsheetCheckFailed: 'Could not check the spreadsheet owner. Try again later.',
         exists: 'You already have an export target.',
         invalidSheets: 'Check the spreadsheet link and use different names for the two sheets.',
         failed: 'Could not save. Try again.',

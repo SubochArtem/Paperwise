@@ -4,8 +4,9 @@ from sqlalchemy.exc import IntegrityError
 from app.modules.export.models import ExportTarget
 from app.modules.export.queries import (
     TARGET_EXISTS,
-    ensure_allowed_for_demo,
+    SheetsClientDep,
     ensure_public_webhook,
+    ensure_spreadsheet_allowed,
 )
 from app.modules.export.schemas import ExportTargetIn, ExportTargetOut
 from app.modules.identity.public import BROWSER_ONLY, SessionCurrentUserDep, owner_scope
@@ -24,13 +25,20 @@ router = APIRouter(tags=["export"])
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "Invalid target, or a kind or spreadsheet not allowed for demo users"
         },
+        status.HTTP_503_SERVICE_UNAVAILABLE: {
+            "description": "The spreadsheet owner could not be checked"
+        },
     },
 )
 async def create_export_target(
-    body: ExportTargetIn, session: SessionDep, settings: SettingsDep, user: SessionCurrentUserDep
+    body: ExportTargetIn,
+    session: SessionDep,
+    settings: SettingsDep,
+    user: SessionCurrentUserDep,
+    sheets: SheetsClientDep,
 ) -> ExportTargetOut:
     ensure_public_webhook(body, settings)
-    await ensure_allowed_for_demo(session, body, user)
+    await ensure_spreadsheet_allowed(session, body, user, sheets)
     target = ExportTarget(
         owner_id=owner_scope(user),
         name=body.name,

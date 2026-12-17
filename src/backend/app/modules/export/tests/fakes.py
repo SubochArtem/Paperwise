@@ -25,8 +25,9 @@ class FakeSheetsClient:
 
     service_account_email = "paperwise@example.iam.gserviceaccount.com"
 
-    def __init__(self, time_zone: str = "UTC") -> None:
+    def __init__(self, time_zone: str = "UTC", owners: Sequence[str] = ()) -> None:
         self.time_zone = time_zone
+        self.owners = list(owners)
         self.sheets: dict[str, list[list[SheetValue]]] = {}
         self.errors: list[SheetsApiError] = []
         self.calls: list[str] = []
@@ -34,6 +35,10 @@ class FakeSheetsClient:
     async def get_spreadsheet(self, spreadsheet_id: str) -> SpreadsheetInfo:
         self._call(f"get_spreadsheet {spreadsheet_id}")
         return SpreadsheetInfo(time_zone=self.time_zone, sheet_titles=list(self.sheets))
+
+    async def get_owner_emails(self, spreadsheet_id: str) -> list[str]:
+        self._call(f"get_owner_emails {spreadsheet_id}")
+        return self.owners
 
     async def add_sheet(self, spreadsheet_id: str, title: str) -> None:
         self._call(f"add_sheet {title}")

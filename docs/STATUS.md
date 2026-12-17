@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- Items 1–4, 6, 7, 9–11 merged (#29–#36), item 5 in this PR. Next: item 8.
+- Items 1–7, 9–11 merged (#29–#37), item 8 in this PR. Next: item 13 (UX), then 12 (zero-downtime deploys).
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -108,7 +108,7 @@ Fix, in priority order (✔ = reproduced on prod):
 - [x] 5. IMAP polling is bounded per mailbox: 45 s deadline (a timer shuts the socket down), messages over 30 MB skipped by `RFC822.SIZE` before download, 40 MB per poll, every byte counted (a lying server fails only its own poll); mailboxes polled 3 at a time, no overlapping runs. Checked with a scripted IMAP server in tests (trickle, huge literal) and TLS against `imap.gmail.com`.
 - [x] 6. Approve checks the linked `counterparty_id` is visible to the reviewer (422 `Counterparty not found`) through review's `CounterpartyAccess` port; counterparty history and supplier memory list only documents of the registry's owner. Checked locally against the real API.
 - [x] 7. `is_public_ip` refuses `168.63.129.16` (Azure WireServer) via `BLOCKED_NETWORKS` in `shared/network.py`, also when embedded in IPv4-mapped, NAT64 (`64:ff9b::/96`, Python counts it global) or IPv4-compatible IPv6. Covers IMAP and webhooks.
-- [ ] 8. Demo users can write to any spreadsheet shared with the service account if they know its id (only ids used by another owner are refused; no unique index → TOCTOU). Consider a unique index on spreadsheet id; writes are `RAW`, no read-back.
+- [x] 8. A demo user's spreadsheet must be owned in Drive by their Google account (`files.get?fields=owners`, 422 `spreadsheet_not_owned`), checked on create and update; saves of one spreadsheet id take an advisory lock (closes the in-use TOCTOU). Needs the Drive API enabled in the service account's GCP project (shared by dev and prod). Existing demo targets are not re-checked.
 - [x] 9. Caddy security headers: HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`; SPA CSP with `frame-ancestors 'none'`, API `frame-ancestors 'self'` (document iframe). Checked locally through Caddy: all pages, PDF preview, SSE, no CSP violations. After deploy: check headers on prod with `curl -I`.
 - [x] 10. `users.session_version` is carried in the JWT as `ver`; logout and `set-password` bump it, so every session of the user ends on all devices (decision: logout is always "everywhere", no per-device logout). Tokens without `ver` are rejected, so everyone signs in again once after deploy. Checked locally: after logout in one cookie jar, a second jar's cookie gets 401.
 - [x] 11. Google sign-in links a verified email only to a `demo` account; a staff email redirects to `/login?error=google_password` (UI: sign in with your password). Accounts linked earlier keep working (prod had none: checked 2026-12-17).

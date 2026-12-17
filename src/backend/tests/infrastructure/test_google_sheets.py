@@ -70,6 +70,22 @@ async def test_get_spreadsheet() -> None:
     assert request.headers["Authorization"] == "Bearer token-1"
 
 
+async def test_get_owner_emails_from_drive() -> None:
+    seen: list[httpx2.Request] = []
+    body = {"owners": [{"emailAddress": "me@gmail.com"}, {"displayName": "Hidden"}]}
+
+    assert await client(ok(seen, body)).get_owner_emails("sheet-1") == ["me@gmail.com"]
+    [request] = seen
+    assert request.url.host == "www.googleapis.com"
+    assert request.url.path == "/drive/v3/files/sheet-1"
+    assert request.url.params["fields"] == "owners(emailAddress)"
+    assert request.url.params["supportsAllDrives"] == "true"
+
+
+async def test_shared_drive_file_has_no_owners() -> None:
+    assert await client(ok([], {})).get_owner_emails("sheet-1") == []
+
+
 async def test_append_rows_as_raw_values() -> None:
     seen: list[httpx2.Request] = []
 

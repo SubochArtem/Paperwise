@@ -2031,6 +2031,9 @@
           },
           "422": {
             "description": "Invalid target, or a kind or spreadsheet not allowed for demo users"
+          },
+          "503": {
+            "description": "The spreadsheet owner could not be checked"
           }
         },
         "security": [
@@ -2136,6 +2139,9 @@
           },
           "422": {
             "description": "Invalid target, or a kind or spreadsheet not allowed for demo users"
+          },
+          "503": {
+            "description": "The spreadsheet owner could not be checked"
           }
         }
       },

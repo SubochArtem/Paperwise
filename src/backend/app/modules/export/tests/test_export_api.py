@@ -20,10 +20,12 @@ from app.modules.export.tests.factories import (
     add_sheets_target,
     add_target,
 )
+from app.modules.export.tests.fakes import FakeSheetsClient
 from app.modules.identity.public import CurrentUser, Role, current_user
 from app.shared.config import Settings
 from app.shared.crypto import get_cipher
 from app.shared.db import get_session
+from app.shared.google_sheets import SheetsApiError
 from app.shared.outbox import OutboxMessage
 
 STAFF = CurrentUser(id=uuid7(), email="staff@example.com", role=Role.ADMIN)
@@ -35,10 +37,18 @@ def current() -> CurrentUser:
 
 
 @pytest.fixture
-async def client(session: AsyncSession, current: CurrentUser) -> AsyncIterator[AsyncClient]:
+def sheets() -> FakeSheetsClient:
+    return FakeSheetsClient(owners=["Demo@Example.com"])
+
+
+@pytest.fixture
+async def client(
+    session: AsyncSession, current: CurrentUser, sheets: FakeSheetsClient
+) -> AsyncIterator[AsyncClient]:
     app = FastAPI()
     app.include_router(router, prefix="/api")
     app.state.settings = Settings(app_env="test")
+    app.state.sheets_client = sheets
 
     async def test_session() -> AsyncIterator[AsyncSession]:
         yield session
@@ -242,7 +252,7 @@ SPREADSHEET_ID = "1O39q-pTf5B1V_PpIRw96kodz6MA17-XzON5QgX5qWyc"
 
 
 async def test_create_google_sheets_target_from_link(
-    client: AsyncClient, session: AsyncSession
+    client: AsyncClient, session: AsyncSession, sheets: FakeSheetsClient
 ) -> None:
     config = {
         "kind": "google_sheets",
@@ -260,6 +270,7 @@ async def test_create_google_sheets_target_from_link(
     }
     stored = await session.get_one(ExportTarget, created["id"])
     assert (stored.kind, stored.config["spreadsheet_id"]) == ("google_sheets", SPREADSHEET_ID)
+    assert sheets.calls == [], "staff spreadsheets are not checked against Drive owners"
 
     updated = await client.put(
         f"/api/export-targets/{created['id']}",
@@ -349,6 +360,79 @@ class TestDemoUser:
 
         assert response.status_code == 422
         assert response.json()["detail"] == "spreadsheet_in_use"
+
+    async def test_checks_the_drive_owner(
+        self, client: AsyncClient, sheets: FakeSheetsClient
+    ) -> None:
+        await create(client, name="Mine", config=OWN_SHEET)
+
+        assert sheets.calls == [f"get_owner_emails {SPREADSHEET_ID}"]
+
+    @pytest.mark.parametrize("owners", [["someone@example.com"], []])
+    async def test_spreadsheet_owned_by_someone_else_is_refused(
+        self, client: AsyncClient, sheets: FakeSheetsClient, owners: list[str]
+    ) -> None:
+        sheets.owners = owners
+
+        response = await client.post(
+            "/api/export-targets", json={"name": "Mine", "config": OWN_SHEET}
+        )
+
+        assert response.status_code == 422
+        assert response.json()["detail"] == "spreadsheet_not_owned"
+
+    async def test_update_checks_the_owner_too(
+        self, client: AsyncClient, sheets: FakeSheetsClient
+    ) -> None:
+        created = await create(client, name="Mine", config=OWN_SHEET)
+        other = {"kind": "google_sheets", "spreadsheet_id": "b" * 44}
+        sheets.owners = ["someone@example.com"]
+
+        response = await client.put(
+            f"/api/export-targets/{created['id']}", json={"name": "Mine", "config": other}
+        )
+
+        assert response.status_code == 422
+        assert response.json()["detail"] == "spreadsheet_not_owned"
+
+    @pytest.mark.parametrize(
+        ("error", "status_code", "detail"),
+        [
+            (SheetsApiError(404, "File not found"), 422, "spreadsheet_not_shared"),
+            (SheetsApiError(403, "Drive API disabled"), 503, "spreadsheet_check_failed"),
+            (SheetsApiError(None, "ConnectError"), 503, "spreadsheet_check_failed"),
+        ],
+    )
+    async def test_owner_check_errors(
+        self,
+        client: AsyncClient,
+        sheets: FakeSheetsClient,
+        error: SheetsApiError,
+        status_code: int,
+        detail: str,
+    ) -> None:
+        sheets.errors.append(error)
+
+        response = await client.post(
+            "/api/export-targets", json={"name": "Mine", "config": OWN_SHEET}
+        )
+
+        assert (response.status_code, response.json()["detail"]) == (status_code, detail)
+
+    async def test_without_service_account_nothing_can_be_checked(
+        self, client: AsyncClient
+    ) -> None:
+        app: Any = client._transport.app  # type: ignore[attr-defined]
+        app.state.sheets_client = None
+
+        response = await client.post(
+            "/api/export-targets", json={"name": "Mine", "config": OWN_SHEET}
+        )
+
+        assert (response.status_code, response.json()["detail"]) == (
+            503,
+            "spreadsheet_check_failed",
+        )
 
     async def test_sees_and_retries_only_jobs_of_own_target(
         self, client: AsyncClient, session: AsyncSession

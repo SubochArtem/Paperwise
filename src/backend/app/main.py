@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.routing import APIRoute
 
 from app.counterparty_access import RegistryCounterpartyAccess
+from app.infrastructure.google_sheets import open_google_sheets_client
 from app.infrastructure.google_sign_in import open_google_sign_in
 from app.infrastructure.redis_rate_limiter import open_redis_rate_limiter
 from app.infrastructure.s3 import open_s3_storage
@@ -54,6 +55,10 @@ def create_app(
                         settings.google_client_secret.get_secret_value(),
                     )
                 )
+            if settings.google_service_account_file is not None:
+                app.state.sheets_client = await stack.enter_async_context(
+                    open_google_sheets_client(settings.google_service_account_file)
+                )
             await pg_listener.start()
             stack.push_async_callback(pg_listener.stop)
             yield
@@ -74,6 +79,7 @@ def create_app(
     app.state.file_storage = file_storage
     app.state.pg_listener = pg_listener
     app.state.google_sign_in = None
+    app.state.sheets_client = None
     app.state.counterparty_access = RegistryCounterpartyAccess()
 
     api = APIRouter(prefix="/api")

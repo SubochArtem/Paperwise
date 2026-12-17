@@ -84,6 +84,12 @@ describe('Google Sheets targets', () => {
 describe('saveErrorOf', () => {
   it('tells a private webhook URL apart from other validation errors', () => {
     expect(saveErrorOf(new ApiError(422, { detail: 'webhook_url_not_public' }))).toBe('privateUrl')
+    expect(saveErrorOf(new ApiError(422, { detail: 'spreadsheet_not_owned' }))).toBe(
+      'spreadsheetNotOwned',
+    )
+    expect(saveErrorOf(new ApiError(503, { detail: 'spreadsheet_check_failed' }))).toBe(
+      'spreadsheetCheckFailed',
+    )
     expect(saveErrorOf(new ApiError(422, { detail: [] }))).toBe('invalid')
     expect(saveErrorOf(new ApiError(500, null))).toBe('failed')
   })

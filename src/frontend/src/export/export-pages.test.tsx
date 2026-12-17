@@ -221,7 +221,7 @@ describe('Export targets settings', () => {
       if (url.pathname !== '/api/export-targets') return undefined
       if (init.method === 'POST') {
         sent.push(bodyOf(init) as ExportTargetIn)
-        return Response.json({ detail: 'spreadsheet_in_use' }, { status: 422 })
+        return Response.json({ detail: 'spreadsheet_not_owned' }, { status: 422 })
       }
       return Response.json([])
     })
@@ -235,7 +235,7 @@ describe('Export targets settings', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This spreadsheet is already connected by someone else.',
+      'This spreadsheet is not owned by the Google account you signed in with.',
     )
     expect(sent[0]?.config.kind).toBe('google_sheets')
   })
