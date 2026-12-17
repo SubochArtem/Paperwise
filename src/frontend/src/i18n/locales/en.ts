@@ -52,6 +52,8 @@ export const en = {
     google: 'Sign in with Google',
     or: 'or',
     googleFailed: 'Could not sign in with Google. Try again.',
+    googlePasswordAccount:
+      'This email belongs to a staff account. Sign in with your email and password.',
   },
   inbox: {
     recent: 'Recent documents',

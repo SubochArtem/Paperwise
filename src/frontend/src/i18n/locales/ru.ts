@@ -54,6 +54,7 @@ export const ru: Translation = {
     google: 'Войти через Google',
     or: 'или',
     googleFailed: 'Не удалось войти через Google. Попробуйте ещё раз.',
+    googlePasswordAccount: 'Этот email принадлежит сотруднику. Войдите по email и паролю.',
   },
   inbox: {
     recent: 'Последние документы',

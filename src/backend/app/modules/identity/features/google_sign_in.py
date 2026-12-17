@@ -22,10 +22,15 @@ STATE_COOKIE = "paperwise_oauth_state"
 STATE_COOKIE_PATH = GOOGLE_CALLBACK_PATH
 STATE_TTL_SECONDS = 600
 FAILURE_REDIRECT = "/login?error=google"
+PASSWORD_ACCOUNT_REDIRECT = "/login?error=google_password"
 
 
 class SignInError(Exception):
-    pass
+    redirect = FAILURE_REDIRECT
+
+
+class PasswordAccountError(SignInError):
+    redirect = PASSWORD_ACCOUNT_REDIRECT
 
 
 class AuthOptions(BaseModel):
@@ -98,7 +103,8 @@ async def google_callback(
         user = await _find_or_create_user(session, identity)
     except (SignInError, GoogleSignInError) as failure:
         logger.info("google_sign_in_failed", reason=str(failure))
-        return _finish(RedirectResponse(FAILURE_REDIRECT, status.HTTP_302_FOUND), settings)
+        redirect = failure.redirect if isinstance(failure, SignInError) else FAILURE_REDIRECT
+        return _finish(RedirectResponse(redirect, status.HTTP_302_FOUND), settings)
 
     await session.commit()
     logger.info("google_sign_in_succeeded", user_id=str(user.id))
@@ -119,8 +125,11 @@ async def _find_or_create_user(session: AsyncSession, identity: GoogleIdentity) 
                 email=email, password_hash=None, google_sub=identity.subject, role=Role.DEMO
             )
             session.add(user)
+        elif user.role != Role.DEMO:
+            # A staff account must not be taken over by whoever controls the mailbox at Google
+            # (e.g. a reissued Workspace address); staff sign in with their password.
+            raise PasswordAccountError("email belongs to a staff account")
         elif user.google_sub is None:
-            # Google confirmed the address, so an existing account (e.g. an admin) is linked to it.
             user.google_sub = identity.subject
         else:
             raise SignInError("email is linked to another Google account")

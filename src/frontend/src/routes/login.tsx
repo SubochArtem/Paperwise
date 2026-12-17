@@ -1,5 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { LoginPage } from '@/auth/login-page'
+import { LoginPage, type GoogleError } from '@/auth/login-page'
+
+const googleErrors = new Map<string, GoogleError>([
+  ['google', 'failed'],
+  ['google_password', 'passwordAccount'],
+])
 
 export interface LoginSearch {
   redirect?: string
@@ -16,5 +21,5 @@ export const Route = createFileRoute('/login')({
 
 function LoginRoute() {
   const { redirect, error } = Route.useSearch()
-  return <LoginPage redirectTo={redirect} googleFailed={error === 'google'} />
+  return <LoginPage redirectTo={redirect} googleError={googleErrors.get(error ?? '')} />
 }

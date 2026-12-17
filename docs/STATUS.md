@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- Items 1–4, 6, 7, 9 merged (#29–#33), item 10 in this PR. Next: item 11, then 5, 8.
+- Items 1–4, 6, 7, 9, 10 merged (#29–#35), item 11 in this PR. Next: item 5, then 8.
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -111,7 +111,7 @@ Fix, in priority order (✔ = reproduced on prod):
 - [ ] 8. Demo users can write to any spreadsheet shared with the service account if they know its id (only ids used by another owner are refused; no unique index → TOCTOU). Consider a unique index on spreadsheet id; writes are `RAW`, no read-back.
 - [x] 9. Caddy security headers: HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`; SPA CSP with `frame-ancestors 'none'`, API `frame-ancestors 'self'` (document iframe). Checked locally through Caddy: all pages, PDF preview, SSE, no CSP violations. After deploy: check headers on prod with `curl -I`.
 - [x] 10. `users.session_version` is carried in the JWT as `ver`; logout and `set-password` bump it, so every session of the user ends on all devices (decision: logout is always "everywhere", no per-device logout). Tokens without `ver` are rejected, so everyone signs in again once after deploy. Checked locally: after logout in one cookie jar, a second jar's cookie gets 401.
-- [ ] 11. Google sign-in auto-links to an existing staff account with the same verified email: skip auto-linking for non-demo roles.
+- [x] 11. Google sign-in links a verified email only to a `demo` account; a staff email redirects to `/login?error=google_password` (UI: sign in with your password). Accounts linked earlier keep working (prod had none: checked 2026-12-17).
 - [ ] 12. Deploys are not zero-downtime (TLS EOF and 502 for a few seconds during `docker compose up`). Low priority.
 - [ ] 13. UX: dashboard subtitle mentions cost for demo users who do not see costs; a target with export jobs cannot be deleted, only disabled (fine, but say so in the UI); amounts in the review queue have no thousands separators.
 - Telegram flow on prod not yet checked by the user (link, intake, review notification, outcome, muted kinds).
