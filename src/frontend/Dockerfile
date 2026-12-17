@@ -5,5 +5,8 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM caddy:2-alpine
-COPY --from=build /app/dist /srv
+# Not a server: a one-shot container that copies the build into the volume Caddy serves.
+FROM alpine:3.23
+COPY --from=build /app/dist /dist
+COPY --chmod=755 publish.sh /usr/local/bin/publish
+CMD ["publish"]

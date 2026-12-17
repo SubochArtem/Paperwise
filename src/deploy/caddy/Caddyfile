@@ -27,9 +27,13 @@
 		request_body {
 			max_size 25MB
 		}
-		# SSE streams must not be buffered.
+		# SSE streams must not be buffered. A deploy swaps API containers (deploy.sh), and a request
+		# that cannot reach one is retried (connection failures always, GETs on any transport error)
+		# instead of failing with 502; the name resolves to whichever containers are running.
 		reverse_proxy api:8000 {
 			flush_interval -1
+			lb_try_duration 30s
+			lb_try_interval 250ms
 		}
 	}
 
@@ -39,9 +43,21 @@
 			X-Frame-Options DENY
 			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		}
-		root * /srv
-		try_files {path} /index.html
-		file_server
+		root * /srv/site
+
+		# Hashed build assets never change. A missing one is a 404, not the SPA's index.html.
+		handle /assets/* {
+			header Cache-Control "public, max-age=31536000, immutable" {
+				match status 2xx
+			}
+			file_server
+		}
+		# Everything else is revalidated, so a deploy is picked up on the next load.
+		handle {
+			header Cache-Control no-cache
+			try_files {path} /index.html
+			file_server
+		}
 	}
 }
 

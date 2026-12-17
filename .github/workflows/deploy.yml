@@ -71,15 +71,15 @@ jobs:
           TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          scp src/deploy/docker-compose.prod.yml src/deploy/Caddyfile "$TARGET:/opt/paperwise/"
+          ssh "$TARGET" mkdir -p /opt/paperwise/caddy
+          scp src/deploy/docker-compose.prod.yml src/deploy/deploy.sh "$TARGET:/opt/paperwise/"
+          scp src/deploy/caddy/Caddyfile "$TARGET:/opt/paperwise/caddy/"
           echo "$GHCR_TOKEN" | ssh "$TARGET" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
           ssh "$TARGET" bash -s <<REMOTE
           set -euo pipefail
           cd /opt/paperwise
           sed -i '/^IMAGE_TAG=/d' .env
           echo "IMAGE_TAG=$SHA" >> .env
-          docker compose -f docker-compose.prod.yml pull
-          docker compose -f docker-compose.prod.yml up -d --wait --remove-orphans
-          docker logout ghcr.io
-          docker image prune -f
+          trap 'docker logout ghcr.io' EXIT
+          ./deploy.sh
           REMOTE

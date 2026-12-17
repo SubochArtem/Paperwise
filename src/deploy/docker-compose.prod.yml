@@ -69,6 +69,8 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
 
+  # deploy.sh starts a new container next to the old one and removes the old one once the new one
+  # is healthy, so `docker compose up` must not be run for this service on the VM.
   api:
     <<: *backend
     healthcheck:
@@ -76,6 +78,8 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   worker:
     <<: *backend
@@ -86,19 +90,29 @@ services:
     command: python -m app.bot
     profiles: [bot]
 
+  # One-shot: copies the frontend build into web-dist (see src/frontend/publish.sh).
   web:
     image: ghcr.io/subochartem/paperwise-web:${IMAGE_TAG:-latest}
     build: ../frontend
+    volumes:
+      - web-dist:/srv
+    restart: "no"
+
+  # Long-lived: a deploy reloads its config instead of recreating it, so connections survive.
+  caddy:
+    image: caddy:2.11.9-alpine
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy:/etc/caddy:ro
+      - web-dist:/srv:ro
       - caddy-data:/data
     depends_on:
-      - api
+      # Also orders the switch from the old web container, which held ports 80 and 443.
+      web: {condition: service_completed_successfully}
     restart: unless-stopped
 
   # Error tracking and uptime checks. Own Postgres, so it keeps working when the app's DB fails.
@@ -145,5 +159,6 @@ volumes:
   redis-data:
   s3-data:
   caddy-data:
+  web-dist:
   glitchtip-postgres-data:
   glitchtip-uploads:
