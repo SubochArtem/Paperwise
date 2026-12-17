@@ -149,7 +149,7 @@ The UI comes in light and dark themes, in English and Russian.
 - **LLM:** DeepSeek behind an `LLMProvider` port, so it can be swapped for another provider.
 - **Frontend:** React, TypeScript, Vite, TanStack Router and Query, Tailwind, shadcn/ui, orval (generated API client), i18next.
 - **Architecture:** modular monolith with vertical slices and events through a transactional outbox. Module boundaries are enforced by import-linter. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Delivery:** GitHub Actions CI (lint, typecheck, tests). CD builds images into GHCR and deploys them with Docker Compose behind Caddy to an Azure VM.
+- **Delivery:** GitHub Actions CI (lint, typecheck, tests). CD builds images into GHCR and deploys them with Docker Compose behind Caddy to an Azure VM without downtime (rolling API update, Caddy config reload).
 
 ## Running locally
 
@@ -189,5 +189,5 @@ docs/            architecture, status, screenshots
 src/backend/     FastAPI app, modules, worker, Telegram bot
 src/frontend/    React app
 src/evals/       synthetic dataset generator and datasets
-src/deploy/      Docker Compose (dev and prod), Caddyfile
+src/deploy/      Docker Compose (dev and prod), Caddyfile, deploy script
 ```
