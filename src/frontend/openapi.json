@@ -111,10 +111,21 @@
           "identity"
         ],
         "summary": "Logout",
+        "description": "Signs the user out on every device: a copied cookie must not outlive the logout.",
         "operationId": "logout",
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }

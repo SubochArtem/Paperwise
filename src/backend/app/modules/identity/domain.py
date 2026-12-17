@@ -39,21 +39,36 @@ class TokenSettings:
     ttl: timedelta
 
 
-def issue_token(user_id: UUID, settings: TokenSettings, now: datetime | None = None) -> str:
+@dataclass(frozen=True)
+class SessionToken:
+    user_id: UUID
+    # Must equal users.session_version: bumping it revokes every token issued before.
+    version: int
+
+
+def issue_token(token: SessionToken, settings: TokenSettings, now: datetime | None = None) -> str:
     issued_at = now or datetime.now(UTC)
-    claims = {"sub": str(user_id), "iat": issued_at, "exp": issued_at + settings.ttl}
+    claims = {
+        "sub": str(token.user_id),
+        "ver": token.version,
+        "iat": issued_at,
+        "exp": issued_at + settings.ttl,
+    }
     return jwt.encode(claims, settings.secret, algorithm=TOKEN_ALGORITHM)
 
 
-def read_token(token: str, settings: TokenSettings) -> UUID | None:
+def read_token(token: str, settings: TokenSettings) -> SessionToken | None:
     try:
         claims = jwt.decode(
             token,
             settings.secret,
             algorithms=[TOKEN_ALGORITHM],
-            options={"require": ["sub", "exp"]},
+            options={"require": ["sub", "ver", "exp"]},
         )
-        return UUID(claims["sub"])
+        version = claims["ver"]
+        if type(version) is not int:
+            return None
+        return SessionToken(UUID(claims["sub"]), version)
     except jwt.InvalidTokenError, ValueError:
         return None
 

@@ -7,7 +7,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.dependencies import SESSION_COOKIE, token_settings
-from app.modules.identity.domain import Role, issue_token
+from app.modules.identity.domain import Role, SessionToken, issue_token
 from app.modules.identity.features.create_user import UserError, create_user, set_password
 from app.modules.identity.models import User
 from app.modules.identity.router import router
@@ -135,10 +135,35 @@ async def test_logout_clears_cookie(client: AsyncClient, user: User) -> None:
     assert (await client.get("/api/auth/me")).status_code == 401
 
 
+async def test_logout_revokes_every_session_of_the_user(client: AsyncClient, user: User) -> None:
+    assert await login(client, user.email) == 200
+    copied = client.cookies[SESSION_COOKIE]
+    assert await login(client, user.email) == 200
+
+    assert (await client.post("/api/auth/logout")).status_code == 204
+
+    client.cookies.set(SESSION_COOKIE, copied, path="/api")
+    assert (await client.get("/api/auth/me")).status_code == 401
+    client.cookies.clear()
+    assert await login(client, user.email) == 200
+    assert (await client.get("/api/auth/me")).status_code == 200
+
+
+async def test_logout_without_valid_session_only_clears_cookie(
+    client: AsyncClient, user: User
+) -> None:
+    client.cookies.set(SESSION_COOKIE, "junk", path="/api")
+
+    assert (await client.post("/api/auth/logout")).status_code == 204
+    assert user.session_version == 0
+
+
 async def test_me_requires_valid_token(client: AsyncClient, user: User) -> None:
     assert (await client.get("/api/auth/me")).status_code == 401
     expired = issue_token(
-        user.id, token_settings(SETTINGS), now=datetime.now(UTC) - timedelta(days=2)
+        SessionToken(user.id, user.session_version),
+        token_settings(SETTINGS),
+        now=datetime.now(UTC) - timedelta(days=2),
     )
     client.cookies.set(SESSION_COOKIE, expired, path="/api")
     assert (await client.get("/api/auth/me")).status_code == 401
@@ -154,7 +179,11 @@ async def test_create_user_validates_input(session: AsyncSession, user: User) ->
 
 
 async def test_set_password(client: AsyncClient, session: AsyncSession, user: User) -> None:
+    assert await login(client, user.email) == 200
+
     await set_password(session, "anna@example.com", "new password")
+
+    assert (await client.get("/api/auth/me")).status_code == 401
 
     assert await login(client, user.email) == 401
     assert await login(client, user.email, "new password") == 200

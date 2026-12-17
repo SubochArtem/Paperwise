@@ -1,6 +1,5 @@
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, cast
-from uuid import UUID
 
 from fastapi import Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -9,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.domain import (
     Role,
+    SessionToken,
     TokenSettings,
     hash_api_key,
     is_api_key,
@@ -38,11 +38,11 @@ def token_settings(settings: Settings) -> TokenSettings:
     )
 
 
-def set_session_cookie(response: Response, user_id: UUID, settings: Settings) -> None:
+def set_session_cookie(response: Response, user: User, settings: Settings) -> None:
     tokens = token_settings(settings)
     response.set_cookie(
         SESSION_COOKIE,
-        issue_token(user_id, tokens),
+        issue_token(SessionToken(user.id, user.session_version), tokens),
         max_age=int(tokens.ttl.total_seconds()),
         path="/api",
         httponly=True,
@@ -51,14 +51,25 @@ def set_session_cookie(response: Response, user_id: UUID, settings: Settings) ->
     )
 
 
+async def find_session_user(
+    session: AsyncSession, settings: Settings, token: str | None
+) -> User | None:
+    claims = read_token(token, token_settings(settings)) if token else None
+    user = await session.get(User, claims.user_id) if claims else None
+    if user is None or claims is None or not user.is_active:
+        return None
+    if user.session_version != claims.version:
+        return None
+    return user
+
+
 async def load_session_user(
     session: SessionDep,
     settings: SettingsDep,
     token: Annotated[str | None, Cookie(alias=SESSION_COOKIE, include_in_schema=False)] = None,
 ) -> User:
-    user_id = read_token(token, token_settings(settings)) if token else None
-    user = await session.get(User, user_id) if user_id else None
-    if user is None or not user.is_active:
+    user = await find_session_user(session, settings, token)
+    if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     return user
 
