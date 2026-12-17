@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.analytics.models import DocumentMetric
 from app.modules.analytics.router import router
 from app.modules.identity.public import CurrentUser, Role, current_user
+from app.shared.config import Settings
 from app.shared.db import get_session
 from app.shared.testing import insert_document
 
@@ -22,6 +23,7 @@ STAFF = CurrentUser(id=uuid7(), email="staff@example.com", role=Role.ADMIN)
 def app(session: AsyncSession) -> FastAPI:
     app = FastAPI()
     app.include_router(router, prefix="/api")
+    app.state.settings = Settings(app_env="test", demo_daily_document_limit=5)
 
     async def test_session() -> AsyncIterator[AsyncSession]:
         yield session
@@ -170,3 +172,27 @@ async def test_demo_users_do_not_see_costs(
     totals = response.json()["totals"]
     assert totals["finished"] == 1
     assert (totals["cost_total"], totals["cost_avg"]) == (None, None)
+    assert response.json()["demo_daily"] is None
+
+
+async def test_staff_see_the_shared_demo_daily_limit(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    await insert_document(session, owner_id=uuid7())
+    await insert_document(session, owner_id=uuid7())
+    await insert_document(session)
+    await session.execute(
+        text(
+            "UPDATE documents.documents SET created_at = now() - interval '2 days' WHERE id = :id"
+        ),
+        {"id": await insert_document(session, owner_id=uuid7())},
+    )
+
+    response = await client.get("/api/analytics/summary", params={"days": 1})
+
+    usage = response.json()["demo_daily"]
+    tomorrow = datetime.now(UTC).date() + timedelta(days=1)
+    assert (usage["limit"], usage["used"], usage["remaining"]) == (5, 2, 3)
+    assert datetime.fromisoformat(usage["resets_at"]) == datetime.combine(
+        tomorrow, datetime.min.time(), tzinfo=UTC
+    )

@@ -133,15 +133,20 @@ class DemoDailyLimitError(Exception):
 _DEMO_DAILY_LIMIT_LOCK = 7_301_202_601
 
 
-async def _check_demo_daily_limit(session: AsyncSession, limit: int) -> None:
-    await session.execute(select(func.pg_advisory_xact_lock(_DEMO_DAILY_LIMIT_LOCK)))
+async def demo_documents_accepted_today(session: AsyncSession) -> int:
+    """New demo documents (all demo users together) since UTC midnight."""
     utc_midnight = func.timezone("UTC", func.date_trunc("day", func.timezone("UTC", func.now())))
     accepted = await session.scalar(
         select(func.count())
         .select_from(Document)
         .where(Document.owner_id.is_not(None), Document.created_at >= utc_midnight)
     )
-    if (accepted or 0) >= limit:
+    return accepted or 0
+
+
+async def _check_demo_daily_limit(session: AsyncSession, limit: int) -> None:
+    await session.execute(select(func.pg_advisory_xact_lock(_DEMO_DAILY_LIMIT_LOCK)))
+    if await demo_documents_accepted_today(session) >= limit:
         raise DemoDailyLimitError
 
 

@@ -14,6 +14,7 @@ from app.modules.documents.features.upload_document import (
     EmptyFileError,
     IntakeResult,
     UnsupportedFileTypeError,
+    demo_documents_accepted_today,
     receive_document,
     receive_user_document,
 )
@@ -30,6 +31,7 @@ __all__ = [
     "FileStorage",
     "IntakeResult",
     "UnsupportedFileTypeError",
+    "demo_documents_accepted_today",
     "document_ids_owned_by",
     "get_document",
     "get_documents",
