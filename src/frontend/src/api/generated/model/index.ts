@@ -35,6 +35,7 @@ export * from './createdApiKey';
 export * from './csvRows';
 export * from './dayVolume';
 export * from './decision';
+export * from './demoDailyUsage';
 export * from './docType';
 export * from './documentDetails';
 export * from './documentList';

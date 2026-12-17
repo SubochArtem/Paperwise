@@ -2763,7 +2763,7 @@
           "analytics"
         ],
         "summary": "Get Analytics Summary",
-        "description": "Documents finished (approved or rejected) in the last `days` local days, today included.\n\nCovers the user's own documents: a demo user's, or the organization's for staff. LLM costs\nare shown to staff only (null for demo users).",
+        "description": "Documents finished (approved or rejected) in the last `days` local days, today included.\n\nCovers the user's own documents: a demo user's, or the organization's for staff. LLM costs\nare shown to staff only (null for demo users), and so is `demo_daily`: the shared daily\nlimit of new demo documents (UTC day).",
         "operationId": "get_analytics_summary",
         "security": [
           {
@@ -2839,6 +2839,16 @@
             },
             "type": "array",
             "title": "Top Issues"
+          },
+          "demo_daily": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemoDailyUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2846,7 +2856,8 @@
           "days",
           "totals",
           "daily",
-          "top_issues"
+          "top_issues",
+          "demo_daily"
         ],
         "title": "AnalyticsSummary"
       },
@@ -4215,6 +4226,35 @@
           "review"
         ],
         "title": "Decision"
+      },
+      "DemoDailyUsage": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "resets_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Resets At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "used",
+          "remaining",
+          "resets_at"
+        ],
+        "title": "DemoDailyUsage"
       },
       "DocType": {
         "type": "string",

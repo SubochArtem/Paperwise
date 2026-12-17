@@ -73,7 +73,7 @@ Every approved document is delivered to each enabled target: an HMAC-signed webh
 
 ### Dashboard
 
-The dashboard shows volume, straight-through rate, LLM cost per document, median processing time and the most frequent validation issues. Demo users see the same statistics for their own documents, without LLM costs, plus how many demo documents they have left.
+The dashboard shows volume, straight-through rate, LLM cost per document, median processing time and the most frequent validation issues. Demo users see the same statistics for their own documents, without LLM costs, plus how many demo documents they have left. Staff also see how much of the shared daily demo limit is left today: all demo users together can add 200 new documents per UTC day (`DEMO_DAILY_DOCUMENT_LIMIT`), after which uploads get 429 until midnight UTC.
 
 ![Dashboard](docs/screenshots/en/09-dashboard.png)
 

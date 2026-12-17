@@ -25,6 +25,7 @@ function makeSummary(overrides: Partial<AnalyticsSummary> = {}): AnalyticsSummar
       { date: '2026-12-09', auto_approved: 1, reviewed: 1, rejected: 1 },
     ],
     top_issues: [{ rule_code: 'duplicate', count: 3 }],
+    demo_daily: null,
     ...overrides,
   }
 }
@@ -94,6 +95,7 @@ describe('Dashboard', () => {
         return Response.json(
           makeSummary({
             totals: { ...makeSummary().totals, cost_total: null, cost_avg: null },
+            demo_daily: null,
           }),
         )
       }
@@ -111,5 +113,31 @@ describe('Dashboard', () => {
     expect(screen.queryByText('LLM cost')).not.toBeInTheDocument()
     expect(screen.queryByText('Cost per document')).not.toBeInTheDocument()
     expect(screen.getByText('Volume, STP rate and time per document.')).toBeInTheDocument()
+  })
+
+  it('shows staff how many demo documents are left today', async () => {
+    stubApi((url) =>
+      url.pathname === '/api/analytics/summary'
+        ? Response.json(
+            makeSummary({
+              demo_daily: {
+                limit: 200,
+                used: 37,
+                remaining: 163,
+                resets_at: '2026-12-18T00:00:00Z',
+              },
+            }),
+          )
+        : undefined,
+    )
+
+    renderApp('/dashboard')
+
+    expect(await screen.findByRole('meter', { name: 'Demo documents left today' })).toHaveAttribute(
+      'aria-valuenow',
+      '163',
+    )
+    expect(screen.getByText('37 of 200 used by all demo users')).toBeInTheDocument()
+    expect(screen.getByText(/The limit resets at/)).toBeInTheDocument()
   })
 })

@@ -757,6 +757,11 @@ export const en = {
     loading: 'Loading…',
     loadError: 'Could not load the statistics.',
     empty: 'No documents have been approved or rejected in this period yet.',
+    demoDaily: {
+      title: 'Demo documents left today',
+      used: '{{used}} of {{limit}} used by all demo users',
+      hint: 'The limit resets at {{time}}.',
+    },
     quota: {
       title: 'Documents left',
       used: '{{used}} of {{limit}} used',

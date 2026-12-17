@@ -1,11 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useGetAnalyticsSummary } from '@/api/generated/analytics/analytics'
-import type { AnalyticsSummary, DayVolume, DocumentQuota } from '@/api/generated/model'
+import type { AnalyticsSummary, DayVolume } from '@/api/generated/model'
 import { currentUserQuery } from '@/auth/session'
 import { Button } from '@/components/ui/button'
 import { periods, type Period } from '@/dashboard/periods'
-import { formatCost, formatDay, formatDuration, formatPercent } from '@/dashboard/format'
+import {
+  formatCost,
+  formatDay,
+  formatDuration,
+  formatPercent,
+  formatTime,
+} from '@/dashboard/format'
 
 interface Props {
   days: Period
@@ -13,7 +19,7 @@ interface Props {
 }
 
 export function DashboardPage({ days, onDays }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const { data, isPending, isError } = useGetAnalyticsSummary({ days, tz: timeZone })
   const summary = data?.status === 200 ? data.data : undefined
@@ -46,7 +52,28 @@ export function DashboardPage({ days, onDays }: Props) {
           ))}
         </div>
       </header>
-      {quota ? <QuotaTile quota={quota} /> : null}
+      {quota ? (
+        <MeterTile
+          title={t('dashboard.quota.title')}
+          remaining={quota.remaining}
+          limit={quota.limit}
+          used={t('dashboard.quota.used', { used: quota.used, limit: quota.limit })}
+        />
+      ) : null}
+      {summary?.demo_daily ? (
+        <MeterTile
+          title={t('dashboard.demoDaily.title')}
+          remaining={summary.demo_daily.remaining}
+          limit={summary.demo_daily.limit}
+          used={t('dashboard.demoDaily.used', {
+            used: summary.demo_daily.used,
+            limit: summary.demo_daily.limit,
+          })}
+          hint={t('dashboard.demoDaily.hint', {
+            time: formatTime(summary.demo_daily.resets_at, i18n.language),
+          })}
+        />
+      ) : null}
       {isPending ? (
         <p className="text-sm text-muted-foreground">{t('dashboard.loading')}</p>
       ) : isError || !summary ? (
@@ -130,30 +157,36 @@ function Summary({ summary }: { summary: AnalyticsSummary }) {
   )
 }
 
-function QuotaTile({ quota }: { quota: DocumentQuota }) {
-  const { t } = useTranslation()
+interface MeterTileProps {
+  title: string
+  remaining: number
+  limit: number
+  used: string
+  hint?: string
+}
+
+function MeterTile({ title, remaining, limit, used, hint }: MeterTileProps) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm text-muted-foreground">{t('dashboard.quota.title')}</span>
-        <span className="text-xs text-muted-foreground">
-          {t('dashboard.quota.used', { used: quota.used, limit: quota.limit })}
-        </span>
+        <span className="text-sm text-muted-foreground">{title}</span>
+        <span className="text-xs text-muted-foreground">{used}</span>
       </div>
-      <span className="text-2xl font-semibold tabular-nums">{quota.remaining}</span>
+      <span className="text-2xl font-semibold tabular-nums">{remaining}</span>
       <div
         className="h-1.5 rounded-full bg-muted"
         role="meter"
-        aria-label={t('dashboard.quota.title')}
+        aria-label={title}
         aria-valuemin={0}
-        aria-valuemax={quota.limit}
-        aria-valuenow={quota.remaining}
+        aria-valuemax={limit}
+        aria-valuenow={remaining}
       >
         <div
           className="h-full rounded-full bg-primary"
-          style={{ width: `${String((quota.remaining / Math.max(1, quota.limit)) * 100)}%` }}
+          style={{ width: `${String((remaining / Math.max(1, limit)) * 100)}%` }}
         />
       </div>
+      {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
     </div>
   )
 }

@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { DayVolume } from './dayVolume';
+import type { DemoDailyUsage } from './demoDailyUsage';
 import type { IssueCount } from './issueCount';
 import type { Totals } from './totals';
 
@@ -13,4 +14,5 @@ export interface AnalyticsSummary {
   totals: Totals;
   daily: DayVolume[];
   top_issues: IssueCount[];
+  demo_daily: DemoDailyUsage | null;
 }
