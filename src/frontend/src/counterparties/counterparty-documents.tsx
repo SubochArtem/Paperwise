@@ -5,6 +5,7 @@ import { useListCounterpartyDocuments } from '@/api/generated/counterparties/cou
 import { getGetDocumentFileUrl } from '@/api/generated/documents/documents'
 import { Pagination } from '@/components/pagination'
 import { formatDateTime } from '@/documents/format'
+import { formatAmount } from '@/lib/format'
 
 const PAGE_SIZE = 20
 const SYSTEM_APPROVER = 'system'
@@ -65,7 +66,7 @@ export function CounterpartyDocuments({ counterpartyId }: { counterpartyId: stri
                 <td className="px-3 py-2">{item.invoice_number ?? '—'}</td>
                 <td className="px-3 py-2 whitespace-nowrap">{item.issue_date ?? '—'}</td>
                 <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
-                  {item.gross_total ? `${item.gross_total} ${item.currency ?? ''}`.trim() : '—'}
+                  {formatAmount(item.gross_total, item.currency, i18n.language)}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap">
                   {formatDateTime(item.approved_at, i18n.language)}

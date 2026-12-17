@@ -3,7 +3,7 @@
 ## Current
 
 - Milestone: **M10 — Security hardening** (next; backlog below, from the prod E2E and security check of 2026-12-16)
-- Items 1–7, 9–11 merged (#29–#37), item 8 in this PR. Next: item 13 (UX), then 12 (zero-downtime deploys).
+- Items 1–11 merged (#29–#38), item 13 in this PR. Next: item 12 (zero-downtime deploys), the last item of M10 (checkpoint).
 - M7 done and deployed; DeepSeek key rotated 2026-12-16.
 
 ## Demo access (done)
@@ -113,7 +113,7 @@ Fix, in priority order (✔ = reproduced on prod):
 - [x] 10. `users.session_version` is carried in the JWT as `ver`; logout and `set-password` bump it, so every session of the user ends on all devices (decision: logout is always "everywhere", no per-device logout). Tokens without `ver` are rejected, so everyone signs in again once after deploy. Checked locally: after logout in one cookie jar, a second jar's cookie gets 401.
 - [x] 11. Google sign-in links a verified email only to a `demo` account; a staff email redirects to `/login?error=google_password` (UI: sign in with your password). Accounts linked earlier keep working (prod had none: checked 2026-12-17).
 - [ ] 12. Deploys are not zero-downtime (TLS EOF and 502 for a few seconds during `docker compose up`). Low priority.
-- [ ] 13. UX: dashboard subtitle mentions cost for demo users who do not see costs; a target with export jobs cannot be deleted, only disabled (fine, but say so in the UI); amounts in the review queue have no thousands separators.
+- [x] 13. UX: demo users get a dashboard subtitle without cost; export targets say up front (description and delete confirm) that a target with exports can only be disabled; review queue and counterparty history format amounts with `formatAmount` (moved to `lib/format.ts`).
 - Telegram flow on prod not yet checked by the user (link, intake, review notification, outcome, muted kinds).
 - Leftovers of the run on prod: demo A has 3 and demo B 4 test documents (quota used), the org has an auto-approved contract `00004.pdf` and a rejected test invoice `00081.pdf`, B has a disabled target "E2E-sheet B (disabled)" on the dev test spreadsheet (one row written there).
 

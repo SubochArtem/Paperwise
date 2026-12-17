@@ -18,14 +18,17 @@ export function DashboardPage({ days, onDays }: Props) {
   const { data, isPending, isError } = useGetAnalyticsSummary({ days, tz: timeZone })
   const summary = data?.status === 200 ? data.data : undefined
   // Documents also arrive by Telegram and email, so the cached quota may be behind.
-  const quota = useQuery({ ...currentUserQuery, staleTime: 0 }).data?.document_quota
+  const user = useQuery({ ...currentUserQuery, staleTime: 0 }).data
+  const quota = user?.document_quota
 
   return (
     <section className="flex max-w-6xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{t('nav.dashboard')}</h1>
-          <p className="text-muted-foreground">{t('pages.dashboard')}</p>
+          <p className="text-muted-foreground">
+            {t(user?.role === 'demo' ? 'pages.dashboardDemo' : 'pages.dashboard')}
+          </p>
         </div>
         <div role="group" aria-label={t('dashboard.periodLabel')} className="flex gap-2">
           {periods.map((value) => (

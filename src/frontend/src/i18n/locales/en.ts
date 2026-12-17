@@ -19,6 +19,7 @@ export const en = {
     counterparties: 'Supplier and customer registry.',
     exports: 'Download approved invoices and track their delivery to external systems.',
     dashboard: 'Volume, STP rate, cost and time per document.',
+    dashboardDemo: 'Volume, STP rate and time per document.',
     evals: 'Extraction quality runs and comparisons.',
     settings: 'Intake channels, export targets and thresholds.',
   },
@@ -643,7 +644,8 @@ export const en = {
     loading: 'Loading…',
     targets: {
       title: 'Export targets',
-      description: 'Every approved document is sent to each enabled target.',
+      description:
+        'Every approved document is sent to each enabled target. A target with exports can be disabled but not deleted.',
       demoDescription:
         'Your approved invoices are added to one Google Sheet owned by the Google account you signed in with. Share the spreadsheet with the account below as Editor.',
       add: 'Add target',
@@ -692,7 +694,8 @@ export const en = {
         disable: 'Disable',
         delete: 'Delete',
         deleting: 'Deleting…',
-        confirmDelete: 'Delete export target "{{name}}"?',
+        confirmDelete:
+          'Delete export target "{{name}}"? A target that already has exports cannot be deleted, only disabled.',
       },
       errors: {
         invalid: 'Check the URL: it must start with http:// or https://.',

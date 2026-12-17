@@ -3,7 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useListContracts } from '@/api/generated/contracts/contracts'
 import { Pagination } from '@/components/pagination'
-import { formatAmount, formatDate } from '@/contracts/format'
+import { formatDate } from '@/contracts/format'
+import { formatAmount } from '@/lib/format'
 import { ContractStateBadge } from '@/contracts/state-badge'
 
 const PAGE_SIZE = 25
