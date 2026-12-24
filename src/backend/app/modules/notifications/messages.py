@@ -36,6 +36,7 @@ class Texts:
     open_review: str
     open_exports: str
     open_contract: str
+    buy_documents: str
     statuses: dict[DocumentStatus, str]
 
 
@@ -98,6 +99,7 @@ EN = Texts(
     open_review="Open review",
     open_exports="Open failed exports",
     open_contract="Open contract",
+    buy_documents="Buy documents",
     statuses={
         _S.RECEIVED: "received",
         _S.EXTRACTING: "extracting data",
@@ -148,6 +150,7 @@ RU = Texts(
     open_review="Открыть проверку",
     open_exports="Открыть ошибки экспорта",
     open_contract="Открыть договор",
+    buy_documents="Купить документы",
     statuses={
         _S.RECEIVED: "получен",
         _S.EXTRACTING: "извлечение данных",

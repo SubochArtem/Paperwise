@@ -16,7 +16,13 @@ SETTINGS = Settings(app_env="test", app_base_url=BASE_URL, demo_document_quota=1
 
 
 async def receive(
-    session: AsyncSession, link: TelegramLink, data: bytes, filename: str, message_id: int = 1
+    session: AsyncSession,
+    link: TelegramLink,
+    data: bytes,
+    filename: str,
+    message_id: int = 1,
+    *,
+    settings: Settings = SETTINGS,
 ) -> str:
     return await receive_from_telegram(
         session,
@@ -25,7 +31,7 @@ async def receive(
         data,
         filename=filename,
         message_id=message_id,
-        settings=SETTINGS,
+        settings=settings,
     )
 
 
@@ -104,7 +110,12 @@ async def test_demo_users_file_is_theirs_and_counts_against_the_quota(
         text("SELECT documents_uploaded FROM identity.users WHERE id = :id"), {"id": user_id}
     )
     assert (owner, used) == (user_id, 1)
-    assert reply == "All 1 demo documents are used, so this file was not taken in."
+    refusal = "All 1 demo documents are used, so this file was not taken in."
+    assert reply == refusal
+
+    selling = SETTINGS.model_copy(update={"payment_provider": "fake"})
+    offer = await receive(session, link, PDF + uuid7().bytes, "third.pdf", settings=selling)
+    assert offer == f'{refusal}\n<a href="{BASE_URL}/billing">Buy documents</a>'
 
 
 async def test_deactivated_user_cannot_send_files(session: AsyncSession) -> None:

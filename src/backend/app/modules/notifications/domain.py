@@ -65,6 +65,10 @@ def document_url(base_url: str, document_id: UUID) -> str:
     return f"{base_url.rstrip('/')}/documents/{document_id}"
 
 
+def billing_url(base_url: str) -> str:
+    return f"{base_url.rstrip('/')}/billing"
+
+
 def review_url(base_url: str, review_task_id: UUID) -> str:
     return f"{base_url.rstrip('/')}/review/{review_task_id}"
 
