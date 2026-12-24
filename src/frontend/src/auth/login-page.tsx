@@ -63,7 +63,7 @@ export function LoginPage({
           aria-hidden
         />
         <span
-          className="absolute inset-0 -translate-x-2 -rotate-2 rounded-xl bg-attention"
+          className="absolute inset-0 -translate-x-2 -rotate-2 rounded-xl bg-attention dark:bg-chart-4"
           aria-hidden
         />
         <form
@@ -129,7 +129,7 @@ export function LoginPage({
           </Button>
         </form>
       </div>
-      <div className="flex items-center gap-1 [&_button]:hover:bg-sidebar-accent [&_button]:hover:text-white [&_button]:aria-expanded:bg-sidebar-accent [&_button]:aria-expanded:text-white">
+      <div className="flex items-center gap-1 [&_button]:hover:bg-sidebar-accent [&_button]:hover:text-sidebar-accent-foreground [&_button]:aria-expanded:bg-sidebar-accent [&_button]:aria-expanded:text-sidebar-accent-foreground">
         <ThemeToggle />
         <LanguageSwitcher />
       </div>

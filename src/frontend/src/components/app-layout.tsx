@@ -16,7 +16,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh">
       <aside className="sticky top-0 flex h-svh w-56 shrink-0 flex-col overflow-y-auto bg-sidebar text-sidebar-foreground">
-        <div className="flex items-center gap-2.5 px-5 pt-6 pb-5 text-xl font-bold tracking-tight text-white">
+        <div className="flex items-center gap-2.5 px-5 pt-6 pb-5 text-xl font-bold tracking-tight text-sidebar-accent-foreground">
           <BrandMark className="size-7" />
           {t('app.name')}
         </div>
@@ -26,7 +26,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               activeOptions={{ exact: to === '/' }}
-              className="nav-tab flex items-center gap-2.5 rounded-l-lg px-3 py-2 text-sm font-medium outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
+              className="nav-tab flex items-center gap-2.5 rounded-l-lg px-3 py-2 text-sm font-medium outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
             >
               <Icon className="size-4" />
               {t(`nav.${page}`)}
@@ -36,7 +36,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-col gap-3 p-4">
           <UserMenu />
           <ApiStatus />
-          <div className="-ml-2 flex items-center gap-1 [&_button]:hover:bg-sidebar-accent [&_button]:hover:text-white [&_button]:aria-expanded:bg-sidebar-accent [&_button]:aria-expanded:text-white">
+          <div className="-ml-2 flex items-center gap-1 [&_button]:hover:bg-sidebar-accent [&_button]:hover:text-sidebar-accent-foreground [&_button]:aria-expanded:bg-sidebar-accent [&_button]:aria-expanded:text-sidebar-accent-foreground">
             <ThemeToggle />
             <LanguageSwitcher />
           </div>

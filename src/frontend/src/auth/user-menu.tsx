@@ -31,7 +31,7 @@ export function UserMenu() {
       <Button
         variant="ghost"
         size="icon-xs"
-        className="hover:bg-sidebar-accent hover:text-white"
+        className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         aria-label={t('login.logout')}
         title={t('login.logout')}
         disabled={logout.isPending}

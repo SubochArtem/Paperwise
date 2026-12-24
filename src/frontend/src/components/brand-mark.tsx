@@ -11,10 +11,10 @@ export function BrandMark({ className }: { className?: string }) {
         height="22"
         rx="3"
         fill="#ffffff"
-        stroke="#2348c7"
+        stroke="#0b7480"
         strokeWidth="2"
       />
-      <path d="M7 13h4M7 18h8M7 23h8" stroke="#2348c7" strokeWidth="2" strokeLinecap="round" />
+      <path d="M7 13h4M7 18h8M7 23h8" stroke="#0b7480" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
 }

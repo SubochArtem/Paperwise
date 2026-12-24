@@ -212,7 +212,7 @@ function FormSet() {
       <span
         className={cn(
           sheet,
-          '-translate-x-2.5 -rotate-12 border-chart-4/50 bg-attention group-hover:-translate-x-4 group-hover:-rotate-[18deg] group-data-dragging:-translate-x-6 group-data-dragging:-rotate-[24deg]',
+          '-translate-x-2.5 -rotate-12 border-chart-4/50 bg-attention group-hover:-translate-x-4 group-hover:-rotate-[18deg] group-data-dragging:-translate-x-6 group-data-dragging:-rotate-[24deg] dark:bg-chart-4',
         )}
       />
       <span
