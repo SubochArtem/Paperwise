@@ -103,6 +103,7 @@ uv run arq app.worker.WorkerSettings  # run worker (outbox dispatch, event consu
 uv run python -m app.bot              # run Telegram bot (needs TELEGRAM_BOT_TOKEN)
 uv run python -m app.eval run ../evals/data/generated/synthetic  # LLM eval, stored in DB (--limit, --model, --label)
 uv run python -m app.eval list        # recent eval runs
+uv run python -m app.modules.billing.cli settle <order id>  # credit an order by hand
 uv run ruff format . && uv run ruff check .
 uv run mypy app tests migrations conftest.py
 uv run pytest                        # needs Docker (testcontainers Postgres)

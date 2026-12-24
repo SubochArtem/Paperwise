@@ -372,6 +372,7 @@ Implementation:
 - `ledger_entries` records every credit and charge; `balances` is their sum, kept for an atomic `UPDATE ... WHERE documents > 0`.
 - Payments go through the `PaymentProvider` port (value types in `shared/payments.py`): an order is committed first, then the invoice is created; the provider confirms with a signed webhook. The order row is locked and `paid` is the only final status, so repeated, concurrent or late webhooks credit once, and an underpaid or expired order is credited once the full amount arrives.
 - `PAYMENT_PROVIDER` unset disables purchases; `fake` (`infrastructure/fake_payments.py`) takes no money and is refused in production.
+- `nowpayments` (`infrastructure/nowpayments.py`): hosted invoice priced in USD, the payer picks the coin. The webhook (IPN) signature is HMAC-SHA512 over the body with sorted keys and numbers exactly as sent. `finished` counts as the full price from 99 % of the amount, `partially_paid` never does. Repeated and wrong-asset deposits (`parent_payment_id`) are logged as `payment_needs_manual_check` and not credited, and NOWPayments sends nothing about money that arrives after a payment expired; after checking the NOWPayments dashboard such an order is credited by hand with `python -m app.modules.billing.cli settle <order id>`. The sandbox (`NOWPAYMENTS_SANDBOX`) is refused in production.
 - Staff have no limit and cannot order (409); ordering needs a browser session, at most 10 orders per hour.
 
 ## Data ownership (demo isolation)
