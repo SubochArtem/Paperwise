@@ -120,6 +120,13 @@ Duplicates are detected at intake by the file's sha256: no new document is creat
 
 Files are stored content-addressed under `documents/<sha256[:2]>/<sha256>`; the type is detected from magic bytes (PDF, PNG, JPEG), not from the client's content type.
 
+### Deletion
+
+- `DELETE /api/documents/{id}` (anyone who can see the document) hard-deletes the row and its `status_history` and publishes `DocumentDeleted` in the same transaction; `409` while the document is `received` / `extracting` / `validating` (the pipeline still writes rows then). Approved and exported documents may be deleted; data already delivered to export targets stays there. The demo quota and the demo daily limit are not given back.
+- Each module purges its own rows on `DocumentDeleted` (`<module>.purge_document`): extractions, validation runs, review tasks and approvals, contract analyses / registry / reminders, export jobs, metrics. Validation runs of other invoices keep the id of a deleted contract they were checked against.
+- `documents.delete_file` removes the S3 object only if no other document (another owner's copy) has the same key; it and intake take a transaction advisory lock on the key, so a concurrent upload of the same file cannot lose its object.
+- Consumers that write rows after a document settles (export queue, contract registry, counterparty learning, metrics) and review approve/reject take `documents.public.lock_document` (`FOR KEY SHARE`): it returns None for a deleted document, so they skip, and it blocks a deletion until they commit, so the purge sees their rows. `change_status` ignores events of a deleted document.
+
 ## Events
 
 Published through the transactional outbox; consumers are idempotent (`processed_events`).
@@ -134,6 +141,7 @@ Published through the transactional outbox; consumers are idempotent (`processed
 | Event | Publisher | Consumers |
 |---|---|---|
 | `DocumentReceived` | documents | extraction |
+| `DocumentDeleted` (`file_key`) | documents | documents, extraction, validation, review, contracts, export, analytics |
 | `ExtractionStarted` | extraction | extraction, documents |
 | `ExtractionCompleted` (`doc_type`, `page_count`) | extraction | validation, contracts, documents |
 | `ExtractionFailed` | extraction | documents, notifications |
@@ -351,7 +359,7 @@ Implementation:
 - Google sign-in (authorization code flow): `GET /api/auth/google/login?redirect=` sets a short-lived `paperwise_oauth_state` cookie (`<state>:<path>`, `Path=/api/auth/google/callback`) and redirects to Google; the callback checks the state, exchanges the code and verifies the ID token (`GoogleSignIn` port, adapter `infrastructure/google_sign_in.py`, google-auth + httpx2), then sets the normal session cookie. Users are found by `google_sub`, else by a verified email (links only a `demo` account; a staff account with that email is refused with `/login?error=google_password`, so whoever controls the address at Google cannot take it over), else created with role `demo` and no password. Any other failure redirects to `/login?error=google`. `GET /api/auth/options` tells the UI whether Google is configured (`GOOGLE_CLIENT_ID/SECRET`); the redirect URI is `GOOGLE_REDIRECT_URI` or `APP_BASE_URL` + `/api/auth/google/callback`.
 - API keys: a user creates personal keys (`identity.api_keys`, at most 10) and calls the API with `Authorization: Bearer pw_<32 random bytes>`. `load_current_user` takes the Bearer key when present, else the session cookie, so every protected route accepts both; a key acts as its owner (role, quota, data scope). Only the SHA-256 hash and a short hint are stored; the key is returned once. `last_used_at` is written at most every 5 minutes. Actions that would outlive a key's revocation accept only the session cookie and answer `403 browser_session_required` to a key: key management (`/api/api-keys`, `SessionUserDep`), `POST /api/telegram/link-code`, creating/updating export targets and mailboxes (`identity.public.SessionCurrentUserDep`); revoking deletes the row. OpenAPI and Swagger UI are served at `/api/openapi.json` and `/api/docs` so they pass the reverse proxy; the frontend's guide lives at `/developers` (not `/api-*`: the dev proxy matches `/api` as a prefix). An upload authenticated with a key gets source `api` (`identity.public.ApiKeyRequestDep`); `GET /api/quota` reports the caller's document quota.
 - Demo quota: `users.documents_uploaded` is incremented by `identity.public.use_document_quota()` inside the upload transaction, only for new files (duplicates are free) and only for `demo` users (atomic `UPDATE ... WHERE documents_uploaded < limit`); at `DEMO_DOCUMENT_QUOTA` the upload gets 403. `/api/auth/me` and login return `document_quota` (null for unlimited users).
-- Demo daily limit (bounds LLM spend): new demo documents across all demo users per UTC day are capped by `DEMO_DAILY_DOCUMENT_LIMIT` (default 200, about $0.2/day); the upload slice counts `documents` with an owner since UTC midnight under a transaction advisory lock and answers 429. Staff uploads, duplicates and reruns are not counted (reruns are possible only after a failure). Staff see today's usage in the analytics summary (`demo_daily`: limit, used, remaining, `resets_at`; null for demo users) through `documents.public.demo_documents_accepted_today`, the same count the limit uses.
+- Demo daily limit (bounds LLM spend): new demo documents across all demo users per UTC day are capped by `DEMO_DAILY_DOCUMENT_LIMIT` (default 200, about $0.2/day); the upload slice keeps a per-day counter (`documents.demo_daily_intake`, so deleting a document does not free its place), checked and incremented under a transaction advisory lock, and answers 429. Staff uploads, duplicates and reruns are not counted (reruns are possible only after a failure). Staff see today's usage in the analytics summary (`demo_daily`: limit, used, remaining, `resets_at`; null for demo users) through `documents.public.demo_documents_accepted_today`, the same count the limit uses.
 
 ## Data ownership (demo isolation)
 

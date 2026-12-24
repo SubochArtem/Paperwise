@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import type { DocumentDetails, ExportJobOut, ExtractionOut, IssueOut } from '@/api/generated/model'
 import { issuesReport, makeDocument, makeInvoice, makeReview, REVIEW_ID, stubApi } from '@/test/api'
 import { renderApp } from '@/test/render'
@@ -71,17 +72,22 @@ interface StubOptions {
   review: boolean
   jobs: ExportJobOut[]
   found?: boolean
+  status?: DocumentDetails['status']
   extraction?: ExtractionOut
   issues?: { extractionId: string; issues: IssueOut[] }
 }
 
 function stub(options: StubOptions) {
-  stubApi((url) => {
+  return stubApi((url, init) => {
+    if (url.pathname === `/api/documents/${DOC_ID}` && init.method === 'DELETE') {
+      return new Response(null, { status: 204 })
+    }
     if (url.pathname === `/api/documents/${DOC_ID}`) {
       return options.found === false
         ? Response.json({ detail: 'Document not found' }, { status: 404 })
-        : Response.json(details())
+        : Response.json(details(options.status ? { status: options.status } : {}))
     }
+    if (url.pathname === '/api/documents') return Response.json({ items: [], total: 0 })
     if (url.pathname === `/api/documents/${DOC_ID}/review`) {
       return options.review
         ? Response.json(makeReview())
@@ -179,6 +185,41 @@ describe('Document page', () => {
 
     expect(await screen.findByText('LLM timed out')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Extracted data' })).not.toBeInTheDocument()
+  })
+
+  it('deletes an approved document after a confirmation that warns about exports', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const fetchMock = stub({ review: false, jobs: [], status: 'approved' })
+    const { router } = renderApp(`/documents/${DOC_ID}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }))
+
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('data sent to export targets'))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/documents')
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/documents/${DOC_ID}`,
+      expect.objectContaining({ method: 'DELETE' }),
+    )
+  })
+
+  it('keeps the document when the confirmation is cancelled', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const fetchMock = stub({ review: false, jobs: [], status: 'failed' })
+    renderApp(`/documents/${DOC_ID}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }))
+
+    const methods = fetchMock.mock.calls.map(([, init]) => init?.method ?? 'GET')
+    expect(methods).not.toContain('DELETE')
+  })
+
+  it('does not offer deletion while the document is processed', async () => {
+    stub({ review: false, jobs: [], status: 'extracting' })
+    renderApp(`/documents/${DOC_ID}`)
+
+    expect(await screen.findByRole('button', { name: 'Delete' })).toBeDisabled()
   })
 
   it('reports a missing document', async () => {

@@ -9,6 +9,7 @@ import { useGetDocumentReview } from '@/api/generated/review/review'
 import { Button } from '@/components/ui/button'
 import { DocumentExtraction, DocumentIssues } from '@/documents/document-data'
 import { docTypeLabel, formatDateTime, formatFileSize } from '@/documents/format'
+import { DeleteDocumentButton } from '@/documents/delete-document-button'
 import { RerunButton } from '@/documents/rerun-button'
 import { StatusBadge } from '@/documents/status-badge'
 import { JobStatusBadge } from '@/export/job-status-badge'
@@ -89,6 +90,11 @@ function DocumentView({ document }: { document: DocumentDetails }) {
                 {t('document.download')}
               </a>
             </Button>
+            <DeleteDocumentButton
+              documentId={document.id}
+              filename={document.filename}
+              status={document.status}
+            />
           </div>
         </header>
         <DocumentIssues document={document} />
