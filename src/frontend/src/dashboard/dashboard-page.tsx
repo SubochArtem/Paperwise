@@ -1,8 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGetAnalyticsSummary } from '@/api/generated/analytics/analytics'
 import type { AnalyticsSummary, DayVolume } from '@/api/generated/model'
-import { currentUserQuery } from '@/auth/session'
+import { useCurrentUser } from '@/auth/session'
+import { usePackages, useQuota } from '@/billing/quota'
 import { Button } from '@/components/ui/button'
 import { periods, type Period } from '@/dashboard/periods'
 import {
@@ -23,9 +25,9 @@ export function DashboardPage({ days, onDays }: Props) {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const { data, isPending, isError } = useGetAnalyticsSummary({ days, tz: timeZone })
   const summary = data?.status === 200 ? data.data : undefined
-  // Documents also arrive by Telegram and email, so the cached quota may be behind.
-  const user = useQuery({ ...currentUserQuery, staleTime: 0 }).data
-  const quota = user?.document_quota
+  const user = useCurrentUser()
+  const quota = useQuota()
+  const canBuy = usePackages().enabled
 
   return (
     <section className="flex max-w-6xl flex-col gap-6">
@@ -56,8 +58,19 @@ export function DashboardPage({ days, onDays }: Props) {
         <MeterTile
           title={t('dashboard.quota.title')}
           remaining={quota.remaining}
-          limit={quota.limit}
-          used={t('dashboard.quota.used', { used: quota.used, limit: quota.limit })}
+          limit={quota.limit + quota.purchased}
+          used={t(quota.purchased > 0 ? 'dashboard.quota.usedPurchased' : 'dashboard.quota.used', {
+            used: quota.used,
+            limit: quota.limit,
+            purchased: quota.purchased,
+          })}
+          hint={
+            canBuy ? (
+              <Link to="/billing" className="text-primary hover:underline">
+                {t('billing.buyMore')}
+              </Link>
+            ) : undefined
+          }
         />
       ) : null}
       {summary?.demo_daily ? (
@@ -162,7 +175,7 @@ interface MeterTileProps {
   remaining: number
   limit: number
   used: string
-  hint?: string
+  hint?: ReactNode
 }
 
 function MeterTile({ title, remaining, limit, used, hint }: MeterTileProps) {

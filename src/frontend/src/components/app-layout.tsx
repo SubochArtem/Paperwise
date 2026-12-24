@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCurrentUser } from '@/auth/session'
 import { UserMenu } from '@/auth/user-menu'
+import { usePackages } from '@/billing/quota'
 import { ApiStatus } from '@/components/api-status'
 import { BrandMark } from '@/components/brand-mark'
 import { LanguageSwitcher } from '@/components/language-switcher'
@@ -12,7 +13,10 @@ import { ThemeToggle } from '@/components/theme-toggle'
 export function AppLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const isDemo = useCurrentUser()?.role === 'demo'
-  const items = isDemo ? navItems.filter((item) => !item.staffOnly) : navItems
+  const canBuy = usePackages().enabled
+  const items = navItems.filter(
+    (item) => !(item.staffOnly && isDemo) && !(item.buyersOnly && !canBuy),
+  )
   return (
     <div className="flex min-h-svh">
       <aside className="sticky top-0 flex h-svh w-56 shrink-0 flex-col overflow-y-auto bg-sidebar text-sidebar-foreground">

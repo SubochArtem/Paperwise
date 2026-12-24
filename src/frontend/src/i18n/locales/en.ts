@@ -9,6 +9,7 @@ export const en = {
     exports: 'Exports',
     dashboard: 'Dashboard',
     evals: 'Evals',
+    billing: 'Billing',
     settings: 'Settings',
   },
   pages: {
@@ -21,6 +22,7 @@ export const en = {
     dashboard: 'Volume, STP rate, cost and time per document.',
     dashboardDemo: 'Volume, STP rate and time per document.',
     evals: 'Extraction quality runs and comparisons.',
+    billing: 'Buy documents and follow your orders.',
     settings: 'Intake channels, export targets and thresholds.',
   },
   apiStatus: {
@@ -66,7 +68,9 @@ export const en = {
     results: 'Uploads',
     openOriginal: 'Open the original',
     clear: 'Clear',
+    buy: 'Buy',
     quota: '{{remaining}} of {{limit}} demo documents left',
+    quotaPurchased: '{{remaining}} documents left, {{purchased}} of them purchased',
     quotaUsed: 'All {{limit}} demo documents are used.',
     state: {
       uploading: 'Uploading…',
@@ -74,7 +78,7 @@ export const en = {
       duplicate: 'Already uploaded',
       tooLarge: 'File is too large',
       unsupported: 'Only PDF, PNG and JPEG are supported',
-      quotaExceeded: 'Demo document limit reached',
+      quotaExceeded: 'No documents left',
       dailyLimit: 'The demo has reached its daily limit, try again tomorrow',
       failed: 'Upload failed',
     },
@@ -783,6 +787,51 @@ export const en = {
       },
     },
   },
+  billing: {
+    loading: 'Loading…',
+    unlimited: 'Your account has no document limit.',
+    buyMore: 'Buy documents',
+    balance: {
+      title: 'Documents left',
+      details: '{{free}} free and {{purchased}} purchased',
+    },
+    packages: {
+      title: 'Document packages',
+      description:
+        'One-time payment in cryptocurrency, no subscription. Purchased documents do not expire, and the daily demo limit does not apply to them.',
+      loadError: 'Could not load the packages.',
+      disabled: 'Purchases are not available yet.',
+      documents: '{{documents}} documents',
+      perDocument: '{{price}} per document',
+      buy: 'Buy',
+      buyLabel: 'Buy {{documents}} documents for {{price}}',
+      buying: 'Opening the payment page…',
+      tooMany: 'Too many orders. Try again in an hour.',
+      failed: 'Could not create the payment. Try again later.',
+    },
+    orders: {
+      title: 'Orders',
+      loadError: 'Could not load the orders.',
+      empty: 'No orders yet.',
+      pay: 'Pay',
+      underpaidHint:
+        'Received {{paid}} of {{price}}. Do not send the rest: contact the administrator with the order number {{id}}.',
+      columns: {
+        created: 'Created',
+        documents: 'Documents',
+        price: 'Price',
+        status: 'Status',
+        actions: 'Actions',
+      },
+      status: {
+        pending: 'Waiting for payment',
+        paid: 'Paid',
+        underpaid: 'Partly paid',
+        expired: 'Expired',
+        failed: 'Failed',
+      },
+    },
+  },
   dashboard: {
     periodLabel: 'Period',
     period: '{{count}} days',
@@ -797,6 +846,7 @@ export const en = {
     quota: {
       title: 'Documents left',
       used: '{{used}} of {{limit}} used',
+      usedPurchased: '{{used}} of {{limit}} free used, {{purchased}} purchased left',
     },
     tiles: {
       finished: 'Documents finished',

@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Building2,
   ClipboardCheck,
+  CreditCard,
   FileSignature,
   FileText,
   FlaskConical,
@@ -24,11 +25,14 @@ export interface NavItem {
     | '/exports'
     | '/dashboard'
     | '/evals'
+    | '/billing'
     | '/settings'
   page: PageKey
   icon: LucideIcon
   // Administration pages; the API answers 403 to demo users there.
   staffOnly?: boolean
+  // Shown to users with a document limit once purchases are configured.
+  buyersOnly?: boolean
 }
 
 export const navItems: readonly NavItem[] = [
@@ -40,6 +44,7 @@ export const navItems: readonly NavItem[] = [
   { to: '/exports', page: 'exports', icon: Send },
   { to: '/dashboard', page: 'dashboard', icon: LayoutDashboard },
   { to: '/evals', page: 'evals', icon: FlaskConical, staffOnly: true },
+  { to: '/billing', page: 'billing', icon: CreditCard, buyersOnly: true },
   { to: '/settings', page: 'settings', icon: Settings },
 ]
 

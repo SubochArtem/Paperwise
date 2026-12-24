@@ -11,6 +11,7 @@ export const ru: Translation = {
     exports: 'Выгрузки',
     dashboard: 'Дашборд',
     evals: 'Оценка качества',
+    billing: 'Оплата',
     settings: 'Настройки',
   },
   pages: {
@@ -23,6 +24,7 @@ export const ru: Translation = {
     dashboard: 'Объём, доля автообработки, стоимость и время на документ.',
     dashboardDemo: 'Объём, доля автообработки и время на документ.',
     evals: 'Прогоны оценки качества извлечения и их сравнение.',
+    billing: 'Покупка документов и история заказов.',
     settings: 'Каналы поступления, выгрузка и пороги автоодобрения.',
   },
   apiStatus: {
@@ -67,7 +69,9 @@ export const ru: Translation = {
     results: 'Загрузки',
     openOriginal: 'Открыть оригинал',
     clear: 'Очистить',
+    buy: 'Купить',
     quota: 'Осталось демо-документов: {{remaining}} из {{limit}}',
+    quotaPurchased: 'Осталось документов: {{remaining}}, из них купленных: {{purchased}}',
     quotaUsed: 'Все {{limit}} демо-документов использованы.',
     state: {
       uploading: 'Загрузка…',
@@ -75,7 +79,7 @@ export const ru: Translation = {
       duplicate: 'Уже загружен',
       tooLarge: 'Файл слишком большой',
       unsupported: 'Поддерживаются только PDF, PNG и JPEG',
-      quotaExceeded: 'Лимит демо-документов исчерпан',
+      quotaExceeded: 'Документы закончились',
       dailyLimit: 'Дневной лимит демо исчерпан, попробуйте завтра',
       failed: 'Ошибка загрузки',
     },
@@ -802,6 +806,51 @@ export const ru: Translation = {
       },
     },
   },
+  billing: {
+    loading: 'Загрузка…',
+    unlimited: 'У вашего аккаунта нет лимита документов.',
+    buyMore: 'Купить документы',
+    balance: {
+      title: 'Осталось документов',
+      details: 'бесплатных: {{free}}, купленных: {{purchased}}',
+    },
+    packages: {
+      title: 'Пакеты документов',
+      description:
+        'Разовая оплата в криптовалюте, без подписки. Купленные документы не сгорают, и дневной лимит демо на них не действует.',
+      loadError: 'Не удалось загрузить пакеты.',
+      disabled: 'Покупка пока недоступна.',
+      documents: '{{documents}} документов',
+      perDocument: '{{price}} за документ',
+      buy: 'Купить',
+      buyLabel: 'Купить {{documents}} документов за {{price}}',
+      buying: 'Открываем страницу оплаты…',
+      tooMany: 'Слишком много заказов. Попробуйте через час.',
+      failed: 'Не удалось создать платёж. Попробуйте позже.',
+    },
+    orders: {
+      title: 'Заказы',
+      loadError: 'Не удалось загрузить заказы.',
+      empty: 'Заказов пока нет.',
+      pay: 'Оплатить',
+      underpaidHint:
+        'Получено {{paid}} из {{price}}. Не отправляйте остаток: напишите администратору и укажите номер заказа {{id}}.',
+      columns: {
+        created: 'Создан',
+        documents: 'Документы',
+        price: 'Цена',
+        status: 'Статус',
+        actions: 'Действия',
+      },
+      status: {
+        pending: 'Ожидает оплаты',
+        paid: 'Оплачен',
+        underpaid: 'Оплачен частично',
+        expired: 'Истёк',
+        failed: 'Ошибка',
+      },
+    },
+  },
   dashboard: {
     periodLabel: 'Период',
     period: '{{count}} дн.',
@@ -816,6 +865,8 @@ export const ru: Translation = {
     quota: {
       title: 'Осталось документов',
       used: 'использовано {{used}} из {{limit}}',
+      usedPurchased:
+        'использовано {{used}} из {{limit}} бесплатных, осталось купленных: {{purchased}}',
     },
     tiles: {
       finished: 'Обработано документов',
