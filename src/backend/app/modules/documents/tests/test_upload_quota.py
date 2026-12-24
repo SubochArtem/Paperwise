@@ -90,3 +90,44 @@ async def test_staff_uploads_ignore_the_demo_daily_limit(
     settings.demo_daily_document_limit = 0
 
     assert await upload(client, PDF) == 201
+
+
+async def purchase(session: AsyncSession, user: CurrentUser, count: int) -> None:
+    await session.execute(
+        text("INSERT INTO billing.balances (user_id, documents) VALUES (:id, :count)"),
+        {"id": user.id, "count": count},
+    )
+
+
+async def charged_documents(session: AsyncSession) -> list[str]:
+    rows = await session.scalars(text("SELECT document_id FROM billing.ledger_entries"))
+    return [str(row) for row in rows]
+
+
+async def test_purchased_documents_are_spent_after_the_free_ones(
+    client: AsyncClient, session: AsyncSession, current: CurrentUser
+) -> None:
+    await purchase(session, current, 1)
+
+    assert await upload(client, PDF) == 201
+    assert await charged_documents(session) == []
+    response = await client.post("/api/documents", files={"file": ("b.pdf", PDF + b"2")})
+    assert response.status_code == 201
+    assert await charged_documents(session) == [response.json()["id"]]
+    assert await upload(client, PDF + b"2") == 200
+    assert await upload(client, PDF + b"3") == 403
+
+    assert await used(session, current) == LIMIT
+    # Purchased documents do not take places of the shared daily limit.
+    assert await session.scalar(select(DemoDailyIntake.accepted)) == 1
+
+
+async def test_purchased_documents_are_not_stopped_by_the_daily_limit(
+    client: AsyncClient, session: AsyncSession, settings: Settings, current: CurrentUser
+) -> None:
+    settings.demo_daily_document_limit = 0
+    await purchase(session, current, 1)
+
+    assert await upload(client, PDF) == 201
+    assert await used(session, current) == LIMIT - 1
+    assert await upload(client, PDF + b"2") == 429

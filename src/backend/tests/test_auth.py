@@ -15,6 +15,8 @@ PUBLIC = {
     ("POST", "/api/auth/logout"),
     ("GET", "/api/auth/options"),
     ("GET", "/api/auth/google/login"),
+    # Authenticated by the payment provider's signature.
+    ("POST", "/api/billing/webhook"),
 }
 # Excluded from OpenAPI, so not discovered from the schema.
 HIDDEN = {("GET", "/api/documents/stream")}
@@ -53,3 +55,13 @@ def test_production_requires_auth_secret() -> None:
         secrets_encryption_key=Fernet.generate_key().decode(),
     )
     assert settings.auth_secret == "k" * 32
+
+
+def test_production_refuses_fake_payments() -> None:
+    with pytest.raises(ValueError, match="PAYMENT_PROVIDER"):
+        Settings(
+            app_env="production",
+            auth_secret_key="k" * 32,
+            secrets_encryption_key=Fernet.generate_key().decode(),
+            payment_provider="fake",
+        )

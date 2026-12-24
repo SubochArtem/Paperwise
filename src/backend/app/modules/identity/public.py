@@ -15,7 +15,7 @@ from app.modules.identity.dependencies import (
 )
 from app.modules.identity.domain import Role, has_document_quota
 from app.modules.identity.models import User
-from app.modules.identity.schemas import CurrentUser
+from app.modules.identity.schemas import CurrentUser, DocumentQuota
 
 __all__ = [
     "BROWSER_ONLY",
@@ -23,12 +23,14 @@ __all__ = [
     "ApiKeyRequestDep",
     "CurrentUser",
     "CurrentUserDep",
+    "DocumentQuota",
     "DocumentQuotaExceededError",
     "Role",
     "SessionCurrentUserDep",
     "active_staff_ids",
     "active_user_ids",
     "current_user",
+    "free_document_quota",
     "get_active_user",
     "owner_scope",
     "require_staff",
@@ -70,6 +72,15 @@ async def active_staff_ids(session: AsyncSession, ids: Collection[UUID]) -> set[
         select(User.id).where(User.id.in_(ids), User.is_active, User.role != Role.DEMO)
     )
     return set(found)
+
+
+async def free_document_quota(
+    session: AsyncSession, user: CurrentUser, limit: int
+) -> DocumentQuota | None:
+    """The free allowance of a limited user; None for users without a limit."""
+    if not has_document_quota(user.role):
+        return None
+    return DocumentQuota.build(await session.get_one(User, user.id), limit)
 
 
 async def use_document_quota(session: AsyncSession, user: CurrentUser, limit: int) -> None:

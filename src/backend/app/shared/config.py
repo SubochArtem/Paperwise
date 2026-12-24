@@ -73,6 +73,8 @@ class Settings(BaseSettings):
     demo_document_quota: int = 20
     # New demo documents accepted per UTC day across all demo users: bounds daily LLM spend.
     demo_daily_document_limit: int = 200
+    # Sells document packages; unset disables purchases. "fake" takes no money: development only.
+    payment_provider: Literal["fake"] | None = None
     # Password login throttling: attempts per client IP and failed attempts per email are counted
     # in a fixed window; over either limit the login gets 429 before the password is checked.
     login_window_seconds: int = 15 * 60
@@ -97,6 +99,7 @@ class Settings(BaseSettings):
         "google_redirect_uri",
         "telegram_bot_token",
         "telegram_bot_username",
+        "payment_provider",
         mode="before",
     )
     @classmethod
@@ -113,6 +116,12 @@ class Settings(BaseSettings):
         key = self.auth_secret_key.get_secret_value() if self.auth_secret_key else ""
         if self.app_env == "production" and len(key) < MIN_AUTH_SECRET_LENGTH:
             raise ValueError(f"AUTH_SECRET_KEY must be at least {MIN_AUTH_SECRET_LENGTH} chars")
+        return self
+
+    @model_validator(mode="after")
+    def _forbid_fake_payments_in_production(self) -> Settings:
+        if self.app_env == "production" and self.payment_provider == "fake":
+            raise ValueError("PAYMENT_PROVIDER=fake is not allowed in production")
         return self
 
     @model_validator(mode="after")

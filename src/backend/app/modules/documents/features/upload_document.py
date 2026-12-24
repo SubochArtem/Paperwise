@@ -2,7 +2,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
 from typing import Annotated
-from uuid import UUID
+from uuid import UUID, uuid7
 
 import structlog
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.billing.public import spend_purchased_document
 from app.modules.documents import domain
 from app.modules.documents.dependencies import FileStorageDep
 from app.modules.documents.domain import DocumentSource, DocumentStatus
@@ -59,11 +60,12 @@ async def receive_document(
     source: DocumentSource,
     source_ref: str | None = None,
     owner_id: UUID | None = None,
-    before_store: Callable[[], Awaitable[None]] | None = None,
+    before_store: Callable[[UUID], Awaitable[None]] | None = None,
 ) -> IntakeResult:
     """Stores a new document, or returns the existing one if the same file was received before.
 
-    `before_store` runs in the same transaction only for a new file (e.g. to count a quota).
+    `before_store` gets the new document's id and runs in the same transaction, only for a new
+    file (e.g. to count a quota).
     """
     if not data:
         raise EmptyFileError
@@ -75,8 +77,9 @@ async def receive_document(
     existing = await _find_by_hash(session, owner_id, sha256)
     if existing is not None:
         return IntakeResult(existing, duplicate=True)
+    document_id = uuid7()
     if before_store is not None:
-        await before_store()
+        await before_store(document_id)
 
     # Keys are content-addressed, so a retry or a concurrent duplicate rewrites the same object.
     key = domain.file_key(sha256)
@@ -84,6 +87,7 @@ async def receive_document(
     await storage.put(key, data, mime_type)
 
     document = Document(
+        id=document_id,
         owner_id=owner_id,
         file_key=key,
         file_hash=sha256,
@@ -186,14 +190,22 @@ async def receive_user_document(
 ) -> IntakeResult:
     """Takes in a file on behalf of a user: owned by them and counted against the demo limits.
 
-    Raises DocumentQuotaExceededError or DemoDailyLimitError for a new file over the limits.
+    Over the limits a new file is charged to the user's purchased documents; with none left,
+    raises DocumentQuotaExceededError or DemoDailyLimitError.
     """
     owner_id = owner_scope(user)
 
-    async def count_quota() -> None:
-        if owner_id is not None:
-            await _count_demo_daily_intake(session, settings.demo_daily_document_limit)
-        await use_document_quota(session, user, settings.demo_document_quota)
+    async def count_quota(document_id: UUID) -> None:
+        if owner_id is None:
+            return
+        try:
+            # The savepoint undoes the daily count when the user's own quota is used up.
+            async with session.begin_nested():
+                await _count_demo_daily_intake(session, settings.demo_daily_document_limit)
+                await use_document_quota(session, user, settings.demo_document_quota)
+        except DocumentQuotaExceededError, DemoDailyLimitError:
+            if not await spend_purchased_document(session, owner_id, document_id):
+                raise
 
     return await receive_document(
         session,
@@ -219,7 +231,7 @@ class UploadDocumentResponse(DocumentSummary):
             "model": UploadDocumentResponse,
             "description": "The same file was uploaded before; the existing document is returned",
         },
-        status.HTTP_403_FORBIDDEN: {"description": "Demo document quota is used up"},
+        status.HTTP_403_FORBIDDEN: {"description": "Free and purchased documents are used up"},
         status.HTTP_413_CONTENT_TOO_LARGE: {"description": "File is too large"},
         status.HTTP_429_TOO_MANY_REQUESTS: {"description": "Demo daily limit is reached"},
         status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: {"description": "Not a PDF, PNG or JPEG"},
