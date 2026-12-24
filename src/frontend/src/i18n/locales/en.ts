@@ -816,8 +816,9 @@ export const en = {
       loadError: 'Could not load the orders.',
       empty: 'No orders yet.',
       pay: 'Pay',
+      support: 'Questions about a payment? Write to',
       underpaidHint:
-        'Received {{paid}} of {{price}}. Do not send the rest: contact the administrator with the order number {{id}}.',
+        'Received {{paid}} of {{price}}. Do not send the rest: write to us with the order number {{id}}.',
       columns: {
         created: 'Created',
         documents: 'Documents',

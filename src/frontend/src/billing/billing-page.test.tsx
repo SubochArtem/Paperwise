@@ -70,6 +70,10 @@ describe('billing page', () => {
 
     expect(await screen.findByRole('link', { name: 'Pay' })).toHaveAttribute('href', PAY_URL)
     expect(screen.getByText('Paid')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'help@example.com' })).toHaveAttribute(
+      'href',
+      'mailto:help@example.com',
+    )
     expect(screen.getByText(/Received \$15\.00 of \$20\.00.*d3/)).toBeInTheDocument()
   })
 
