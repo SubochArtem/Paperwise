@@ -445,7 +445,112 @@ export function useGetDocument<TData = Awaited<ReturnType<typeof getDocument>>, 
 
 
 
-export type getDocumentFileResponse200ApplicationPdf = {
+export type deleteDocumentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type deleteDocumentResponse401 = {
+  data: void
+  status: 401
+}
+
+export type deleteDocumentResponse404 = {
+  data: void
+  status: 404
+}
+
+export type deleteDocumentResponse409 = {
+  data: void
+  status: 409
+}
+
+export type deleteDocumentResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type deleteDocumentResponseSuccess = (deleteDocumentResponse204) & {
+  headers: Headers;
+};
+export type deleteDocumentResponseError = (deleteDocumentResponse401 | deleteDocumentResponse404 | deleteDocumentResponse409 | deleteDocumentResponse422) & {
+  headers: Headers;
+};
+
+export type deleteDocumentResponse = (deleteDocumentResponseSuccess | deleteDocumentResponseError)
+
+export const getDeleteDocumentUrl = (documentId: string,) => {
+
+
+
+
+  return `/api/documents/${documentId}`
+}
+
+/**
+ * @summary Delete Document
+ */
+export const deleteDocument = async (documentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteDocumentResponse> => {
+
+  return apiFetch<deleteDocumentResponse>(getDeleteDocumentUrl(documentId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteDocumentMutationKey = () => ['deleteDocument'] as const;
+
+export const getDeleteDocumentMutationOptions = <TError = void | HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDocument>>, TError,DeleteDocumentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteDocument>>, TError,DeleteDocumentMutationVariables, TContext> => {
+
+const mutationKey = getDeleteDocumentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteDocument>>, DeleteDocumentMutationVariables> = (props) => {
+          const {documentId} = props ?? {};
+
+          return  deleteDocument(documentId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDocument>>>
+
+    export type DeleteDocumentMutationError = void | HTTPValidationError
+    export type DeleteDocumentMutationVariables = {documentId: string}
+
+    /** @summary Delete Document */
+export const useDeleteDocument = <TError = void | HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDocument>>, TError,DeleteDocumentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteDocument>>,
+        TError,
+        DeleteDocumentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteDocumentMutationOptions(options), queryClient);
+    }
+    export type getDocumentFileResponse200ApplicationPdf = {
   data: Blob
   status: 200
 }

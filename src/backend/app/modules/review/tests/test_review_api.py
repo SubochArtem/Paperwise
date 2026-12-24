@@ -277,6 +277,23 @@ async def test_reject_requires_reason(client: AsyncClient, session: AsyncSession
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("action", ["approve", "reject"])
+async def test_review_of_a_deleted_document_is_not_found(
+    client: AsyncClient, session: AsyncSession, action: str
+) -> None:
+    task = await pending_review(session)
+    await session.execute(
+        text("DELETE FROM documents.documents WHERE id = :id"), {"id": task.document_id}
+    )
+    body = {"approve": {"invoice": INVOICE}, "reject": {"reason": "No"}}[action]
+
+    response = await client.post(f"/api/reviews/{task.id}/{action}", json=body)
+
+    assert response.status_code == 404
+    assert await published(session, DocumentApproved) == []
+    assert await published(session, DocumentRejected) == []
+
+
 @pytest.mark.parametrize("first", ["approve", "reject"])
 @pytest.mark.parametrize("second", ["approve", "reject"])
 async def test_completed_review_cannot_be_completed_again(

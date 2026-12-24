@@ -8,6 +8,8 @@ class FileStorage(Protocol):
 
     async def get(self, key: str) -> bytes: ...
 
+    async def delete(self, key: str) -> None: ...
+
 
 class MailboxClient(Protocol):
     async def fetch_new(

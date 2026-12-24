@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.contracts.models import RegisteredContract
 from app.modules.counterparties import public as counterparties
+from app.modules.documents import public as documents
 from app.modules.review import public as review
 from app.modules.review.events import DocumentApproved
 
@@ -12,6 +13,9 @@ logger = structlog.get_logger(__name__)
 
 async def register_contract(session: AsyncSession, event: DocumentApproved) -> None:
     if not event.is_contract:
+        return
+    if await documents.lock_document(session, event.document_id) is None:
+        logger.info("contract_registration_skipped_deleted", document_id=str(event.document_id))
         return
     approved = await review.get_approved_contract(session, event.document_id)
     if approved is None:

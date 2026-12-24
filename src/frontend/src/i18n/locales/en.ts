@@ -153,6 +153,16 @@ export const en = {
     history: 'Status history',
     exports: 'Exports',
     allExports: 'All exports',
+    delete: {
+      action: 'Delete',
+      deleting: 'Deleting…',
+      confirm:
+        'Delete “{{name}}”? The file, extracted data, review and export history are removed for good.',
+      decidedWarning: 'The document is already approved: data sent to export targets stays there.',
+      quotaWarning: 'The document still counts against your demo quota.',
+      processing: 'The document is still being processed; try again when it is done.',
+      failed: 'Could not delete the document.',
+    },
     issues: 'Validation issues',
     extracted: 'Extracted data',
     extraction: {

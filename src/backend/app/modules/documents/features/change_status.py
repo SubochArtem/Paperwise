@@ -19,7 +19,8 @@ async def change_status(
     *,
     reason: str | None = None,
 ) -> bool:
-    """Applies a transition for an event consumer; returns False if the event is stale or repeated.
+    """Applies a transition for an event consumer; returns False if the event is stale or repeated,
+    or the document was deleted.
 
     Does not commit: the consumer's transaction also records the processed event.
     """
@@ -28,7 +29,11 @@ async def change_status(
         select(Document).where(Document.id == document_id).with_for_update()
     )
     if document is None:
-        raise LookupError(f"Document {document_id} not found")
+        # Deleted while its events were still in flight.
+        logger.info(
+            "status_change_skipped_deleted", document_id=str(document_id), to_status=to_status
+        )
+        return False
 
     from_status = DocumentStatus(document.status)
     if not domain.can_transition(from_status, to_status):

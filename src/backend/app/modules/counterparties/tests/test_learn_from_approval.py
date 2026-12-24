@@ -128,11 +128,12 @@ async def test_supplier_without_name_is_not_registered(
     assert await registry(session) == []
 
 
-async def test_missing_approval_fails(session: AsyncSession) -> None:
+async def test_deleted_document_is_skipped(session: AsyncSession) -> None:
     event = DocumentApproved(document_id=uuid7(), extraction_id=uuid7(), approved_by="u1")
 
-    with pytest.raises(LookupError):
-        await learn_from_approval(session, event)
+    await learn_from_approval(session, event)
+
+    assert await registry(session) == []
 
 
 async def test_demo_approvals_teach_only_the_owner_registry(session: AsyncSession) -> None:

@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator, Iterator
 
 import pytest
+from botocore.exceptions import ClientError
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import HttpWaitStrategy
 
@@ -32,6 +33,16 @@ async def test_put_and_get_roundtrip(storage: S3FileStorage) -> None:
     await storage.put("documents/ab/abc", b"%PDF-1.7", "application/pdf")
 
     assert await storage.get("documents/ab/abc") == b"%PDF-1.7"
+
+
+async def test_delete_removes_object_and_ignores_missing(storage: S3FileStorage) -> None:
+    await storage.put("documents/cd/cde", b"%PDF-1.7", "application/pdf")
+
+    await storage.delete("documents/cd/cde")
+    await storage.delete("documents/cd/cde")
+
+    with pytest.raises(ClientError):
+        await storage.get("documents/cd/cde")
 
 
 async def test_ensure_bucket_is_idempotent(storage: S3FileStorage) -> None:

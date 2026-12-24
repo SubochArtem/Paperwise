@@ -9,11 +9,12 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.modules.contracts.events import ContractAnalyzed
-from app.modules.documents.events import DocumentReceived
+from app.modules.documents.events import DocumentDeleted, DocumentReceived
+from app.modules.documents.tests.fakes import InMemoryFileStorage
 from app.modules.export.events import ExportCompleted, ExportFailed, ExportRequested
 from app.modules.export.tests.fakes import FakeWebhookClient
 from app.modules.extraction.events import ExtractionCompleted, ExtractionFailed, ExtractionStarted
-from app.modules.extraction.tests.fakes import FakeLLMProvider, InMemoryFileStorage
+from app.modules.extraction.tests.fakes import FakeLLMProvider
 from app.modules.review.events import DocumentApproved, DocumentRejected, ReviewRequired
 from app.modules.validation.events import ValidationCompleted
 from app.shared.config import Settings
@@ -176,6 +177,15 @@ def test_registry_wires_pipeline() -> None:
     assert consumers(ExportRequested) == {"export.run_export"}
     assert consumers(ExportCompleted) == {"documents.on_export_completed"}
     assert consumers(ExportFailed) == {"notifications.on_export_failed"}
+    assert consumers(DocumentDeleted) == {
+        "documents.delete_file",
+        "extraction.purge_document",
+        "validation.purge_document",
+        "review.purge_document",
+        "contracts.purge_document",
+        "export.purge_document",
+        "analytics.purge_document",
+    }
     assert registry.get("export.run_export").on_give_up is not None
 
 

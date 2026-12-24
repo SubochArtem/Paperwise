@@ -74,6 +74,15 @@ async def test_queue_creates_a_job_per_enabled_target(session: AsyncSession) -> 
     assert {m.job_id for m in messages} == {job.id for job in jobs}
 
 
+async def test_queue_skips_a_deleted_document(session: AsyncSession) -> None:
+    await add_target(session, name="A")
+    document_id = uuid7()
+
+    await queue_exports(session, approved(document_id))
+
+    assert await jobs_of(session, document_id) == []
+
+
 async def test_queue_without_targets_does_nothing(session: AsyncSession) -> None:
     document_id = await insert_document(session)
 

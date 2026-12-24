@@ -178,14 +178,13 @@ async def test_demo_users_do_not_see_costs(
 async def test_staff_see_the_shared_demo_daily_limit(
     client: AsyncClient, session: AsyncSession
 ) -> None:
-    await insert_document(session, owner_id=uuid7())
-    await insert_document(session, owner_id=uuid7())
-    await insert_document(session)
+    # analytics may not import documents models, so the counts are inserted with raw SQL.
     await session.execute(
         text(
-            "UPDATE documents.documents SET created_at = now() - interval '2 days' WHERE id = :id"
-        ),
-        {"id": await insert_document(session, owner_id=uuid7())},
+            "INSERT INTO documents.demo_daily_intake (day, accepted) VALUES"
+            " ((now() AT TIME ZONE 'UTC')::date, 2),"
+            " ((now() AT TIME ZONE 'UTC')::date - 2, 7)"
+        )
     )
 
     response = await client.get("/api/analytics/summary", params={"days": 1})

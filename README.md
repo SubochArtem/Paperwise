@@ -31,6 +31,8 @@ Staff sign in with a password. Anyone can try the demo with Google. Demo users g
 
 Drop PDF, PNG or JPEG files, or paste them with Ctrl+V. Statuses update live (server-sent events). A file uploaded twice is recognized by its hash and does not create a second document. The documents list can be searched by file name and filtered by status, source, document type, counterparty and receipt date; the filters live in the URL, so a filtered view can be bookmarked or shared.
 
+A document can be deleted from its page once processing is over: the file, the extracted data, the review and the export history go with it. Data already sent to export targets stays there, and deleting does not give back demo quota.
+
 ![Documents](docs/screenshots/en/02-documents.png)
 
 The document page shows the file, its metadata, validation issues, the full status history, the export jobs, and the latest extraction: prompt, model, tokens, cost and the extracted fields with problem fields highlighted.

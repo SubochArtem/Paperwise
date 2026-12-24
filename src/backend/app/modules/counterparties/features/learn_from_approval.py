@@ -25,12 +25,13 @@ async def learn_from_approval(session: AsyncSession, event: DocumentApproved) ->
     # A contract's supplier may be the organization itself, which is not a counterparty.
     if event.is_contract:
         return
+    document = await documents.lock_document(session, event.document_id)
+    if document is None:
+        logger.info("counterparty_learning_skipped_deleted", document_id=str(event.document_id))
+        return
     approved = await review.get_approved_document(session, event.document_id)
     if approved is None:
         raise LookupError(f"Approved document {event.document_id} not found")
-    document = await documents.get_document(session, event.document_id)
-    if document is None:
-        raise LookupError(f"Document {event.document_id} not found")
     owner_id = document.owner_id
     supplier = approved.invoice.supplier
     name = " ".join(supplier.name.split()) if supplier.name else None
