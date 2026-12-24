@@ -4,7 +4,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.modules.billing.dependencies import PaymentProviderDep
-from app.modules.billing.domain import PACKAGES
+from app.modules.billing.domain import available_packages
+from app.shared.config import SettingsDep
 
 router = APIRouter(tags=["billing"])
 
@@ -22,10 +23,11 @@ class PackageList(BaseModel):
 
 
 @router.get("/billing/packages")
-async def list_packages(provider: PaymentProviderDep) -> PackageList:
+async def list_packages(provider: PaymentProviderDep, settings: SettingsDep) -> PackageList:
     return PackageList(
         items=[
-            PackageOut(code=p.code, price_usd=p.price_usd, documents=p.documents) for p in PACKAGES
+            PackageOut(code=p.code, price_usd=p.price_usd, documents=p.documents)
+            for p in available_packages(with_test=settings.billing_test_package)
         ],
         purchases_enabled=provider is not None,
     )
