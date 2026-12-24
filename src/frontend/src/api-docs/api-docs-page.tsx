@@ -94,7 +94,7 @@ export function ApiDocsPage() {
   return (
     <article className="flex max-w-4xl flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t('apiDocs.title')}</h1>
+        <h1 className="text-3xl font-bold">{t('apiDocs.title')}</h1>
         <p className="text-muted-foreground">{t('apiDocs.intro')}</p>
         <p className="text-sm">
           <a className="underline" href="/api/docs" target="_blank" rel="noreferrer">
@@ -144,7 +144,7 @@ export function ApiDocsPage() {
         {groups.map((group) => (
           <div key={group.key} className="flex flex-col gap-2">
             <h3 className="font-medium">{t(`apiDocs.groups.${group.key}`)}</h3>
-            <div className="overflow-hidden rounded-lg border">
+            <div className="overflow-hidden rounded-xl border bg-card">
               <table className="w-full table-fixed text-sm">
                 <tbody className="divide-y">
                   {group.endpoints.map((endpoint) => (
@@ -153,8 +153,8 @@ export function ApiDocsPage() {
                         <span
                           className={
                             endpoint.method === 'GET'
-                              ? 'font-mono text-xs font-semibold text-sky-700 dark:text-sky-400'
-                              : 'font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400'
+                              ? 'font-mono text-xs font-semibold text-info-foreground'
+                              : 'font-mono text-xs font-semibold text-success-foreground'
                           }
                         >
                           {endpoint.method}
@@ -189,7 +189,7 @@ export function ApiDocsPage() {
 
       <Section title={t('apiDocs.errorsTitle')}>
         <p className="text-sm">{t('apiDocs.errorsText')}</p>
-        <div className="overflow-hidden rounded-lg border">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <table className="w-full text-sm">
             <tbody className="divide-y">
               {errors.map((error) => (

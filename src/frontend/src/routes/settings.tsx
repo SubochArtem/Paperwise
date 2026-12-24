@@ -18,7 +18,7 @@ function SettingsPage() {
   return (
     <section className="flex max-w-4xl flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('nav.settings')}</h1>
+        <h1 className="text-3xl font-bold">{t('nav.settings')}</h1>
         <p className="text-muted-foreground">{t('pages.settings')}</p>
       </header>
       {isDemo ? null : <ExtractionSettings />}

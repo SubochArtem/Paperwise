@@ -87,7 +87,7 @@ function Details({ run }: { run: EvalRunDetail }) {
     <>
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{run.label ?? run.model}</h1>
+          <h1 className="text-3xl font-bold">{run.label ?? run.model}</h1>
           <RunStatusBadge status={run.status} />
         </div>
         <p className="text-sm text-muted-foreground">
@@ -101,7 +101,7 @@ function Details({ run }: { run: EvalRunDetail }) {
         <>
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {tiles.map((tile) => (
-              <div key={tile.key} className="flex flex-col gap-1 rounded-lg border p-4">
+              <div key={tile.key} className="flex flex-col gap-1 rounded-xl border bg-card p-4">
                 <dt className="text-sm text-muted-foreground">{t(`evals.metric.${tile.key}`)}</dt>
                 <dd className="text-2xl font-semibold tabular-nums">{tile.value}</dd>
                 {tile.hint ? <dd className="text-xs text-muted-foreground">{tile.hint}</dd> : null}
@@ -141,7 +141,7 @@ function Variants({ by }: { by: Record<string, GroupMetrics> }) {
   const { t, i18n } = useTranslation()
   const rows = Object.entries(by)
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <h2 className="font-medium">{t('evals.variants.title')}</h2>
       <table className="w-full text-sm">
         <thead className="text-left text-muted-foreground">
@@ -187,7 +187,7 @@ function Counts({ title, empty, counts, rules = false }: CountsProps) {
   const rows = Object.entries(counts).sort((a, b) => b[1] - a[1])
   const peak = Math.max(1, ...rows.map(([, count]) => count))
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <h2 className="font-medium">{title}</h2>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
@@ -203,7 +203,7 @@ function Counts({ title, empty, counts, rules = false }: CountsProps) {
               <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
               <div className="col-span-2 h-1.5 rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-amber-500"
+                  className="h-full rounded-full bg-chart-4"
                   style={{ width: `${String((count / peak) * 100)}%` }}
                 />
               </div>
@@ -229,7 +229,7 @@ function Results({ results }: { results: EvalResultOut[] }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-medium">{t('evals.results.title')}</h2>
+        <h2 className="text-lg font-semibold">{t('evals.results.title')}</h2>
         <div role="group" aria-label={t('evals.results.filterLabel')} className="flex gap-2">
           {[true, false].map((value) => (
             <Button
@@ -251,7 +251,7 @@ function Results({ results }: { results: EvalResultOut[] }) {
           {results.length === 0 ? t('evals.results.empty') : t('evals.results.noProblems')}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-muted-foreground">
               <tr>
@@ -268,7 +268,7 @@ function Results({ results }: { results: EvalResultOut[] }) {
                 return (
                   <Fragment key={result.sample_id}>
                     <tr
-                      className="cursor-pointer border-t hover:bg-muted/30"
+                      className="cursor-pointer border-t hover:bg-accent/60"
                       onClick={() => {
                         setOpen(expanded ? null : result.sample_id)
                       }}

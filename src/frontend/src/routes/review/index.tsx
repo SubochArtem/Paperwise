@@ -46,7 +46,7 @@ function ReviewQueuePage() {
   return (
     <section className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('nav.review')}</h1>
+        <h1 className="text-3xl font-bold">{t('nav.review')}</h1>
         <p className="text-muted-foreground">{t('pages.review')}</p>
       </header>
       <div role="group" aria-label={t('review.tabs.label')} className="flex gap-2">
@@ -72,7 +72,7 @@ function ReviewQueuePage() {
         <p className="text-sm text-muted-foreground">{t(`review.empty.${status}`)}</p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-muted-foreground">
                 <tr>
@@ -89,7 +89,7 @@ function ReviewQueuePage() {
                 {list.items.map((item) => {
                   const date = pending ? item.created_at : (item.completed_at ?? item.created_at)
                   return (
-                    <tr key={item.id} className="border-t hover:bg-muted/30">
+                    <tr key={item.id} className="border-t hover:bg-accent/60">
                       <td className="max-w-72 truncate px-3 py-2">
                         <Link
                           to="/review/$reviewId"

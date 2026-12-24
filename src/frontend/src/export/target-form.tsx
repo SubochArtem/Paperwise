@@ -47,7 +47,7 @@ export function TargetForm({
 
   return (
     <form
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4"
       aria-label={initial ? t('export.targets.editTitle') : t('export.targets.newTitle')}
       onSubmit={(event) => {
         event.preventDefault()

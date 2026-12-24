@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next'
 import type { RunStatus } from '@/api/generated/model'
 
 const styles: Record<RunStatus, string> = {
-  running: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
-  completed: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  failed: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+  running: 'bg-info text-info-foreground',
+  completed: 'bg-success text-success-foreground',
+  failed: 'bg-danger text-danger-foreground',
 }
 
 export function RunStatusBadge({ status }: { status: RunStatus }) {

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { cn } from 'cn'
-import { CircleAlert, CircleCheck, LoaderCircle, Upload } from 'lucide-react'
+import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 import { type DragEvent, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getListDocumentsQueryKey, uploadDocument } from '@/api/generated/documents/documents'
@@ -103,6 +103,7 @@ export function UploadDropzone() {
     <div className="flex flex-col gap-3">
       <div
         data-testid="dropzone"
+        data-dragging={dragging || undefined}
         onDragOver={(event) => {
           event.preventDefault()
           setDragging(true)
@@ -112,14 +113,13 @@ export function UploadDropzone() {
         }}
         onDrop={onDrop}
         className={cn(
-          'flex flex-col items-center gap-3 rounded-lg border-2 border-dashed p-8 text-center transition-colors',
-          dragging && 'border-primary bg-muted/50',
+          'group flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-input bg-card p-8 text-center transition-colors',
+          dragging && 'border-primary bg-accent',
         )}
       >
-        <Upload className="size-8 text-muted-foreground" aria-hidden />
+        <FormSet />
         <p className="text-sm text-muted-foreground">{t('upload.hint')}</p>
         <Button
-          variant="outline"
           onClick={() => {
             inputRef.current?.click()
           }}
@@ -197,9 +197,43 @@ export function UploadDropzone() {
   )
 }
 
+// A multi-part form: the copies fan out when a file is dragged over.
+function FormSet() {
+  const sheet =
+    'absolute inset-0 rounded-sm border transition-transform duration-200 motion-reduce:transition-none'
+  return (
+    <div className="relative mb-2 h-16 w-12" aria-hidden>
+      <span
+        className={cn(
+          sheet,
+          'translate-x-2.5 rotate-12 border-chart-3/40 bg-danger group-hover:translate-x-4 group-hover:rotate-[18deg] group-data-dragging:translate-x-6 group-data-dragging:rotate-[24deg] dark:bg-chart-3',
+        )}
+      />
+      <span
+        className={cn(
+          sheet,
+          '-translate-x-2.5 -rotate-12 border-chart-4/50 bg-attention group-hover:-translate-x-4 group-hover:-rotate-[18deg] group-data-dragging:-translate-x-6 group-data-dragging:-rotate-[24deg]',
+        )}
+      />
+      <span
+        className={cn(
+          sheet,
+          'flex flex-col gap-1.5 border-input bg-card p-2 group-data-dragging:-translate-y-1',
+        )}
+      >
+        <span className="h-1 w-1/2 rounded-full bg-primary" />
+        <span className="h-0.5 rounded-full bg-input" />
+        <span className="h-0.5 rounded-full bg-input" />
+        <span className="h-0.5 rounded-full bg-input" />
+        <span className="mt-auto h-1 w-2/3 self-end rounded-full bg-primary" />
+      </span>
+    </div>
+  )
+}
+
 function UploadStateIcon({ state }: { state: UploadState }) {
   if (state === 'uploading') return <LoaderCircle className="size-4 animate-spin" aria-hidden />
   if (state === 'done' || state === 'duplicate')
-    return <CircleCheck className="size-4 text-muted-foreground" aria-hidden />
+    return <CircleCheck className="size-4 text-chart-1" aria-hidden />
   return <CircleAlert className="size-4 text-destructive" aria-hidden />
 }

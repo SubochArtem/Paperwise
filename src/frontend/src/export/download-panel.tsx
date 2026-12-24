@@ -39,7 +39,7 @@ export function DownloadPanel() {
   return (
     <section
       aria-labelledby="download-heading"
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-4"
     >
       <div className="flex flex-col gap-1">
         <h2 id="download-heading" className="font-medium">

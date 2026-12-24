@@ -48,7 +48,7 @@ const groups: {
 ]
 
 const selectClass =
-  'h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-100 aria-invalid:border-destructive dark:bg-input/30'
+  'h-8 w-full rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-100 aria-invalid:border-destructive dark:bg-input/30'
 
 export function ContractEditor({ form, original, issues, serverErrors, onChange }: Props) {
   const { t } = useTranslation()
@@ -148,7 +148,7 @@ export function ContractEditor({ form, original, issues, serverErrors, onChange 
         ) : (
           <ul className="flex flex-col gap-2 text-sm">
             {form.penalties.map((penalty, index) => (
-              <li key={index} className="rounded-lg border p-3">
+              <li key={index} className="rounded-lg border bg-card p-3">
                 <PenaltyText penalty={penalty} />
               </li>
             ))}
@@ -202,7 +202,7 @@ function Label({ path, label, changed }: { path: string; label: string; changed:
       {label}
       {changed && (
         <span
-          className="size-1.5 rounded-full bg-blue-500"
+          className="size-1.5 rounded-full bg-chart-2"
           title={t('review.changed')}
           aria-label={t('review.changed')}
         />
@@ -231,10 +231,7 @@ function TextInput({
         value={value}
         readOnly={readOnly}
         aria-invalid={error || undefined}
-        className={cn(
-          warning && 'border-amber-500 dark:border-amber-400',
-          readOnly && 'bg-muted/40 focus-visible:ring-0',
-        )}
+        className={cn(warning && 'border-chart-4', readOnly && 'bg-muted/40 focus-visible:ring-0')}
         onChange={(event) => {
           onChange(event.target.value)
         }}
@@ -264,11 +261,7 @@ function ChoiceInput({
         value={value}
         disabled={readOnly}
         aria-invalid={error || undefined}
-        className={cn(
-          selectClass,
-          warning && 'border-amber-500 dark:border-amber-400',
-          readOnly && 'bg-muted/40',
-        )}
+        className={cn(selectClass, warning && 'border-chart-4', readOnly && 'bg-muted/40')}
         onChange={(event) => {
           onChange(event.target.value)
         }}

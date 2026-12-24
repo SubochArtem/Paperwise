@@ -53,7 +53,7 @@ export function NewCounterpartyPage() {
     <section className="flex max-w-2xl flex-col gap-6">
       <header className="flex flex-col gap-2">
         <BackLink />
-        <h1 className="text-2xl font-semibold">{t('counterparties.newTitle')}</h1>
+        <h1 className="text-3xl font-bold">{t('counterparties.newTitle')}</h1>
       </header>
       <CounterpartyForm
         submitLabel={
@@ -128,7 +128,7 @@ function CounterpartyDetails({ counterparty }: { counterparty: CounterpartyOut }
       <header className="flex flex-col gap-2">
         <BackLink />
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-2xl font-semibold">{counterparty.name}</h1>
+          <h1 className="text-3xl font-bold">{counterparty.name}</h1>
           <Button
             type="button"
             variant="outline"

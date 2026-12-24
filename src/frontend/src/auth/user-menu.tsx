@@ -25,12 +25,13 @@ export function UserMenu() {
   if (!user) return null
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="truncate text-sm" title={user.email}>
+      <span className="truncate text-xs" title={user.email}>
         {user.email}
       </span>
       <Button
         variant="ghost"
         size="icon-xs"
+        className="hover:bg-sidebar-accent hover:text-white"
         aria-label={t('login.logout')}
         title={t('login.logout')}
         disabled={logout.isPending}

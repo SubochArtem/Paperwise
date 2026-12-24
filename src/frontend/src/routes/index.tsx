@@ -18,13 +18,13 @@ function InboxPage() {
   return (
     <section className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('nav.inbox')}</h1>
+        <h1 className="text-3xl font-bold">{t('nav.inbox')}</h1>
         <p className="text-muted-foreground">{t('pages.inbox')}</p>
       </header>
       <UploadDropzone />
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium">{t('inbox.recent')}</h2>
+          <h2 className="text-lg font-semibold">{t('inbox.recent')}</h2>
           <Link to="/documents" className="text-sm text-primary hover:underline">
             {t('inbox.viewAll')}
           </Link>

@@ -24,7 +24,7 @@ export function CounterpartyPicker({ value, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
         {value === null ? (
           <span className="text-muted-foreground">{t('review.counterparty.none')}</span>
         ) : counterparty ? (
@@ -103,7 +103,7 @@ function CounterpartySearch({
   const items = data?.status === 200 ? data.data.items : []
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border p-2">
+    <div className="flex flex-col gap-2 rounded-lg border bg-card p-2">
       <div className="flex gap-2">
         <Input
           autoFocus

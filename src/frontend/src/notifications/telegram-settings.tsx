@@ -62,12 +62,12 @@ export function TelegramSettings() {
       ) : !status.enabled ? (
         <p className="text-sm text-muted-foreground">{t('telegram.notConfigured')}</p>
       ) : (
-        <div className="flex flex-col gap-3 rounded-lg border p-4">
+        <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
           {status.link ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <Badge variant="secondary">{t('telegram.connected')}</Badge>
+                  <Badge variant="success">{t('telegram.connected')}</Badge>
                   {status.link.username && (
                     <span className="font-medium">@{status.link.username}</span>
                   )}

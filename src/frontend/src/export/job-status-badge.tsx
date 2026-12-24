@@ -5,9 +5,9 @@ import { Badge } from '@/components/ui/badge'
 
 const variants = {
   pending: 'outline',
-  succeeded: 'secondary',
-  failed: 'destructive',
-} as const satisfies Record<JobStatus, 'outline' | 'secondary' | 'destructive'>
+  succeeded: 'success',
+  failed: 'danger',
+} as const satisfies Record<JobStatus, 'outline' | 'success' | 'danger'>
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
   const { t } = useTranslation()

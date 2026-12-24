@@ -26,13 +26,13 @@ export function IssueList({ issues }: { issues: IssueOut[] }) {
               onClick={() => {
                 focusField(issue.field_path)
               }}
-              className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm enabled:hover:bg-muted"
+              className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm enabled:hover:bg-accent"
             >
               <Icon
                 className={
                   issue.severity === 'error'
                     ? 'mt-0.5 size-4 shrink-0 text-destructive'
-                    : 'mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400'
+                    : 'mt-0.5 size-4 shrink-0 text-warning'
                 }
                 aria-label={t(`review.severity.${issue.severity}`)}
               />

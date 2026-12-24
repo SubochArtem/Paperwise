@@ -41,7 +41,7 @@ function DocumentsPage() {
   return (
     <section className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('nav.documents')}</h1>
+        <h1 className="text-3xl font-bold">{t('nav.documents')}</h1>
         <p className="text-muted-foreground">{t('pages.documents')}</p>
       </header>
       <DocumentFilters search={search} onChange={setSearch} />

@@ -1,13 +1,13 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
+@import '@fontsource-variable/onest';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Onest Variable', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +39,15 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-warning: var(--warning);
+  --color-attention: var(--attention);
+  --color-attention-foreground: var(--attention-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -49,72 +58,90 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: #f1f5fc;
+  --foreground: #141c38;
+  --card: #ffffff;
+  --card-foreground: #141c38;
+  --popover: #ffffff;
+  --popover-foreground: #141c38;
+  --primary: #2348c7;
+  --primary-foreground: #ffffff;
+  --secondary: #dce6fd;
+  --secondary-foreground: #1c3aa3;
+  --muted: #e9eff9;
+  --muted-foreground: #55617f;
+  --accent: #e4ecfc;
+  --accent-foreground: #141c38;
+  --destructive: #c42a52;
+  --warning: #946200;
+  --attention: #ffd84a;
+  --attention-foreground: #3d2e00;
+  --success: #cdf0dc;
+  --success-foreground: #0c5a3a;
+  --info: #d6e2ff;
+  --info-foreground: #1c3aa3;
+  --danger: #ffd9e3;
+  --danger-foreground: #9c1c40;
+  --border: #d5deee;
+  --input: #bfcce3;
+  --ring: #5b83f5;
+  --chart-1: #1f9d6b;
+  --chart-2: #2f5be0;
+  --chart-3: #e2557f;
+  --chart-4: #e0a800;
+  --chart-5: #7a88a8;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #1c3192;
+  --sidebar-foreground: #dbe4ff;
+  --sidebar-primary: #ffd84a;
+  --sidebar-primary-foreground: #3d2e00;
+  --sidebar-accent: #2c45b0;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #3a52b8;
+  --sidebar-ring: #ffd84a;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #111629;
+  --foreground: #e9eefb;
+  --card: #1b2137;
+  --card-foreground: #e9eefb;
+  --popover: #212842;
+  --popover-foreground: #e9eefb;
+  --primary: #86a5ff;
+  --primary-foreground: #0f1840;
+  --secondary: #2a3868;
+  --secondary-foreground: #cddaff;
+  --muted: #262e49;
+  --muted-foreground: #a2aecb;
+  --accent: #2a3352;
+  --accent-foreground: #e9eefb;
+  --destructive: #ff8aa8;
+  --warning: #f2c838;
+  --attention: #f2c838;
+  --attention-foreground: #2e2300;
+  --success: #174a37;
+  --success-foreground: #a5ebc8;
+  --info: #28397a;
+  --info-foreground: #c6d5ff;
+  --danger: #5a2139;
+  --danger-foreground: #ffc2d2;
+  --border: #303957;
+  --input: #445075;
+  --ring: #86a5ff;
+  --chart-1: #26a673;
+  --chart-2: #5b83f5;
+  --chart-3: #dd5c82;
+  --chart-4: #d9a514;
+  --chart-5: #8794b5;
+  --sidebar: #22357f;
+  --sidebar-foreground: #d5dfff;
+  --sidebar-primary: #f2c838;
+  --sidebar-primary-foreground: #2e2300;
+  --sidebar-accent: #304697;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #3c51a0;
+  --sidebar-ring: #f2c838;
 }
 
 @layer base {
@@ -126,5 +153,34 @@
   }
   html {
     @apply font-sans;
+  }
+  h1 {
+    @apply tracking-tight text-balance;
+  }
+}
+
+/* The active section is a folder tab: page-coloured and flared into the page on its right edge. */
+@utility nav-tab {
+  position: relative;
+  &[data-status='active'] {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  &[data-status='active']::before,
+  &[data-status='active']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    pointer-events: none;
+  }
+  &[data-status='active']::before {
+    bottom: 100%;
+    background: radial-gradient(circle at 0 0, transparent 0.72rem, var(--background) 0.75rem);
+  }
+  &[data-status='active']::after {
+    top: 100%;
+    background: radial-gradient(circle at 0 100%, transparent 0.72rem, var(--background) 0.75rem);
   }
 }

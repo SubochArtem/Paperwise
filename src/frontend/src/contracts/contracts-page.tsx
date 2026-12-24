@@ -21,7 +21,7 @@ export function ContractsPage({ page, onPage }: { page: number; onPage: (page: n
   return (
     <section className="flex max-w-6xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('nav.contracts')}</h1>
+        <h1 className="text-3xl font-bold">{t('nav.contracts')}</h1>
         <p className="text-muted-foreground">{t('pages.contracts')}</p>
       </header>
       {isPending ? (
@@ -32,7 +32,7 @@ export function ContractsPage({ page, onPage }: { page: number; onPage: (page: n
         <p className="text-sm text-muted-foreground">{t('contracts.empty')}</p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-muted-foreground">
                 <tr>
@@ -48,7 +48,7 @@ export function ContractsPage({ page, onPage }: { page: number; onPage: (page: n
               </thead>
               <tbody>
                 {list.items.map((item) => (
-                  <tr key={item.document_id} className="border-t hover:bg-muted/30">
+                  <tr key={item.document_id} className="border-t hover:bg-accent/60">
                     <td className="max-w-72 px-3 py-2">
                       <Link
                         to="/contracts/$documentId"

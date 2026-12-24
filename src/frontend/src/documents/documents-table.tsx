@@ -8,7 +8,7 @@ import { StatusBadge } from '@/documents/status-badge'
 export function DocumentsTable({ documents }: { documents: DocumentSummary[] }) {
   const { t, i18n } = useTranslation()
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left text-muted-foreground">
           <tr>
@@ -22,7 +22,7 @@ export function DocumentsTable({ documents }: { documents: DocumentSummary[] }) 
         </thead>
         <tbody>
           {documents.map((doc) => (
-            <tr key={doc.id} className="border-t">
+            <tr key={doc.id} className="border-t hover:bg-accent/60">
               <td className="max-w-80 truncate px-3 py-2">
                 <Link
                   to="/documents/$documentId"

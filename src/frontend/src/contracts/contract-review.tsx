@@ -41,7 +41,7 @@ export function ContractReviewWorkspace({ detail }: { detail: ReviewDetail }) {
         <header className="flex flex-col gap-2">
           <BackLink />
           <p className="text-sm text-muted-foreground">{t('contracts.title')}</p>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-3xl font-bold">
             {detail.supplier_name ?? detail.filename ?? t('nav.review')}
           </h1>
           {detail.invoice_number && (

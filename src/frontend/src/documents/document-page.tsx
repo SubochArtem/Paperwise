@@ -62,7 +62,7 @@ function DocumentView({ document }: { document: DocumentDetails }) {
     <div className="grid gap-6 xl:grid-cols-2">
       <div className="flex flex-col gap-6">
         <header className="flex flex-col gap-3">
-          <h1 className="text-2xl font-semibold break-all">{document.filename}</h1>
+          <h1 className="text-3xl font-bold break-all">{document.filename}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={document.status} />
             {document.status === 'failed' && <RerunButton documentId={document.id} />}

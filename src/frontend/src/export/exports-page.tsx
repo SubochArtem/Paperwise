@@ -43,7 +43,7 @@ export function ExportsPage({ status, page, onFilter, onPage }: Props) {
   return (
     <section className="flex max-w-6xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('nav.exports')}</h1>
+        <h1 className="text-3xl font-bold">{t('nav.exports')}</h1>
         <p className="text-muted-foreground">{t('pages.exports')}</p>
       </header>
       <DownloadPanel />
@@ -72,7 +72,7 @@ export function ExportsPage({ status, page, onFilter, onPage }: Props) {
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-muted-foreground">
                 <tr>

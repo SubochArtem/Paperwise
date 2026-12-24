@@ -130,7 +130,7 @@ export function ApiKeySettings() {
       ) : keys.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('apiKeys.empty')}</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-lg border">
+        <ul className="flex flex-col divide-y rounded-xl border bg-card">
           {keys.map((key) => (
             <li key={key.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <div className="flex flex-col gap-1">

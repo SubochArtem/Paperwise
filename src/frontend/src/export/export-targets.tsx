@@ -165,12 +165,12 @@ function TargetRow({ target, onEdit }: { target: ExportTargetOut; onEdit: () => 
   const busy = toggle.isPending || remove.isPending
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg border p-4">
+    <li className="flex flex-col gap-2 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{target.name}</span>
-            <Badge variant={target.enabled ? 'secondary' : 'outline'}>
+            <Badge variant={target.enabled ? 'success' : 'outline'}>
               {target.enabled ? t('export.targets.enabled') : t('export.targets.disabled')}
             </Badge>
             <Badge variant="outline">{t(`export.targets.kinds.${target.config.kind}`)}</Badge>
