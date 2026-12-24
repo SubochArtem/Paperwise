@@ -14,13 +14,16 @@ from app.infrastructure.imap import ImapMailboxClient
 from app.infrastructure.s3 import open_s3_storage
 from app.infrastructure.telegram import open_telegram_sender
 from app.infrastructure.webhook import open_webhook_client
+from app.modules.analytics.features import purge_document as analytics_purge
 from app.modules.analytics.features import record_metrics as analytics
 from app.modules.contracts.events import ContractAnalyzed, ContractExpiring
+from app.modules.contracts.features import purge_document as contracts_purge
 from app.modules.contracts.features.analyze_contract import analyze_contract
 from app.modules.contracts.features.register_contract import register_contract
 from app.modules.contracts.features.remind_expiring import remind_expiring
 from app.modules.counterparties.features.learn_from_approval import learn_from_approval
-from app.modules.documents.events import DocumentReceived
+from app.modules.documents.events import DocumentDeleted, DocumentReceived
+from app.modules.documents.features.delete_document import DeleteFile
 from app.modules.documents.features.poll_mailboxes import PollMailboxes
 from app.modules.documents.features.track_export import on_export_completed
 from app.modules.documents.features.track_extraction import (
@@ -34,19 +37,24 @@ from app.modules.documents.features.track_review import (
     on_review_required,
 )
 from app.modules.documents.features.track_validation import on_validation_completed
+from app.modules.documents.ports import FileStorage
 from app.modules.export.events import ExportCompleted, ExportFailed, ExportRequested
+from app.modules.export.features import purge_document as export_purge
 from app.modules.export.features.queue_exports import queue_exports
 from app.modules.export.features.run_export import RunExport
 from app.modules.export.ports import SheetsClient, WebhookClient
 from app.modules.extraction.events import ExtractionCompleted, ExtractionFailed, ExtractionStarted
+from app.modules.extraction.features import purge_document as extraction_purge
 from app.modules.extraction.features.extract_document import ExtractDocument
 from app.modules.extraction.features.start_extraction import start_extraction
-from app.modules.extraction.ports import FileStorage, LLMProvider
+from app.modules.extraction.ports import LLMProvider
 from app.modules.notifications.features.notify import Notify
 from app.modules.notifications.ports import TelegramSender
 from app.modules.review.events import DocumentApproved, DocumentRejected, ReviewRequired
+from app.modules.review.features import purge_document as review_purge
 from app.modules.review.features.route_document import route_contract, route_document
 from app.modules.validation.events import ValidationCompleted
+from app.modules.validation.features import purge_document as validation_purge
 from app.modules.validation.features.validate_document import ValidateDocument
 from app.shared.config import Settings, get_settings
 from app.shared.db import create_engine, create_session_factory
@@ -129,6 +137,13 @@ def build_registry(
             Consumer(
                 "notifications.on_contract_expiring", ContractExpiring, notify.on_contract_expiring
             ),
+            Consumer("documents.delete_file", DocumentDeleted, DeleteFile(storage)),
+            Consumer("extraction.purge_document", DocumentDeleted, extraction_purge.purge_document),
+            Consumer("validation.purge_document", DocumentDeleted, validation_purge.purge_document),
+            Consumer("review.purge_document", DocumentDeleted, review_purge.purge_document),
+            Consumer("contracts.purge_document", DocumentDeleted, contracts_purge.purge_document),
+            Consumer("export.purge_document", DocumentDeleted, export_purge.purge_document),
+            Consumer("analytics.purge_document", DocumentDeleted, analytics_purge.purge_document),
         ]
     )
 

@@ -205,6 +205,17 @@ async def test_invoice_approval_is_not_registered(session: AsyncSession) -> None
     assert list(await session.scalars(select(RegisteredContract))) == []
 
 
+async def test_approval_of_a_deleted_contract_is_not_registered(session: AsyncSession) -> None:
+    await register_contract(
+        session,
+        DocumentApproved(
+            document_id=uuid7(), extraction_id=uuid7(), approved_by="system", doc_type="contract"
+        ),
+    )
+
+    assert list(await session.scalars(select(RegisteredContract))) == []
+
+
 async def test_list_orders_by_end_date_and_hides_other_owners(session: AsyncSession) -> None:
     later = await extracted(session)
     sooner = await extracted(session)

@@ -21,9 +21,10 @@ async def queue_exports(session: AsyncSession, event: DocumentApproved) -> None:
     exported: targets receive invoice data."""
     if event.is_contract:
         return
-    document = await documents.get_document(session, event.document_id)
+    document = await documents.lock_document(session, event.document_id)
     if document is None:
-        raise LookupError(f"Document {event.document_id} not found")
+        logger.info("export_skipped_deleted", document_id=str(event.document_id))
+        return
     targets = await session.scalars(
         select(ExportTarget.id).where(
             ExportTarget.enabled, ExportTarget.owner_id.is_not_distinct_from(document.owner_id)

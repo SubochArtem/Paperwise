@@ -32,6 +32,9 @@ class S3FileStorage:
         async with response["Body"] as body:
             return await body.read()
 
+    async def delete(self, key: str) -> None:
+        await self._client.delete_object(Bucket=self._bucket, Key=key)
+
 
 @asynccontextmanager
 async def open_s3_storage(settings: Settings) -> AsyncIterator[S3FileStorage]:

@@ -1,8 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid7
 
 from sqlalchemy import (
     BigInteger,
+    Date,
     DateTime,
     ForeignKey,
     Identity,
@@ -34,7 +35,8 @@ class Document(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
     # Demo user (identity) who uploaded the document; null for the organization's documents.
     owner_id: Mapped[UUID | None] = mapped_column(index=True)
-    file_key: Mapped[str] = mapped_column(String(200))
+    # Indexed for the check whether another document still uses the file.
+    file_key: Mapped[str] = mapped_column(String(200), index=True)
     file_hash: Mapped[str] = mapped_column(String(64))
     filename: Mapped[str] = mapped_column(String(255))
     mime_type: Mapped[str] = mapped_column(String(100))
@@ -52,6 +54,17 @@ class Document(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class DemoDailyIntake(Base):
+    """New demo documents per UTC day, all demo users together; deleting a document does not
+    give its place back."""
+
+    __tablename__ = "demo_daily_intake"
+    __table_args__ = {"schema": "documents"}  # noqa: RUF012
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    accepted: Mapped[int]
 
 
 class StatusHistory(Base):

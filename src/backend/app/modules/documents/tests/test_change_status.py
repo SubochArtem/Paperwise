@@ -63,9 +63,8 @@ async def test_truncates_long_reason(session: AsyncSession) -> None:
     assert len(reason) == domain.MAX_STATUS_REASON_LENGTH
 
 
-async def test_unknown_document_raises(session: AsyncSession) -> None:
-    with pytest.raises(LookupError):
-        await change_status(session, uuid7(), DocumentStatus.EXTRACTING)
+async def test_deleted_document_is_skipped(session: AsyncSession) -> None:
+    assert not await change_status(session, uuid7(), DocumentStatus.EXPORTED)
 
 
 async def test_start_rerun_moves_failed_document_to_extracting(session: AsyncSession) -> None:

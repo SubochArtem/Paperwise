@@ -1,11 +1,13 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
 import structlog
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, Date, cast, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,7 +15,7 @@ from app.modules.documents import domain
 from app.modules.documents.dependencies import FileStorageDep
 from app.modules.documents.domain import DocumentSource, DocumentStatus
 from app.modules.documents.events import DocumentReceived
-from app.modules.documents.models import Document, StatusHistory
+from app.modules.documents.models import DemoDailyIntake, Document, StatusHistory
 from app.modules.documents.notifications import notify_status_changed
 from app.modules.documents.ports import FileStorage
 from app.modules.documents.schemas import DocumentSummary
@@ -78,6 +80,7 @@ async def receive_document(
 
     # Keys are content-addressed, so a retry or a concurrent duplicate rewrites the same object.
     key = domain.file_key(sha256)
+    await lock_file_key(session, key)
     await storage.put(key, data, mime_type)
 
     document = Document(
@@ -125,6 +128,18 @@ async def _find_by_hash(
     )
 
 
+# The two-key lock form takes int4 keys.
+_FILE_KEY_LOCK_NAMESPACE = 7302
+
+
+async def lock_file_key(session: AsyncSession, key: str) -> None:
+    """Serializes storing a file with removing it after a deletion: owners share content-addressed
+    keys, so a file is removed only when no document uses it."""
+    await session.execute(
+        select(func.pg_advisory_xact_lock(_FILE_KEY_LOCK_NAMESPACE, func.hashtext(key)))
+    )
+
+
 class DemoDailyLimitError(Exception):
     pass
 
@@ -133,21 +148,29 @@ class DemoDailyLimitError(Exception):
 _DEMO_DAILY_LIMIT_LOCK = 7_301_202_601
 
 
+def _utc_today() -> ColumnElement[date]:
+    return cast(func.timezone("UTC", func.now()), Date)
+
+
 async def demo_documents_accepted_today(session: AsyncSession) -> int:
-    """New demo documents (all demo users together) since UTC midnight."""
-    utc_midnight = func.timezone("UTC", func.date_trunc("day", func.timezone("UTC", func.now())))
+    """New demo documents (all demo users together) since UTC midnight, deleted ones included."""
     accepted = await session.scalar(
-        select(func.count())
-        .select_from(Document)
-        .where(Document.owner_id.is_not(None), Document.created_at >= utc_midnight)
+        select(DemoDailyIntake.accepted).where(DemoDailyIntake.day == _utc_today())
     )
     return accepted or 0
 
 
-async def _check_demo_daily_limit(session: AsyncSession, limit: int) -> None:
+async def _count_demo_daily_intake(session: AsyncSession, limit: int) -> None:
     await session.execute(select(func.pg_advisory_xact_lock(_DEMO_DAILY_LIMIT_LOCK)))
     if await demo_documents_accepted_today(session) >= limit:
         raise DemoDailyLimitError
+    statement = insert(DemoDailyIntake).values(day=_utc_today(), accepted=1)
+    await session.execute(
+        statement.on_conflict_do_update(
+            index_elements=[DemoDailyIntake.day],
+            set_={"accepted": DemoDailyIntake.accepted + 1},
+        )
+    )
 
 
 async def receive_user_document(
@@ -169,7 +192,7 @@ async def receive_user_document(
 
     async def count_quota() -> None:
         if owner_id is not None:
-            await _check_demo_daily_limit(session, settings.demo_daily_document_limit)
+            await _count_demo_daily_intake(session, settings.demo_daily_document_limit)
         await use_document_quota(session, user, settings.demo_document_quota)
 
     return await receive_document(

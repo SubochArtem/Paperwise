@@ -1,6 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
+import structlog
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +11,8 @@ from app.modules.documents import public as documents
 from app.modules.extraction import public as extraction
 from app.modules.review import public as review
 from app.modules.review.events import DocumentApproved, DocumentRejected
+
+logger = structlog.get_logger(__name__)
 
 
 async def on_document_approved(session: AsyncSession, event: DocumentApproved) -> None:
@@ -34,9 +37,10 @@ async def _record(
     *,
     auto_approved: bool = False,
 ) -> None:
-    document = await documents.get_document(session, document_id)
+    document = await documents.lock_document(session, document_id)
     if document is None:
-        raise LookupError(f"Document {document_id} not found")
+        logger.info("metrics_skipped_deleted", document_id=str(document_id))
+        return
     usage = await extraction.get_usage(session, document_id)
     values = {
         "outcome": outcome.value,

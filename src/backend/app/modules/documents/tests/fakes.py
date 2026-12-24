@@ -13,6 +13,9 @@ class InMemoryFileStorage:
     async def get(self, key: str) -> bytes:
         return self.objects[key][0]
 
+    async def delete(self, key: str) -> None:
+        self.objects.pop(key, None)
+
 
 class FakeMailboxClient:
     def __init__(self) -> None:

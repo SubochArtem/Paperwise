@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import func
 
+from app.modules.documents import public as documents
 from app.modules.review.dependencies import ReviewerDep
 from app.modules.review.domain import MAX_REJECTION_REASON_LENGTH, ReviewStatus
 from app.modules.review.events import DocumentRejected
@@ -42,6 +43,9 @@ async def reject_review(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
     if task.status != ReviewStatus.PENDING:
         raise HTTPException(status.HTTP_409_CONFLICT, "Review is already completed")
+    # The document may have been deleted after the task was loaded.
+    if await documents.lock_document(session, task.document_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
 
     task.status = ReviewStatus.REJECTED
     task.completed_by = str(reviewer.id)

@@ -49,6 +49,15 @@ ALLOWED_TRANSITIONS: dict[DocumentStatus, frozenset[DocumentStatus]] = {
 }
 
 
+# The pipeline still writes rows for a document in these states, so deleting it then would leave
+# rows behind.
+_IN_PROCESSING = frozenset({_S.RECEIVED, _S.EXTRACTING, _S.VALIDATING})
+
+
+def can_delete(status: DocumentStatus) -> bool:
+    return status not in _IN_PROCESSING
+
+
 def can_transition(from_status: DocumentStatus, to_status: DocumentStatus) -> bool:
     return to_status in ALLOWED_TRANSITIONS[from_status]
 

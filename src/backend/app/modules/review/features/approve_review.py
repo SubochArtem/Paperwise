@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import func
 
+from app.modules.documents import public as documents
 from app.modules.extraction import public as extraction
 from app.modules.extraction.public import Contract, DocType, Invoice
 from app.modules.review.dependencies import CounterpartyAccessDep, ReviewerDep
@@ -52,6 +53,9 @@ async def approve_review(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
     if task.status != ReviewStatus.PENDING:
         raise HTTPException(status.HTTP_409_CONFLICT, "Review is already completed")
+    # The document may have been deleted after the task was loaded.
+    if await documents.lock_document(session, task.document_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
 
     result = await extraction.get_extraction(session, task.extraction_id)
     doc_type = result.doc_type if result and result.doc_type else DocType.OTHER

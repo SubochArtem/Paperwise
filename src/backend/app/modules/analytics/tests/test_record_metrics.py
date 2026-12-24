@@ -2,7 +2,6 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid7
 
-import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -129,6 +128,9 @@ async def test_redelivery_updates_the_same_row(session: AsyncSession) -> None:
     assert await session.get(DocumentMetric, document_id) is not None
 
 
-async def test_unknown_document_fails_so_the_event_is_retried(session: AsyncSession) -> None:
-    with pytest.raises(LookupError):
-        await on_document_approved(session, approved(uuid7(), SYSTEM_APPROVER, timedelta()))
+async def test_deleted_document_is_skipped(session: AsyncSession) -> None:
+    document_id = uuid7()
+
+    await on_document_approved(session, approved(document_id, SYSTEM_APPROVER, timedelta()))
+
+    assert await session.get(DocumentMetric, document_id) is None

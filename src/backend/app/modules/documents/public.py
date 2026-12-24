@@ -36,6 +36,7 @@ __all__ = [
     "get_document",
     "get_documents",
     "get_visible_document",
+    "lock_document",
     "receive_document",
     "receive_user_document",
     "start_rerun",
@@ -68,6 +69,20 @@ async def get_documents(session: AsyncSession, ids: Collection[UUID]) -> dict[UU
         return {}
     documents = await session.scalars(select(Document).where(Document.id.in_(ids)))
     return {document.id: _info(document) for document in documents}
+
+
+async def lock_document(session: AsyncSession, document_id: UUID) -> DocumentInfo | None:
+    """For writes about a document that may already be deleted: None if it is gone.
+
+    Keeps the document from being deleted until the transaction ends, so the purge that follows
+    a deletion always sees what the caller wrote. Status changes are not blocked.
+    """
+    document = await session.scalar(
+        select(Document)
+        .where(Document.id == document_id)
+        .with_for_update(read=True, key_share=True)
+    )
+    return _info(document) if document is not None else None
 
 
 async def get_visible_document(

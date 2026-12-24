@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from uuid import uuid7
 
 import pytest
@@ -5,9 +6,8 @@ from httpx import AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.documents.models import Document
+from app.modules.documents.models import DemoDailyIntake, Document
 from app.modules.documents.tests.conftest import ADMIN
-from app.modules.documents.tests.factories import add_document
 from app.modules.identity.public import CurrentUser, Role
 from app.shared.config import Settings
 
@@ -34,6 +34,11 @@ async def upload(client: AsyncClient, data: bytes) -> int:
     return response.status_code
 
 
+async def accepted_today(session: AsyncSession, count: int) -> None:
+    session.add(DemoDailyIntake(day=datetime.now(UTC).date(), accepted=count))
+    await session.flush()
+
+
 async def used(session: AsyncSession, user: CurrentUser) -> int:
     query = text("SELECT documents_uploaded FROM identity.users WHERE id = :id")
     return int(await session.scalar(query, {"id": user.id}) or 0)
@@ -55,8 +60,7 @@ async def test_demo_uploads_stop_at_the_daily_limit_across_demo_users(
     client: AsyncClient, session: AsyncSession, settings: Settings, current: CurrentUser
 ) -> None:
     settings.demo_daily_document_limit = 2
-    await add_document(session, owner_id=uuid7())
-    await add_document(session)
+    await accepted_today(session, 1)
 
     assert await upload(client, PDF) == 201
     assert await upload(client, PDF) == 200
@@ -64,11 +68,25 @@ async def test_demo_uploads_stop_at_the_daily_limit_across_demo_users(
     assert await used(session, current) == LIMIT
 
 
+async def test_deleting_a_demo_document_does_not_give_back_its_place(
+    client: AsyncClient, session: AsyncSession, settings: Settings, current: CurrentUser
+) -> None:
+    settings.demo_daily_document_limit = 2
+    await accepted_today(session, 1)
+    response = await client.post("/api/documents", files={"file": ("a.pdf", PDF, "text/plain")})
+    await session.execute(
+        text("UPDATE documents.documents SET status = 'failed' WHERE id = :id"),
+        {"id": response.json()["id"]},
+    )
+
+    assert (await client.delete(f"/api/documents/{response.json()['id']}")).status_code == 204
+    assert await upload(client, PDF) == 429
+
+
 @pytest.mark.parametrize("current", [ADMIN])
 async def test_staff_uploads_ignore_the_demo_daily_limit(
     client: AsyncClient, session: AsyncSession, settings: Settings
 ) -> None:
     settings.demo_daily_document_limit = 0
-    await add_document(session, owner_id=uuid7())
 
     assert await upload(client, PDF) == 201
