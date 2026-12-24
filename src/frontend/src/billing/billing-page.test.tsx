@@ -48,6 +48,7 @@ describe('billing page', () => {
     expect(await screen.findByText('417')).toBeInTheDocument()
     expect(screen.getByText('17 free and 400 purchased')).toBeInTheDocument()
     expect(await screen.findByText('$0.01 per document')).toBeInTheDocument()
+    expect(screen.getByText(/cannot be paid in USDT on the TRC20 network/)).toBeInTheDocument()
     expect(screen.getByText('No orders yet.')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Buy 2,000 documents for $20.00' }))

@@ -799,6 +799,8 @@ export const en = {
       title: 'Document packages',
       description:
         'One-time payment in cryptocurrency, no subscription. Purchased documents do not expire, and the daily demo limit does not apply to them.',
+      minimumHint:
+        'The $5 package cannot be paid in USDT on the TRC20 network: its minimum payment is higher. Choose another coin or network, such as USDT BSC, LTC or TON.',
       loadError: 'Could not load the packages.',
       disabled: 'Purchases are not available yet.',
       documents: '{{documents}} documents',

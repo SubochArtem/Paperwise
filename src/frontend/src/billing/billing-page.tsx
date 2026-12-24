@@ -144,6 +144,9 @@ function Packages() {
               />
             ))}
           </ul>
+          {enabled && (
+            <p className="text-sm text-muted-foreground">{t('billing.packages.minimumHint')}</p>
+          )}
         </>
       )}
       {create.isError && (

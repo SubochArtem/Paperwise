@@ -145,7 +145,7 @@ Link a chat from Settings with a one-time link, then send invoices to the bot as
 
 #### Billing
 
-When the free documents run out, a user can buy a package: 400 documents for $5, 2,000 for $20 or 6,000 for $50. It is a one-time payment in cryptocurrency on the NOWPayments page, without a subscription. Documents are credited once the payment is confirmed, do not expire and are not stopped by the shared daily demo limit. The page shows the balance and the orders; the upload area, the dashboard and the Telegram bot link to it. Purchases are off until `PAYMENT_PROVIDER` is set.
+When the free documents run out, a user can buy a package: 400 documents for $5, 2,000 for $20 or 6,000 for $50. It is a one-time payment in cryptocurrency on the NOWPayments page, without a subscription. Documents are credited once the payment is confirmed, do not expire and are not stopped by the shared daily demo limit. The $5 package cannot be paid in USDT TRC20, whose minimum payment is higher. The page shows the balance and the orders; the upload area, the dashboard and the Telegram bot link to it. Purchases are off until `PAYMENT_PROVIDER` is set.
 
 ![Billing](docs/screenshots/en/21-billing.png)
 
