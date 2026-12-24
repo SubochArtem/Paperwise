@@ -123,6 +123,8 @@ curl -H "Authorization: Bearer $PAPERWISE_API_KEY" https://<host>/api/documents/
 curl -H "Authorization: Bearer $PAPERWISE_API_KEY" https://<host>/api/quota
 ```
 
+![Руководство по API](screenshots/ru/20-developers.png)
+
 ### Настройки
 
 В настройках есть память о поставщике, Telegram, почтовые ящики, получатели выгрузки и API-ключи; демо-пользователь видит только свой Telegram, свой ящик и свои ключи. Память о поставщике перечитывает документ известного поставщика, подставляя его ранее одобренные счета как примеры.
