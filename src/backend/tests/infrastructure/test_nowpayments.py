@@ -26,16 +26,19 @@ REQUEST = InvoiceRequest(ORDER_ID, Decimal("5.00"), "Paperwise: 400 documents")
 
 def make_provider(
     handler: Callable[[httpx2.Request], httpx2.Response] = lambda _: httpx2.Response(500),
+    *,
+    sandbox: bool = False,
 ) -> NowPaymentsProvider:
     return NowPaymentsProvider(
         httpx2.AsyncClient(transport=httpx2.MockTransport(handler)),
         api_key="api-key",
         ipn_secret=SECRET,
         app_base_url="https://paperwise.test/",
+        sandbox=sandbox,
     )
 
 
-def receive(**changes: Any) -> PaymentUpdate:
+def receive(*, sandbox: bool = False, **changes: Any) -> PaymentUpdate:
     payload = {
         "payment_id": 123456789,
         "parent_payment_id": None,
@@ -51,7 +54,8 @@ def receive(**changes: Any) -> PaymentUpdate:
         "fee": {"currency": "btc", "depositFee": 0.09853637216235617, "serviceFee": 0},
     } | changes
     body = json.dumps(payload).encode()
-    return make_provider().parse_webhook(body, {SIGNATURE_HEADER: sign(body, SECRET)})
+    provider = make_provider(sandbox=sandbox)
+    return provider.parse_webhook(body, {SIGNATURE_HEADER: sign(body, SECRET)})
 
 
 async def test_creates_an_invoice() -> None:
@@ -139,6 +143,11 @@ def test_signature_covers_sorted_json_with_the_numbers_as_sent() -> None:
 )
 def test_payment_statuses(changes: dict[str, Any], state: PaymentState, paid: str) -> None:
     assert receive(**changes) == PaymentUpdate(ORDER_ID, state, Decimal(paid))
+
+
+def test_finished_without_money_counts_only_in_the_sandbox() -> None:
+    assert receive(actually_paid=0).paid_usd == 0
+    assert receive(actually_paid=0, sandbox=True).paid_usd == 20
 
 
 @pytest.mark.parametrize(

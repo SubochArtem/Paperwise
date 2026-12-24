@@ -84,13 +84,14 @@ class NowPaymentsProvider:
         api_key: str,
         ipn_secret: str,
         app_base_url: str,
-        api_url: str = API_URL,
+        sandbox: bool = False,
     ) -> None:
         self._client = client
         self._api_key = api_key
         self._ipn_secret = ipn_secret
         self._app_base_url = app_base_url.rstrip("/")
-        self._api_url = api_url
+        self._sandbox = sandbox
+        self._api_url = SANDBOX_API_URL if sandbox else API_URL
 
     async def create_invoice(self, request: InvoiceRequest) -> Invoice:
         billing_page = f"{self._app_base_url}/billing"
@@ -134,12 +135,12 @@ class NowPaymentsProvider:
         if not hmac.compare_digest(signature.strip().encode(), expected.encode()):
             raise InvalidWebhookError("Wrong signature")
         try:
-            return _to_update(_parse(body))
+            return _to_update(_parse(body), sandbox=self._sandbox)
         except (ValueError, KeyError, TypeError, ArithmeticError) as error:
             raise InvalidWebhookError("Unexpected payload") from error
 
 
-def _to_update(data: Mapping[str, Any]) -> PaymentUpdate:
+def _to_update(data: Mapping[str, Any], *, sandbox: bool) -> PaymentUpdate:
     order_id = UUID(data["order_id"])
     status = data["payment_status"]
     state = _STATES[status]
@@ -158,6 +159,9 @@ def _to_update(data: Mapping[str, Any]) -> PaymentUpdate:
     if data["price_currency"].lower() != "usd":
         raise ValueError("Price is not in USD")
     price = Decimal(data["price_amount"])
+    # Sandbox payments are simulated: they finish with nothing actually paid.
+    if sandbox and status == "finished":
+        return PaymentUpdate(order_id, state, price)
     share = Decimal(data["actually_paid"]) / Decimal(data["pay_amount"])
     if not share.is_finite() or share < 0:
         raise ValueError("Invalid amounts")
@@ -178,5 +182,5 @@ async def open_nowpayments(
             api_key=api_key,
             ipn_secret=ipn_secret,
             app_base_url=app_base_url,
-            api_url=SANDBOX_API_URL if sandbox else API_URL,
+            sandbox=sandbox,
         )
