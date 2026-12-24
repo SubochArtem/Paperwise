@@ -90,6 +90,7 @@ async def _route(
             extraction_id=extraction_id,
             approved_by=SYSTEM_APPROVER,
             doc_type=result.doc_type.value,
+            counterparty_id=counterparty_id,
         ),
     )
 

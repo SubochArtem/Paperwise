@@ -19,6 +19,7 @@ class DocumentApproved(Event):
     approved_by: str
     # Events stored before contracts existed carry no doc_type; they were all invoice-shaped.
     doc_type: str = "invoice"
+    counterparty_id: UUID | None = None
 
     @property
     def is_contract(self) -> bool:

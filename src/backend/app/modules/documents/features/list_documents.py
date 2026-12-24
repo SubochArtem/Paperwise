@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
@@ -29,6 +30,17 @@ async def list_documents(
     user: CurrentUserDep,
     status: Annotated[list[DocumentStatus] | None, Query()] = None,
     source: Annotated[list[DocumentSource] | None, Query()] = None,
+    q: Annotated[
+        str | None, Query(max_length=200, description="Part of the file name, case-insensitive")
+    ] = None,
+    doc_type: Annotated[list[str] | None, Query()] = None,
+    counterparty_id: UUID | None = None,
+    received_from: Annotated[
+        datetime | None, Query(description="Only documents received at or after this time")
+    ] = None,
+    received_before: Annotated[
+        datetime | None, Query(description="Only documents received before this time")
+    ] = None,
     updated_since: Annotated[
         datetime | None,
         Query(description="Only documents changed at or after this time (ISO 8601)"),
@@ -41,6 +53,16 @@ async def list_documents(
         query = query.where(Document.status.in_(status))
     if source:
         query = query.where(Document.source.in_(source))
+    if q and (term := q.strip()):
+        query = query.where(Document.filename.icontains(term, autoescape=True))
+    if doc_type:
+        query = query.where(Document.doc_type.in_(doc_type))
+    if counterparty_id is not None:
+        query = query.where(Document.counterparty_id == counterparty_id)
+    if received_from is not None:
+        query = query.where(Document.created_at >= received_from)
+    if received_before is not None:
+        query = query.where(Document.created_at < received_before)
     if updated_since is not None:
         query = query.where(Document.updated_at >= updated_since)
     total = await session.scalar(select(func.count()).select_from(query.subquery()))

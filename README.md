@@ -29,7 +29,7 @@ Staff sign in with a password. Anyone can try the demo with Google. Demo users g
 
 ### Inbox and documents
 
-Drop PDF, PNG or JPEG files, or paste them with Ctrl+V. Statuses update live (server-sent events). A file uploaded twice is recognized by its hash and does not create a second document.
+Drop PDF, PNG or JPEG files, or paste them with Ctrl+V. Statuses update live (server-sent events). A file uploaded twice is recognized by its hash and does not create a second document. The documents list can be searched by file name and filtered by status, source, document type, counterparty and receipt date; the filters live in the URL, so a filtered view can be bookmarked or shared.
 
 ![Documents](docs/screenshots/en/02-documents.png)
 
@@ -113,7 +113,7 @@ Link a chat from Settings with a one-time link, then send invoices to the bot as
 
 ### API access
 
-Connect your own systems and scripts: create a personal API key in Settings → API keys and send it as `Authorization: Bearer pw_...`. A key acts as its owner, with the same access, data and document quota; it is shown once, can be revoked at any time, and cannot create other keys, link Telegram or set up export targets and mailboxes (these need a browser sign-in, so a leaked key leaves nothing behind once revoked). A failed document can be rerun; each document gets 3 extraction attempts in total. Documents sent with a key get the source `api`. `GET /api/quota` returns the remaining document quota, and `GET /api/documents` filters by `source`, `status` and `updated_since` for polling. A short guide with ready-to-run examples is at `/developers` (linked from the API keys section); the full interactive reference is at `/api/docs`.
+Connect your own systems and scripts: create a personal API key in Settings → API keys and send it as `Authorization: Bearer pw_...`. A key acts as its owner, with the same access, data and document quota; it is shown once, can be revoked at any time, and cannot create other keys, link Telegram or set up export targets and mailboxes (these need a browser sign-in, so a leaked key leaves nothing behind once revoked). A failed document can be rerun; each document gets 3 extraction attempts in total. Documents sent with a key get the source `api`. `GET /api/quota` returns the remaining document quota, and `GET /api/documents` filters by `source`, `status` and `updated_since` for polling (and by `q`, `doc_type`, `counterparty_id`, `received_from` / `received_before`). A short guide with ready-to-run examples is at `/developers` (linked from the API keys section); the full interactive reference is at `/api/docs`.
 
 ```bash
 curl -H "Authorization: Bearer $PAPERWISE_API_KEY" -F file=@invoice.pdf https://<host>/api/documents

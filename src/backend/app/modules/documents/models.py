@@ -43,6 +43,8 @@ class Document(Base):
     source: Mapped[str] = mapped_column(String(20))
     source_ref: Mapped[str | None] = mapped_column(String(500))
     doc_type: Mapped[str | None] = mapped_column(String(50))
+    # Copied from validation and review events, so the list can be filtered by it.
+    counterparty_id: Mapped[UUID | None] = mapped_column(index=True)
     status: Mapped[str] = mapped_column(String(20), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True

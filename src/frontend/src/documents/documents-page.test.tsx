@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { documentList, makeDocument, stubApi } from '@/test/api'
 import { renderApp } from '@/test/render'
 
@@ -53,7 +53,67 @@ describe('documents page', () => {
     })
     renderApp('/documents?status=%5B%22failed%22%2C%22bogus%22%5D')
 
-    expect(await screen.findByText('No documents yet.')).toBeInTheDocument()
+    expect(await screen.findByText('No documents match the filters.')).toBeInTheDocument()
     expect(requests[0]?.searchParams.getAll('status')).toEqual(['failed'])
+  })
+
+  it('searches by file name and keeps other filters', async () => {
+    const requests: URL[] = []
+    stubApi((url) => {
+      if (url.pathname !== '/api/documents') return undefined
+      requests.push(url)
+      return documentList([makeDocument({ doc_type: 'act' })])
+    })
+    const { router } = renderApp('/documents?source=email&page=3')
+
+    expect(await screen.findByText('Act')).toBeInTheDocument()
+    expect(requests[0]?.searchParams.get('offset')).toBe('50')
+
+    await userEvent.type(screen.getByRole('searchbox'), ' march ')
+    await vi.waitFor(() => {
+      expect(requests.at(-1)?.searchParams.get('q')).toBe('march')
+    })
+    const last = requests.at(-1)
+    expect(last?.searchParams.getAll('source')).toEqual(['email'])
+    expect(last?.searchParams.get('offset')).toBe('0')
+    expect(router.state.location.search).toEqual({ q: 'march', source: 'email' })
+  })
+
+  it('filters by type, counterparty and receipt dates, then resets', async () => {
+    const supplier = '00000000-0000-0000-0000-0000000000cc'
+    const requests: URL[] = []
+    stubApi((url) => {
+      if (url.pathname === '/api/counterparties') {
+        return Response.json({
+          items: [{ id: supplier, name: 'Paper Co', tax_id: null, aliases: [] }],
+          total: 1,
+        })
+      }
+      if (url.pathname !== '/api/documents') return undefined
+      requests.push(url)
+      return documentList([])
+    })
+    renderApp('/documents')
+
+    await screen.findByRole('option', { name: 'Paper Co' })
+    await userEvent.selectOptions(screen.getByLabelText('Type'), 'Contract')
+    await userEvent.selectOptions(screen.getByLabelText('Counterparty'), 'Paper Co')
+    await userEvent.type(screen.getByLabelText('Received from'), '2026-03-01')
+    await userEvent.type(screen.getByLabelText('Received to'), '2026-03-31')
+
+    await vi.waitFor(() => {
+      expect(requests.at(-1)?.searchParams.has('received_before')).toBe(true)
+    })
+    const last = requests.at(-1)
+    expect(last?.searchParams.getAll('doc_type')).toEqual(['contract'])
+    expect(last?.searchParams.get('counterparty_id')).toBe(supplier)
+    expect(last?.searchParams.get('received_from')).toBe(new Date(2026, 2, 1).toISOString())
+    expect(last?.searchParams.get('received_before')).toBe(new Date(2026, 3, 1).toISOString())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+    await vi.waitFor(() => {
+      expect([...(requests.at(-1)?.searchParams.keys() ?? [])].sort()).toEqual(['limit', 'offset'])
+    })
+    expect(screen.queryByRole('button', { name: 'Reset filters' })).not.toBeInTheDocument()
   })
 })

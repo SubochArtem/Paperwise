@@ -41,6 +41,26 @@ async def test_approval_moves_document_to_approved(session: AsyncSession) -> Non
     assert reason == "Approved by system"
 
 
+async def test_approval_records_the_reviewers_counterparty(session: AsyncSession) -> None:
+    document = await add_document(session, status=DocumentStatus.NEEDS_REVIEW)
+    document.counterparty_id = uuid7()
+    await session.flush()
+    chosen = uuid7()
+
+    await on_document_approved(
+        session,
+        DocumentApproved(
+            document_id=document.id,
+            extraction_id=uuid7(),
+            approved_by="someone",
+            counterparty_id=chosen,
+        ),
+    )
+
+    await session.refresh(document)
+    assert document.counterparty_id == chosen
+
+
 async def test_stale_review_required_after_approval_is_ignored(session: AsyncSession) -> None:
     document = await add_document(session, status=DocumentStatus.APPROVED)
 

@@ -8,7 +8,7 @@ import { useListExports } from '@/api/generated/export/export'
 import { useGetDocumentReview } from '@/api/generated/review/review'
 import { Button } from '@/components/ui/button'
 import { DocumentExtraction, DocumentIssues } from '@/documents/document-data'
-import { formatDateTime, formatFileSize } from '@/documents/format'
+import { docTypeLabel, formatDateTime, formatFileSize } from '@/documents/format'
 import { RerunButton } from '@/documents/rerun-button'
 import { StatusBadge } from '@/documents/status-badge'
 import { JobStatusBadge } from '@/export/job-status-badge'
@@ -54,7 +54,7 @@ function DocumentView({ document }: { document: DocumentDetails }) {
     facts.push([t('document.fields.pages'), String(document.page_count)])
   }
   if (document.doc_type !== null) {
-    facts.push([t('document.fields.type'), document.doc_type])
+    facts.push([t('document.fields.type'), docTypeLabel(t, document.doc_type)])
   }
 
   return (

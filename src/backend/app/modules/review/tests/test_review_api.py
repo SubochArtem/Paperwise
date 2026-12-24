@@ -187,6 +187,7 @@ async def test_approve_unchanged(client: AsyncClient, session: AsyncSession) -> 
         task.extraction_id,
         str(REVIEWER.id),
     )
+    assert event.counterparty_id == task.counterparty_id
 
 
 async def test_approve_with_corrections(client: AsyncClient, session: AsyncSession) -> None:
@@ -220,6 +221,8 @@ async def test_approve_with_corrections(client: AsyncClient, session: AsyncSessi
     stored = await session.get(ApprovedDocument, task.document_id)
     assert stored is not None
     assert (stored.data["number"], stored.counterparty_id) == ("INV-43", None)
+    [event] = await published(session, DocumentApproved)
+    assert event.counterparty_id is None
     listed = (await client.get("/api/reviews", params={"status": "approved"})).json()
     assert listed["items"][0]["invoice_number"] == "INV-43"
 
