@@ -23,7 +23,7 @@ export const testUser: Me = {
 export const telegramDisabled = { enabled: false, bot_username: null, link: null }
 
 // Every stub answers /api/auth/me with testUser (/api/telegram with a disabled bot,
-// /api/auth/options without Google, /api/api-keys with no keys) unless
+// /api/auth/options without Google, /api/api-keys and /api/counterparties empty) unless
 // the handler handles it first.
 export function meResponse(user: Me | null = testUser): Response {
   return user
@@ -49,6 +49,8 @@ function defaultResponse(url: URL, init: RequestInit): Response | undefined {
   if (url.pathname === '/api/telegram') return Response.json(telegramDisabled)
   if (url.pathname === '/api/auth/options') return Response.json({ google: false })
   if (url.pathname === '/api/api-keys' && (init.method ?? 'GET') === 'GET') return Response.json([])
+  if (url.pathname === '/api/counterparties' && (init.method ?? 'GET') === 'GET')
+    return Response.json({ items: [], total: 0 })
   return undefined
 }
 

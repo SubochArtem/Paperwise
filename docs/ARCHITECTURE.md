@@ -137,11 +137,11 @@ Published through the transactional outbox; consumers are idempotent (`processed
 | `ExtractionStarted` | extraction | extraction, documents |
 | `ExtractionCompleted` (`doc_type`, `page_count`) | extraction | validation, contracts, documents |
 | `ExtractionFailed` | extraction | documents, notifications |
-| `ValidationCompleted` (decision `auto`/`review`, `counterparty_id`) | validation | review |
+| `ValidationCompleted` (decision `auto`/`review`, `counterparty_id`) | validation | review, documents |
 | `ContractAnalyzed` (decision `auto`/`review`) | contracts | review |
 | `ContractExpiring` (`number`, `supplier_name`, `end_date`, `days_left`) | contracts | notifications |
 | `ReviewRequired` | review | documents, notifications |
-| `DocumentApproved` (by `system`/user, `doc_type`) | review | export, documents, counterparties, contracts, notifications, analytics |
+| `DocumentApproved` (by `system`/user, `doc_type`, `counterparty_id`) | review | export, documents, counterparties, contracts, notifications, analytics |
 | `DocumentRejected` (`rejected_by`, `reason`) | review | documents, notifications, analytics |
 | `ExportRequested` (`job_id`, internal) | export | export |
 | `ExportCompleted` (all jobs of the document succeeded) | export | documents |
@@ -253,7 +253,7 @@ Implementation:
 
 - Secrets stored in the DB (mailbox passwords, webhook target secrets) are Fernet-encrypted with `SECRETS_ENCRYPTION_KEY` (`shared/crypto.py`): mailbox passwords through the `EncryptedText` column type, webhook secrets explicitly in `WebhookConfigIn.to_stored()` / `run_export`. The key list is comma-separated: the first key encrypts, all decrypt, so a new key is prepended and the old one dropped once values are re-encrypted. Required in production; elsewhere a committed dev key is used. Losing the key makes the stored secrets unreadable (re-enter them in the UI).
 
-**documents** — `mailboxes` (see "Email intake"); `documents` (id, file_key, file_hash unique, filename, mime_type, size_bytes, page_count, source, source_ref, doc_type, status, created_at, updated_at); `status_history` (document_id, from_status, to_status, reason, at)
+**documents** — `mailboxes` (see "Email intake"); `documents` (id, file_key, file_hash unique, filename, mime_type, size_bytes, page_count, source, source_ref, doc_type, counterparty_id, status, created_at, updated_at; `counterparty_id` is a copy for list filtering: set from `ValidationCompleted` unless the document is already approved, then from `DocumentApproved`, which is final); `status_history` (document_id, from_status, to_status, reason, at)
 
 **extraction** — `extractions` (id, document_id, attempt, model, prompt_version, input_mode, data jsonb, raw_response jsonb, tokens_in, tokens_out, cost, latency_ms, error, created_at)
 

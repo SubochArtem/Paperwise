@@ -10,6 +10,14 @@ import type { DocumentStatus } from './documentStatus';
 export type ListDocumentsParams = {
   status?: DocumentStatus[] | null;
   source?: DocumentSource[] | null;
+  /** Part of the file name, case-insensitive */
+  q?: string | null;
+  doc_type?: string[] | null;
+  counterparty_id?: string | null;
+  /** Only documents received at or after this time */
+  received_from?: string | null;
+  /** Only documents received before this time */
+  received_before?: string | null;
   /** Only documents changed at or after this time (ISO 8601) */
   updated_since?: string | null;
   /**

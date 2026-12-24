@@ -151,7 +151,10 @@ def test_registry_wires_pipeline() -> None:
         "documents.on_extraction_failed",
         "notifications.on_extraction_failed",
     }
-    assert consumers(ValidationCompleted) == {"review.route_document"}
+    assert consumers(ValidationCompleted) == {
+        "review.route_document",
+        "documents.on_validation_completed",
+    }
     assert consumers(ContractAnalyzed) == {"review.route_contract"}
     assert consumers(ReviewRequired) == {
         "documents.on_review_required",
