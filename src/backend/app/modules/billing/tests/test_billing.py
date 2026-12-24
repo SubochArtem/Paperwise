@@ -100,6 +100,23 @@ async def test_packages(client: AsyncClient, app: FastAPI) -> None:
     assert (await client.get("/api/billing/packages")).json()["purchases_enabled"] is False
 
 
+async def test_test_package_is_sold_only_when_enabled(
+    client: AsyncClient, app: FastAPI, session: AsyncSession
+) -> None:
+    async def codes() -> list[str]:
+        items = (await client.get("/api/billing/packages")).json()["items"]
+        return [item["code"] for item in items]
+
+    assert "test" not in await codes()
+    refused = await client.post("/api/billing/orders", json={"package": "test"})
+    assert refused.status_code == 404
+
+    app.state.settings = Settings(app_env="test", billing_test_package=True)
+    assert await codes() == ["test", "starter", "pro", "business"]
+    await notify(client, (await buy(client, "test"))["id"], "0.10")
+    assert await purchased_documents(session, DEMO.id) == 10
+
+
 async def test_paid_order_is_credited_once(client: AsyncClient, session: AsyncSession) -> None:
     order = await buy(client)
     assert order["status"] == "pending"

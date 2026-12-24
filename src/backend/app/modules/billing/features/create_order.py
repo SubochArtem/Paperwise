@@ -10,6 +10,7 @@ from app.modules.billing.domain import MAX_ORDERS_PER_HOUR, OrderStatus, find_pa
 from app.modules.billing.models import Order
 from app.modules.billing.schemas import OrderOut
 from app.modules.identity.public import BROWSER_ONLY, SessionCurrentUserDep, sees_all_data
+from app.shared.config import SettingsDep
 from app.shared.db import SessionDep
 from app.shared.payments import InvoiceRequest, PaymentProviderError
 
@@ -39,12 +40,13 @@ async def create_order(
     session: SessionDep,
     user: SessionCurrentUserDep,
     provider: PaymentProviderDep,
+    settings: SettingsDep,
 ) -> OrderOut:
     if provider is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "purchases_disabled")
     if sees_all_data(user):
         raise HTTPException(status.HTTP_409_CONFLICT, "unlimited_account")
-    package = find_package(body.package)
+    package = find_package(body.package, with_test=settings.billing_test_package)
     if package is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown package")
     recent = await session.scalar(

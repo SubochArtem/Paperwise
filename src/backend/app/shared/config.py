@@ -80,6 +80,8 @@ class Settings(BaseSettings):
     nowpayments_ipn_secret: SecretStr | None = None
     # Test environment with its own keys, no real money.
     nowpayments_sandbox: bool = False
+    # Also offers 10 documents for $0.10, to check live payments cheaply; visible to every buyer.
+    billing_test_package: bool = False
     # Password login throttling: attempts per client IP and failed attempts per email are counted
     # in a fixed window; over either limit the login gets 429 before the password is checked.
     login_window_seconds: int = 15 * 60

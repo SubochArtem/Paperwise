@@ -18,6 +18,9 @@ PACKAGES = (
     Package("business", Decimal("50.00"), 6000),
 )
 
+# A real purchase for cents, to check live payments; offered only while the setting is on.
+TEST_PACKAGE = Package("test", Decimal("0.10"), 10)
+
 MAX_ORDERS_PER_HOUR = 10
 
 
@@ -34,8 +37,13 @@ class EntryReason(StrEnum):
     DOCUMENT = "document"
 
 
-def find_package(code: str) -> Package | None:
-    return next((package for package in PACKAGES if package.code == code), None)
+def available_packages(*, with_test: bool) -> tuple[Package, ...]:
+    return (TEST_PACKAGE, *PACKAGES) if with_test else PACKAGES
+
+
+def find_package(code: str, *, with_test: bool) -> Package | None:
+    packages = available_packages(with_test=with_test)
+    return next((package for package in packages if package.code == code), None)
 
 
 def next_status(
