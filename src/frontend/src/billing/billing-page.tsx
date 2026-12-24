@@ -201,11 +201,27 @@ interface OrderHistoryProps {
   onPage: (step: number) => void
 }
 
+function SupportLink({ email }: { email: string }) {
+  return (
+    <a href={`mailto:${email}`} className="text-primary hover:underline">
+      {email}
+    </a>
+  )
+}
+
 function OrderHistory({ items, total, isError, offset, onPage }: OrderHistoryProps) {
   const { t } = useTranslation()
+  const { supportEmail } = usePackages()
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">{t('billing.orders.title')}</h2>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold">{t('billing.orders.title')}</h2>
+        {supportEmail && (
+          <p className="text-sm text-muted-foreground">
+            {t('billing.orders.support')} <SupportLink email={supportEmail} />
+          </p>
+        )}
+      </div>
       {isError ? (
         <p className="text-sm text-destructive">{t('billing.orders.loadError')}</p>
       ) : !items ? (

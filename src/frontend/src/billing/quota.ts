@@ -25,6 +25,7 @@ export function usePackages(): {
   enabled: boolean
   isError: boolean
   isPending: boolean
+  supportEmail: string | null
 } {
   const isDemo = useCurrentUser()?.role === 'demo'
   const { data, isError, isPending } = useListPackages({
@@ -36,5 +37,6 @@ export function usePackages(): {
     enabled: list?.purchases_enabled ?? false,
     isError,
     isPending,
+    supportEmail: list?.support_email ?? null,
   }
 }

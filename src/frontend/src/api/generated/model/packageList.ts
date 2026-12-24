@@ -9,4 +9,5 @@ import type { PackageOut } from './packageOut';
 export interface PackageList {
   items: PackageOut[];
   purchases_enabled: boolean;
+  support_email: string | null;
 }

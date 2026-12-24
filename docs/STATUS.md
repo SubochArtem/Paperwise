@@ -12,7 +12,7 @@
   - [x] PR 2 (`feat/billing-nowpayments`): NOWPayments adapter, `/billing` page (balance, packages, orders), "Buy" links in the dropzone, dashboard and bot, manual `billing.cli settle`, READMEs. Checked in the NOWPayments sandbox 2026-12-24 (invoice, real IPN signature, partial payment, credit); the sandbox always sends `actually_paid: 0`, so the amount check runs for real only with the first live payment. To repeat: tunnel to the API, `APP_BASE_URL` = tunnel URL; `POST /v1/invoice-payment` with `case: success` or `partially_paid` simulates a payment.
   - [x] Purchases are on in production since 2026-12-24 (`PAYMENT_PROVIDER=nowpayments`). Live minimums: under $0.50 for most coins, USDC Solana $1.6, BTC $3.3, USDT TRC20 $9.7 (hint on the page).
   - [x] Live payment checked 2026-12-24 with the test package ($0.10 in BNB BSC): three signed webhooks accepted, the amount matched, 10 documents credited once, about 100 s from order to credit. The test package is off again (`BILLING_TEST_PACKAGE=true` brings it back; $0.10 is below the USDT BSC minimum).
-  - [ ] A contact for buyers whose payment came short: the page says "contact the administrator" but not where (the user sends an email or Telegram).
+  - [x] Contact for buyers: `SUPPORT_EMAIL`, shown on the billing page. M11 is complete. Next: pick the next milestone with the user.
   - Gateway facts (2026-12-24): 1 % service fee, minimum about $2–5 depending on the coin, KYC for crypto-only merchants only when a transaction is flagged. Cryptomus: 2 % for new merchants, KYC and written consent for commercial use. CryptoBot docs were not readable.
 
 - Documents search and filters merged (#43): `q`, `doc_type`, `counterparty_id`, date range; `documents.counterparty_id` kept by events.

@@ -20,6 +20,8 @@ class PackageList(BaseModel):
     items: list[PackageOut]
     # False while no payment provider is configured.
     purchases_enabled: bool
+    # Whom to write to about a payment.
+    support_email: str | None
 
 
 @router.get("/billing/packages")
@@ -30,4 +32,5 @@ async def list_packages(provider: PaymentProviderDep, settings: SettingsDep) -> 
             for p in available_packages(with_test=settings.billing_test_package)
         ],
         purchases_enabled=provider is not None,
+        support_email=settings.support_email,
     )

@@ -6761,12 +6761,24 @@
           "purchases_enabled": {
             "type": "boolean",
             "title": "Purchases Enabled"
+          },
+          "support_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Email"
           }
         },
         "type": "object",
         "required": [
           "items",
-          "purchases_enabled"
+          "purchases_enabled",
+          "support_email"
         ],
         "title": "PackageList"
       },

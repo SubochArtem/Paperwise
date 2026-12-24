@@ -40,6 +40,7 @@ export function packageList(enabled = false): Response {
       { code: 'business', price_usd: '50.00', documents: 6000 },
     ],
     purchases_enabled: enabled,
+    support_email: 'help@example.com',
   } satisfies PackageList)
 }
 

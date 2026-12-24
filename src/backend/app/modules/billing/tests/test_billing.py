@@ -96,8 +96,12 @@ async def test_packages(client: AsyncClient, app: FastAPI) -> None:
     assert body["purchases_enabled"] is True
     assert {"code": "pro", "price_usd": "20.00", "documents": 2000} in body["items"]
 
+    assert body["support_email"] is None
+
     app.state.payment_provider = None
-    assert (await client.get("/api/billing/packages")).json()["purchases_enabled"] is False
+    app.state.settings = Settings(app_env="test", support_email="help@example.com")
+    body = (await client.get("/api/billing/packages")).json()
+    assert (body["purchases_enabled"], body["support_email"]) == (False, "help@example.com")
 
 
 async def test_test_package_is_sold_only_when_enabled(

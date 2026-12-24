@@ -82,6 +82,8 @@ class Settings(BaseSettings):
     nowpayments_sandbox: bool = False
     # Also offers 10 documents for $0.10, to check live payments cheaply; visible to every buyer.
     billing_test_package: bool = False
+    # Shown to buyers on the billing page, e.g. for a payment that came short.
+    support_email: str | None = None
     # Password login throttling: attempts per client IP and failed attempts per email are counted
     # in a fixed window; over either limit the login gets 429 before the password is checked.
     login_window_seconds: int = 15 * 60
@@ -109,6 +111,7 @@ class Settings(BaseSettings):
         "payment_provider",
         "nowpayments_api_key",
         "nowpayments_ipn_secret",
+        "support_email",
         mode="before",
     )
     @classmethod
