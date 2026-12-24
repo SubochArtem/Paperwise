@@ -33,6 +33,7 @@ from app.modules.documents.features.track_review import (
     on_document_rejected,
     on_review_required,
 )
+from app.modules.documents.features.track_validation import on_validation_completed
 from app.modules.export.events import ExportCompleted, ExportFailed, ExportRequested
 from app.modules.export.features.queue_exports import queue_exports
 from app.modules.export.features.run_export import RunExport
@@ -93,6 +94,9 @@ def build_registry(
                 ValidateDocument(settings.auto_approve_max_amount),
             ),
             Consumer("review.route_document", ValidationCompleted, route_document),
+            Consumer(
+                "documents.on_validation_completed", ValidationCompleted, on_validation_completed
+            ),
             Consumer("contracts.analyze_contract", ExtractionCompleted, analyze_contract),
             Consumer("review.route_contract", ContractAnalyzed, route_contract),
             Consumer("contracts.register_contract", DocumentApproved, register_contract),

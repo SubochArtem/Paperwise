@@ -61,6 +61,54 @@ async def test_list_filters_by_source_and_change_time(
     assert [item["id"] for item in changed.json()["items"]] == [str(recent.id)]
 
 
+async def test_list_searches_file_names(client: AsyncClient, session: AsyncSession) -> None:
+    march = await add_document(session, filename="Invoice_March.pdf")
+    await add_document(session, filename="act-april.pdf")
+    percent = await add_document(session, filename="100%_paid.pdf")
+
+    found = (await client.get("/api/documents", params={"q": " invoice_m "})).json()
+    assert [item["id"] for item in found["items"]] == [str(march.id)]
+
+    literal = (await client.get("/api/documents", params={"q": "%"})).json()
+    assert [item["id"] for item in literal["items"]] == [str(percent.id)]
+
+    underscore = (await client.get("/api/documents", params={"q": "e_m"})).json()
+    assert [item["id"] for item in underscore["items"]] == [str(march.id)]
+
+
+async def test_list_filters_by_type_counterparty_and_receipt_time(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    supplier = uuid7()
+    invoice = await add_document(session)
+    invoice.doc_type, invoice.counterparty_id = "invoice", supplier
+    contract = await add_document(session)
+    contract.doc_type, contract.counterparty_id = "contract", supplier
+    act = await add_document(session)
+    act.doc_type = "act"
+    now = datetime.now(UTC)
+    invoice.created_at = now - timedelta(days=10)
+    contract.created_at = now - timedelta(days=3)
+    act.created_at = now
+    await session.flush()
+
+    by_type = (await client.get("/api/documents", params={"doc_type": ["invoice", "act"]})).json()
+    assert {item["id"] for item in by_type["items"]} == {str(invoice.id), str(act.id)}
+
+    by_counterparty = await client.get("/api/documents", params={"counterparty_id": str(supplier)})
+    assert {item["id"] for item in by_counterparty.json()["items"]} == {
+        str(invoice.id),
+        str(contract.id),
+    }
+
+    window = {
+        "received_from": (now - timedelta(days=5)).isoformat(),
+        "received_before": (now - timedelta(days=1)).isoformat(),
+    }
+    in_window = (await client.get("/api/documents", params=window)).json()
+    assert [item["id"] for item in in_window["items"]] == [str(contract.id)]
+
+
 async def test_list_rejects_unknown_status_and_bad_limit(client: AsyncClient) -> None:
     assert (await client.get("/api/documents", params={"status": "nope"})).status_code == 422
     assert (await client.get("/api/documents", params={"source": "fax"})).status_code == 422

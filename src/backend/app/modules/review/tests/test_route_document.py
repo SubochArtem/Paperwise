@@ -72,6 +72,7 @@ async def test_auto_decision_approves_as_system(session: AsyncSession) -> None:
     [message] = await published(session, DocumentApproved)
     assert (message.document_id, message.extraction_id) == (event.document_id, event.extraction_id)
     assert message.approved_by == SYSTEM_APPROVER
+    assert message.counterparty_id == event.counterparty_id
     assert await tasks(session, event.document_id) == []
 
 

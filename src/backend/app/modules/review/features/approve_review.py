@@ -122,6 +122,7 @@ async def approve_review(
             extraction_id=task.extraction_id,
             approved_by=str(reviewer.id),
             doc_type=doc_type.value,
+            counterparty_id=counterparty_id,
         ),
     )
     await session.flush()
