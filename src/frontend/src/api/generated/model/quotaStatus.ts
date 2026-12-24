@@ -9,5 +9,6 @@ export interface QuotaStatus {
   unlimited: boolean;
   limit: number | null;
   used: number | null;
+  purchased: number | null;
   remaining: number | null;
 }
