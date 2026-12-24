@@ -16,6 +16,7 @@ from app.infrastructure.fake_payments import (
     sign,
     webhook_body,
 )
+from app.modules.billing.cli import settle_order
 from app.modules.billing.domain import MAX_ORDERS_PER_HOUR
 from app.modules.billing.features.receive_payment import apply_payment
 from app.modules.billing.models import Balance, LedgerEntry, Order
@@ -136,6 +137,18 @@ async def test_underpaid_order_is_credited_after_a_top_up(
     assert await purchased_documents(session, DEMO.id) == 0
 
     await notify(client, order["id"], "20")
+    assert await purchased_documents(session, DEMO.id) == 2000
+
+
+async def test_settling_an_order_by_hand_credits_it_once(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    order = await buy(client)
+    await notify(client, order["id"], "0", PaymentState.EXPIRED)
+
+    assert "Credited 2000" in await settle_order(session, UUID(order["id"]))
+    assert "Already paid" in await settle_order(session, UUID(order["id"]))
+    assert await settle_order(session, uuid7()) == "Order not found"
     assert await purchased_documents(session, DEMO.id) == 2000
 
 

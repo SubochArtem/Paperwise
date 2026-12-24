@@ -74,7 +74,12 @@ class Settings(BaseSettings):
     # New demo documents accepted per UTC day across all demo users: bounds daily LLM spend.
     demo_daily_document_limit: int = 200
     # Sells document packages; unset disables purchases. "fake" takes no money: development only.
-    payment_provider: Literal["fake"] | None = None
+    payment_provider: Literal["fake", "nowpayments"] | None = None
+    nowpayments_api_key: SecretStr | None = None
+    # Signs the payment webhooks (IPN) sent to APP_BASE_URL + /api/billing/webhook.
+    nowpayments_ipn_secret: SecretStr | None = None
+    # Test environment with its own keys, no real money.
+    nowpayments_sandbox: bool = False
     # Password login throttling: attempts per client IP and failed attempts per email are counted
     # in a fixed window; over either limit the login gets 429 before the password is checked.
     login_window_seconds: int = 15 * 60
@@ -100,6 +105,8 @@ class Settings(BaseSettings):
         "telegram_bot_token",
         "telegram_bot_username",
         "payment_provider",
+        "nowpayments_api_key",
+        "nowpayments_ipn_secret",
         mode="before",
     )
     @classmethod
@@ -122,6 +129,16 @@ class Settings(BaseSettings):
     def _forbid_fake_payments_in_production(self) -> Settings:
         if self.app_env == "production" and self.payment_provider == "fake":
             raise ValueError("PAYMENT_PROVIDER=fake is not allowed in production")
+        if self.app_env == "production" and self.nowpayments_sandbox:
+            raise ValueError("NOWPAYMENTS_SANDBOX is not allowed in production")
+        return self
+
+    @model_validator(mode="after")
+    def _require_nowpayments_keys(self) -> Settings:
+        if self.payment_provider == "nowpayments" and not (
+            self.nowpayments_api_key and self.nowpayments_ipn_secret
+        ):
+            raise ValueError("NOWPAYMENTS_API_KEY and NOWPAYMENTS_IPN_SECRET are required")
         return self
 
     @model_validator(mode="after")
