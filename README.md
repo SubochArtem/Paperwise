@@ -45,6 +45,7 @@ Invoices, acts, UPDs, waybills and contracts arrive by upload, email, Telegram o
 - **Export** to a signed webhook, Google Sheets, XLSX or CSV, with retries.
 - **Live statuses and a dashboard:** straight-through rate, LLM cost per document, processing time and the most common issues.
 - **Measured quality:** evals on synthetic and real documents, with side-by-side comparison of runs.
+- **Paid document packages:** one-time crypto payments through NOWPayments, with a balance and order history.
 - **Isolated demo accounts** with Google sign-in, English and Russian UI, light and dark themes.
 
 <details>
@@ -141,6 +142,12 @@ Line items sheet: one row per invoice line with quantity, unit, price, net, VAT 
 Link a chat from Settings with a one-time link, then send invoices to the bot as files or photos. The bot replies to each document with its outcome. It also notifies linked users when a document needs review or fails to process, and reminds them 30, 7 and 1 days before a contract ends (renewing contracts excluded). Messages go only to the document's owner: demo users hear about their own documents, staff about the organization's. Documents sent with an API key get their outcome in Telegram too. Settings let each user choose which messages to receive. Demo users can link their own chat too; documents sent to the bot count against their quota.
 
 ![Telegram bot](docs/screenshots/telegram-bot.png)
+
+#### Billing
+
+When the free documents run out, a user can buy a package: 400 documents for $5, 2,000 for $20 or 6,000 for $50. It is a one-time payment in cryptocurrency on the NOWPayments page, without a subscription. Documents are credited once the payment is confirmed, do not expire and are not stopped by the shared daily demo limit. The $5 package cannot be paid in USDT TRC20, whose minimum payment is higher. The page shows the balance and the orders; the upload area, the dashboard and the Telegram bot link to it. Purchases are off until `PAYMENT_PROVIDER` is set.
+
+![Billing](docs/screenshots/en/21-billing.png)
 
 #### API access
 
@@ -305,6 +312,7 @@ stateDiagram-v2
 | `notifications` | Telegram chat linking, bot intake, notifications |
 | `analytics` | Dashboard metrics |
 | `evals` | Extraction quality runs |
+| `billing` | Document packages, orders, payments, purchased balance |
 | `identity` | Users, sign-in, roles, API keys, demo quota |
 
 **Boundaries**

@@ -1,7 +1,15 @@
 import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { documentList, makeDocument, meResponse, stubApi, testUser } from '@/test/api'
+import {
+  demoUser,
+  documentList,
+  makeDocument,
+  makeQuota,
+  meResponse,
+  packageList,
+  stubApi,
+} from '@/test/api'
 import { renderApp } from '@/test/render'
 
 function pdf(name: string) {
@@ -84,12 +92,9 @@ describe('upload dropzone', () => {
     let used = 19
     stubApi((url, init) => {
       if (url.pathname === '/api/auth/me') {
-        return meResponse({
-          ...testUser,
-          role: 'demo',
-          document_quota: { limit: 20, used, remaining: 20 - used },
-        })
+        return meResponse(demoUser)
       }
+      if (url.pathname === '/api/quota') return Response.json(makeQuota({ used }))
       if (url.pathname !== '/api/documents') return undefined
       if (init.method !== 'POST') return documentList([])
       if (used === 20) return Response.json({ detail: 'quota' }, { status: 403 })
@@ -103,7 +108,28 @@ describe('upload dropzone', () => {
     expect(await screen.findByText('All 20 demo documents are used.')).toBeInTheDocument()
 
     await userEvent.upload(screen.getByLabelText('Choose files'), pdf('extra.pdf'))
-    expect(await screen.findByText('Demo document limit reached')).toBeInTheDocument()
+    expect(await screen.findByText('No documents left')).toBeInTheDocument()
+  })
+
+  it('counts purchased documents and offers to buy more', async () => {
+    stubApi((url, init) => {
+      if (url.pathname === '/api/auth/me') return meResponse(demoUser)
+      if (url.pathname === '/api/quota')
+        return Response.json(makeQuota({ used: 20, purchased: 399 }))
+      if (url.pathname === '/api/billing/packages') return packageList(true)
+      if (url.pathname !== '/api/documents') return undefined
+      if (init.method !== 'POST') return documentList([])
+      return Response.json({ detail: 'quota' }, { status: 403 })
+    })
+    renderApp()
+    expect(await screen.findByText(/399 documents left, 399 of them purchased/)).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Buy documents' })).toHaveAttribute(
+      'href',
+      '/billing',
+    )
+
+    await userEvent.upload(screen.getByLabelText('Choose files'), pdf('extra.pdf'))
+    expect(await screen.findByRole('link', { name: 'Buy' })).toHaveAttribute('href', '/billing')
   })
 
   it('reports the demo daily limit', async () => {

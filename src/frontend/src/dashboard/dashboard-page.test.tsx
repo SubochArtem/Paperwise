@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AnalyticsSummary } from '@/api/generated/model'
-import { meResponse, stubApi, testUser } from '@/test/api'
+import { demoUser, makeQuota, meResponse, stubApi } from '@/test/api'
 import { renderApp } from '@/test/render'
 
 function makeSummary(overrides: Partial<AnalyticsSummary> = {}): AnalyticsSummary {
@@ -85,12 +85,9 @@ describe('Dashboard', () => {
   it('shows demo users their remaining documents and no costs', async () => {
     stubApi((url) => {
       if (url.pathname === '/api/auth/me') {
-        return meResponse({
-          ...testUser,
-          role: 'demo',
-          document_quota: { limit: 20, used: 3, remaining: 17 },
-        })
+        return meResponse(demoUser)
       }
+      if (url.pathname === '/api/quota') return Response.json(makeQuota({ used: 3 }))
       if (url.pathname === '/api/analytics/summary') {
         return Response.json(
           makeSummary({

@@ -65,3 +65,18 @@ def test_production_refuses_fake_payments() -> None:
             secrets_encryption_key=Fernet.generate_key().decode(),
             payment_provider="fake",
         )
+
+
+def test_nowpayments_needs_its_keys_and_real_money_in_production() -> None:
+    with pytest.raises(ValueError, match="NOWPAYMENTS_IPN_SECRET"):
+        Settings(app_env="test", payment_provider="nowpayments", nowpayments_api_key="key")
+    with pytest.raises(ValueError, match="NOWPAYMENTS_SANDBOX"):
+        Settings(
+            app_env="production",
+            auth_secret_key="k" * 32,
+            secrets_encryption_key=Fernet.generate_key().decode(),
+            payment_provider="nowpayments",
+            nowpayments_api_key="key",
+            nowpayments_ipn_secret="secret",
+            nowpayments_sandbox=True,
+        )

@@ -4,9 +4,10 @@ import { cn } from 'cn'
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 import { type DragEvent, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getGetQuotaQueryKey } from '@/api/generated/billing/billing'
 import { getListDocumentsQueryKey, uploadDocument } from '@/api/generated/documents/documents'
 import { ApiError } from '@/api/client'
-import { currentUserKey, useCurrentUser } from '@/auth/session'
+import { usePackages, useQuota } from '@/billing/quota'
 import { Button } from '@/components/ui/button'
 
 const ACCEPT = 'application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg'
@@ -44,7 +45,8 @@ export function UploadDropzone() {
   const nextKey = useRef(0)
   const [items, setItems] = useState<UploadItem[]>([])
   const [dragging, setDragging] = useState(false)
-  const quota = useCurrentUser()?.document_quota
+  const quota = useQuota()
+  const canBuy = usePackages().enabled
 
   const setState = (key: number, state: UploadState, documentId?: string) => {
     setItems((current) =>
@@ -75,7 +77,7 @@ export function UploadDropzone() {
     await Promise.all(added.map(({ file, key }) => upload(file, key)))
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: getListDocumentsQueryKey() }),
-      quota && queryClient.invalidateQueries({ queryKey: currentUserKey }),
+      quota && queryClient.invalidateQueries({ queryKey: getGetQuotaQueryKey() }),
     ])
   }
 
@@ -128,9 +130,19 @@ export function UploadDropzone() {
         </Button>
         {quota && (
           <p className="text-xs text-muted-foreground">
-            {quota.remaining > 0
-              ? t('upload.quota', { remaining: quota.remaining, limit: quota.limit })
-              : t('upload.quotaUsed', { limit: quota.limit })}
+            {quota.purchased > 0
+              ? t('upload.quotaPurchased', { ...quota })
+              : quota.remaining > 0
+                ? t('upload.quota', { ...quota })
+                : t('upload.quotaUsed', { limit: quota.limit })}
+            {canBuy && (
+              <>
+                {' '}
+                <Link to="/billing" className="text-primary hover:underline">
+                  {t('billing.buyMore')}
+                </Link>
+              </>
+            )}
           </p>
         )}
         <input
@@ -179,6 +191,11 @@ export function UploadDropzone() {
                 <span className="ml-auto shrink-0 text-muted-foreground">
                   {t(`upload.state.${item.state}`)}
                 </span>
+                {canBuy && (item.state === 'quotaExceeded' || item.state === 'dailyLimit') && (
+                  <Link to="/billing" className="shrink-0 text-primary hover:underline">
+                    {t('upload.buy')}
+                  </Link>
+                )}
                 {item.state === 'duplicate' && item.documentId && (
                   <Link
                     to="/documents/$documentId"

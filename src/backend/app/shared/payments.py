@@ -31,7 +31,7 @@ class PaymentState(StrEnum):
 class PaymentUpdate:
     order_id: UUID
     state: PaymentState
-    # Total received for the order so far, not the size of the last transfer.
+    # Total received for the order as far as the provider knows, not the last transfer.
     paid_usd: Decimal
 
 

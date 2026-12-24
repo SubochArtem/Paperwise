@@ -44,7 +44,7 @@ async def receive_from_telegram(
         documents.EmptyFileError,
         documents.UnsupportedFileTypeError,
     ) as error:
-        return _refusal(t, error, settings.demo_document_quota)
+        return _refusal(t, error, settings)
 
     document = result.document
     url = domain.document_url(settings.app_base_url, document.id)
@@ -61,13 +61,19 @@ async def receive_from_telegram(
     return with_link(render(t.received, filename=document.filename), url, t.open_document)
 
 
-def _refusal(t: Texts, error: Exception, quota: int) -> str:
+def _refusal(t: Texts, error: Exception, settings: Settings) -> str:
     match error:
         case identity.DocumentQuotaExceededError():
-            return render(t.quota_exceeded, limit=quota)
+            return _offer(t, render(t.quota_exceeded, limit=settings.demo_document_quota), settings)
         case documents.DemoDailyLimitError():
-            return t.daily_limit
+            return _offer(t, t.daily_limit, settings)
         case documents.EmptyFileError():
             return t.empty
         case _:
             return t.unsupported
+
+
+def _offer(t: Texts, reply: str, settings: Settings) -> str:
+    if settings.payment_provider is None:
+        return reply
+    return with_link(reply, domain.billing_url(settings.app_base_url), t.buy_documents)

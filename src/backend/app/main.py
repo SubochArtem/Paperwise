@@ -8,6 +8,7 @@ from app.counterparty_access import RegistryCounterpartyAccess
 from app.infrastructure.fake_payments import FakePaymentProvider
 from app.infrastructure.google_sheets import open_google_sheets_client
 from app.infrastructure.google_sign_in import open_google_sign_in
+from app.infrastructure.nowpayments import open_nowpayments
 from app.infrastructure.redis_rate_limiter import open_redis_rate_limiter
 from app.infrastructure.s3 import open_s3_storage
 from app.modules.analytics.router import router as analytics_router
@@ -61,6 +62,19 @@ def create_app(
             if settings.google_service_account_file is not None:
                 app.state.sheets_client = await stack.enter_async_context(
                     open_google_sheets_client(settings.google_service_account_file)
+                )
+            if (
+                settings.payment_provider == "nowpayments"
+                and settings.nowpayments_api_key
+                and settings.nowpayments_ipn_secret
+            ):
+                app.state.payment_provider = await stack.enter_async_context(
+                    open_nowpayments(
+                        api_key=settings.nowpayments_api_key.get_secret_value(),
+                        ipn_secret=settings.nowpayments_ipn_secret.get_secret_value(),
+                        app_base_url=settings.app_base_url,
+                        sandbox=settings.nowpayments_sandbox,
+                    )
                 )
             await pg_listener.start()
             stack.push_async_callback(pg_listener.stop)

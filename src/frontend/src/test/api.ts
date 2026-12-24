@@ -8,6 +8,8 @@ import type {
   ReviewDetail,
   ReviewList,
   ReviewSummary,
+  PackageList,
+  QuotaStatus,
   ValidationReport,
 } from '@/api/generated/model'
 
@@ -20,10 +22,31 @@ export const testUser: Me = {
   document_quota: null,
 }
 
+export const demoUser: Me = {
+  ...testUser,
+  role: 'demo',
+  document_quota: { limit: 20, used: 0, remaining: 20 },
+}
+
+export function makeQuota({ limit = 20, used = 0, purchased = 0 } = {}): QuotaStatus {
+  return { unlimited: false, limit, used, purchased, remaining: limit - used + purchased }
+}
+
+export function packageList(enabled = false): Response {
+  return Response.json({
+    items: [
+      { code: 'starter', price_usd: '5.00', documents: 400 },
+      { code: 'pro', price_usd: '20.00', documents: 2000 },
+      { code: 'business', price_usd: '50.00', documents: 6000 },
+    ],
+    purchases_enabled: enabled,
+  } satisfies PackageList)
+}
+
 export const telegramDisabled = { enabled: false, bot_username: null, link: null }
 
 // Every stub answers /api/auth/me with testUser (/api/telegram with a disabled bot,
-// /api/auth/options without Google, /api/api-keys and /api/counterparties empty) unless
+// /api/auth/options without Google, /api/quota unused, purchases off, /api/api-keys and /api/counterparties empty) unless
 // the handler handles it first.
 export function meResponse(user: Me | null = testUser): Response {
   return user
@@ -48,6 +71,8 @@ function defaultResponse(url: URL, init: RequestInit): Response | undefined {
   if (url.pathname === '/api/auth/me') return meResponse()
   if (url.pathname === '/api/telegram') return Response.json(telegramDisabled)
   if (url.pathname === '/api/auth/options') return Response.json({ google: false })
+  if (url.pathname === '/api/quota') return Response.json(makeQuota())
+  if (url.pathname === '/api/billing/packages') return packageList()
   if (url.pathname === '/api/api-keys' && (init.method ?? 'GET') === 'GET') return Response.json([])
   if (url.pathname === '/api/counterparties' && (init.method ?? 'GET') === 'GET')
     return Response.json({ items: [], total: 0 })
