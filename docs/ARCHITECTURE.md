@@ -72,6 +72,7 @@ postgres · redis · s3 (SeaweedFS)
 | `analytics` | metrics projection for the dashboard |
 | `evals` | storing and serving eval run results |
 | `identity` | users, login, roles |
+| `billing` | document packages, orders, payments, purchased-document balance |
 
 ### Boundary rules
 
@@ -283,6 +284,8 @@ Implementation:
 
 **identity** — `users` (id, email unique normalized, password_hash, role, is_active, created_at)
 
+**billing** — `balances` (user_id pk, documents ≥ 0); `orders` (id, user_id, package, price_usd, documents, status, paid_usd, provider, provider_invoice_id, payment_url, created_at, paid_at); `ledger_entries` (id, user_id, documents ±, reason, order_id unique, document_id unique, created_at)
+
 **shared** — `outbox` (id, event_type, payload jsonb, created_at, processed_at, attempts, last_error); `processed_events` (consumer, event_id)
 
 ## Email intake
@@ -306,6 +309,7 @@ Implementation:
 | notifications | `GET /api/telegram`, `POST /api/telegram/link-code`, `DELETE /api/telegram/link` |
 | analytics | `GET /api/analytics/summary` (`days` 1–365, `tz` IANA name; totals, per-day volume, top validation issues via `validation.public.rule_counts`) |
 | evals | `GET /api/evals/runs` (`limit`/`offset`, newest first), `GET /api/evals/runs/{id}` (with per-sample results) |
+| billing | `GET /api/quota`, `GET /api/billing/packages`, `GET`/`POST /api/billing/orders`, `POST /api/billing/webhook` (public, signed by the payment provider) |
 | identity | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
 
 ## Frontend
@@ -360,6 +364,15 @@ Implementation:
 - API keys: a user creates personal keys (`identity.api_keys`, at most 10) and calls the API with `Authorization: Bearer pw_<32 random bytes>`. `load_current_user` takes the Bearer key when present, else the session cookie, so every protected route accepts both; a key acts as its owner (role, quota, data scope). Only the SHA-256 hash and a short hint are stored; the key is returned once. `last_used_at` is written at most every 5 minutes. Actions that would outlive a key's revocation accept only the session cookie and answer `403 browser_session_required` to a key: key management (`/api/api-keys`, `SessionUserDep`), `POST /api/telegram/link-code`, creating/updating export targets and mailboxes (`identity.public.SessionCurrentUserDep`); revoking deletes the row. OpenAPI and Swagger UI are served at `/api/openapi.json` and `/api/docs` so they pass the reverse proxy; the frontend's guide lives at `/developers` (not `/api-*`: the dev proxy matches `/api` as a prefix). An upload authenticated with a key gets source `api` (`identity.public.ApiKeyRequestDep`); `GET /api/quota` reports the caller's document quota.
 - Demo quota: `users.documents_uploaded` is incremented by `identity.public.use_document_quota()` inside the upload transaction, only for new files (duplicates are free) and only for `demo` users (atomic `UPDATE ... WHERE documents_uploaded < limit`); at `DEMO_DOCUMENT_QUOTA` the upload gets 403. `/api/auth/me` and login return `document_quota` (null for unlimited users).
 - Demo daily limit (bounds LLM spend): new demo documents across all demo users per UTC day are capped by `DEMO_DAILY_DOCUMENT_LIMIT` (default 200, about $0.2/day); the upload slice keeps a per-day counter (`documents.demo_daily_intake`, so deleting a document does not free its place), checked and incremented under a transaction advisory lock, and answers 429. Staff uploads, duplicates and reruns are not counted (reruns are possible only after a failure). Staff see today's usage in the analytics summary (`demo_daily`: limit, used, remaining, `resets_at`; null for demo users) through `documents.public.demo_documents_accepted_today`, the same count the limit uses.
+
+## Billing
+
+- One-time document packages, no subscription (crypto has no recurring charge); packages are constants in `billing/domain.py`, an order copies price and size. One unit = one new document; duplicates and reruns are free, purchased documents do not expire.
+- Intake (`receive_user_document`) first uses the free quota and the shared daily limit inside a savepoint; when either is used up it charges `billing.public.spend_purchased_document` in the same transaction as the document. So purchased documents neither take places of the daily limit nor are stopped by it.
+- `ledger_entries` records every credit and charge; `balances` is their sum, kept for an atomic `UPDATE ... WHERE documents > 0`.
+- Payments go through the `PaymentProvider` port (value types in `shared/payments.py`): an order is committed first, then the invoice is created; the provider confirms with a signed webhook. The order row is locked and `paid` is the only final status, so repeated, concurrent or late webhooks credit once, and an underpaid or expired order is credited once the full amount arrives.
+- `PAYMENT_PROVIDER` unset disables purchases; `fake` (`infrastructure/fake_payments.py`) takes no money and is refused in production.
+- Staff have no limit and cannot order (409); ordering needs a browser session, at most 10 orders per hour.
 
 ## Data ownership (demo isolation)
 

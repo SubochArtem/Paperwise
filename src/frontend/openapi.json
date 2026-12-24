@@ -169,46 +169,6 @@
         ]
       }
     },
-    "/api/quota": {
-      "get": {
-        "tags": [
-          "identity"
-        ],
-        "summary": "Get Quota",
-        "description": "Documents the caller may still upload; duplicates of their own files are free.",
-        "operationId": "get_quota",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QuotaStatus"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not authenticated"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ]
-      }
-    },
     "/api/auth/options": {
       "get": {
         "tags": [
@@ -407,6 +367,27 @@
         }
       }
     },
+    "/api/billing/webhook": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Receive Payment",
+        "description": "Called by the payment provider; authenticated by the signature, not by a session.",
+        "operationId": "receive_payment",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Not signed by the payment provider"
+          },
+          "404": {
+            "description": "Unknown order or purchases not configured"
+          }
+        }
+      }
+    },
     "/api/documents": {
       "post": {
         "tags": [
@@ -454,7 +435,7 @@
             }
           },
           "403": {
-            "description": "Demo document quota is used up"
+            "description": "Free and purchased documents are used up"
           },
           "413": {
             "description": "File is too large"
@@ -2954,6 +2935,215 @@
           }
         }
       }
+    },
+    "/api/quota": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Get Quota",
+        "description": "Documents the caller may still upload; duplicates of their own files are free.",
+        "operationId": "get_quota",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/billing/packages": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "List Packages",
+        "operationId": "list_packages",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/billing/orders": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "List Orders",
+        "description": "The caller's own orders, newest first.",
+        "operationId": "list_orders",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Create Order",
+        "operationId": "create_order",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Needs a browser session, not an API key"
+          },
+          "404": {
+            "description": "Unknown package"
+          },
+          "409": {
+            "description": "The account has no document limit"
+          },
+          "429": {
+            "description": "Too many orders in the last hour"
+          },
+          "502": {
+            "description": "The payment provider failed"
+          },
+          "503": {
+            "description": "Purchases are not configured"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4274,6 +4464,19 @@
           "name"
         ],
         "title": "CreateApiKeyRequest"
+      },
+      "CreateOrderRequest": {
+        "properties": {
+          "package": {
+            "type": "string",
+            "title": "Package"
+          }
+        },
+        "type": "object",
+        "required": [
+          "package"
+        ],
+        "title": "CreateOrderRequest"
       },
       "CreatedApiKey": {
         "properties": {
@@ -6415,6 +6618,107 @@
         ],
         "title": "NotificationKind"
       },
+      "OrderList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "OrderList"
+      },
+      "OrderOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "package": {
+            "type": "string",
+            "title": "Package"
+          },
+          "price_usd": {
+            "type": "string",
+            "title": "Price Usd"
+          },
+          "paid_usd": {
+            "type": "string",
+            "title": "Paid Usd"
+          },
+          "documents": {
+            "type": "integer",
+            "title": "Documents"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "payment_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Url"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "package",
+          "price_usd",
+          "paid_usd",
+          "documents",
+          "status",
+          "payment_url",
+          "created_at",
+          "paid_at"
+        ],
+        "title": "OrderOut"
+      },
+      "OrderStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid",
+          "underpaid",
+          "expired",
+          "failed"
+        ],
+        "title": "OrderStatus"
+      },
       "OutboxHealth": {
         "properties": {
           "pending": {
@@ -6444,6 +6748,50 @@
           "oldest_pending_age_seconds"
         ],
         "title": "OutboxHealth"
+      },
+      "PackageList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PackageOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "purchases_enabled": {
+            "type": "boolean",
+            "title": "Purchases Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "purchases_enabled"
+        ],
+        "title": "PackageList"
+      },
+      "PackageOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "price_usd": {
+            "type": "string",
+            "title": "Price Usd"
+          },
+          "documents": {
+            "type": "integer",
+            "title": "Documents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "price_usd",
+          "documents"
+        ],
+        "title": "PackageOut"
       },
       "Party": {
         "properties": {
@@ -6664,6 +7012,17 @@
             ],
             "title": "Used"
           },
+          "purchased": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased"
+          },
           "remaining": {
             "anyOf": [
               {
@@ -6681,6 +7040,7 @@
           "unlimited",
           "limit",
           "used",
+          "purchased",
           "remaining"
         ],
         "title": "QuotaStatus"

@@ -542,7 +542,8 @@ export const ru: Translation = {
       review: 'Проверка',
     },
     endpoints: {
-      quota: 'Лимит документов: limit, used, remaining (у сотрудников без лимита).',
+      quota:
+        'Лимит документов: limit и used — бесплатные, purchased — остаток купленных, remaining — всего осталось (у сотрудников без лимита).',
       me: 'Чей это ключ: email, роль, квота.',
       upload: 'Загрузить файл в multipart-поле «file».',
       list: 'Список документов, новые сверху. Фильтры: status, source (upload, email, telegram, api), updated_since, q (часть имени файла), doc_type, counterparty_id, received_from, received_before; страницы: limit, offset.',

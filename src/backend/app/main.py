@@ -5,11 +5,14 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.routing import APIRoute
 
 from app.counterparty_access import RegistryCounterpartyAccess
+from app.infrastructure.fake_payments import FakePaymentProvider
 from app.infrastructure.google_sheets import open_google_sheets_client
 from app.infrastructure.google_sign_in import open_google_sign_in
 from app.infrastructure.redis_rate_limiter import open_redis_rate_limiter
 from app.infrastructure.s3 import open_s3_storage
 from app.modules.analytics.router import router as analytics_router
+from app.modules.billing.router import router as billing_router
+from app.modules.billing.router import webhook_router as billing_webhook_router
 from app.modules.contracts.router import router as contracts_router
 from app.modules.counterparties.router import router as counterparties_router
 from app.modules.documents.notifications import STATUS_CHANNEL
@@ -80,11 +83,15 @@ def create_app(
     app.state.pg_listener = pg_listener
     app.state.google_sign_in = None
     app.state.sheets_client = None
+    app.state.payment_provider = (
+        FakePaymentProvider() if settings.payment_provider == "fake" else None
+    )
     app.state.counterparty_access = RegistryCounterpartyAccess()
 
     api = APIRouter(prefix="/api")
     api.include_router(health.router)
     api.include_router(identity_router)
+    api.include_router(billing_webhook_router)
     protected = APIRouter(
         dependencies=[Depends(current_user)],
         responses={401: {"description": "Not authenticated"}},
@@ -99,6 +106,7 @@ def create_app(
     protected.include_router(notifications_router)
     protected.include_router(evals_router)
     protected.include_router(analytics_router)
+    protected.include_router(billing_router)
     api.include_router(protected)
     app.include_router(api)
     return app

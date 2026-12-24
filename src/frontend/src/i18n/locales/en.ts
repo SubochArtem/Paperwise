@@ -524,7 +524,8 @@ export const en = {
       review: 'Review',
     },
     endpoints: {
-      quota: 'Document limit: limit, used, remaining (unlimited for staff).',
+      quota:
+        'Document limit: limit and used are the free allowance, purchased is what is left of bought documents, remaining is the total (unlimited for staff).',
       me: 'Who the key belongs to: email, role, quota.',
       upload: 'Upload a file as multipart form field “file”.',
       list: 'List documents, newest first. Filters: status, source (upload, email, telegram, api), updated_since, q (part of the file name), doc_type, counterparty_id, received_from, received_before; paging: limit, offset.',
