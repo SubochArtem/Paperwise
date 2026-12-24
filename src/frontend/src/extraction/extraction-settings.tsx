@@ -31,7 +31,7 @@ export function ExtractionSettings() {
       ) : (
         <label
           htmlFor="supplier-memory"
-          className="flex items-start gap-3 rounded-lg border p-4 text-sm"
+          className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm"
         >
           <input
             id="supplier-memory"

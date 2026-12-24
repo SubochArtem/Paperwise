@@ -31,7 +31,7 @@ export function DashboardPage({ days, onDays }: Props) {
     <section className="flex max-w-6xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t('nav.dashboard')}</h1>
+          <h1 className="text-3xl font-bold">{t('nav.dashboard')}</h1>
           <p className="text-muted-foreground">
             {t(user?.role === 'demo' ? 'pages.dashboardDemo' : 'pages.dashboard')}
           </p>
@@ -144,9 +144,9 @@ function Summary({ summary }: { summary: AnalyticsSummary }) {
     <>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {tiles.map((tile) => (
-          <div key={tile.key} className="flex flex-col gap-1 rounded-lg border p-4">
+          <div key={tile.key} className="flex flex-col gap-1 rounded-xl border bg-card p-4">
             <dt className="text-sm text-muted-foreground">{tile.label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{tile.value}</dd>
+            <dd className="text-3xl font-bold">{tile.value}</dd>
             {tile.hint ? <dd className="text-xs text-muted-foreground">{tile.hint}</dd> : null}
           </div>
         ))}
@@ -167,14 +167,14 @@ interface MeterTileProps {
 
 function MeterTile({ title, remaining, limit, used, hint }: MeterTileProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border p-4">
+    <div className="flex flex-col gap-2 rounded-xl border bg-card p-4">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm text-muted-foreground">{title}</span>
         <span className="text-xs text-muted-foreground">{used}</span>
       </div>
-      <span className="text-2xl font-semibold tabular-nums">{remaining}</span>
+      <span className="text-3xl font-bold">{remaining}</span>
       <div
-        className="h-1.5 rounded-full bg-muted"
+        className="h-2 rounded-full bg-muted"
         role="meter"
         aria-label={title}
         aria-valuemin={0}
@@ -192,16 +192,16 @@ function MeterTile({ title, remaining, limit, used, hint }: MeterTileProps) {
 }
 
 const segments = [
-  { key: 'auto_approved', className: 'bg-emerald-500' },
-  { key: 'reviewed', className: 'bg-sky-500' },
-  { key: 'rejected', className: 'bg-rose-500' },
+  { key: 'auto_approved', className: 'bg-chart-1' },
+  { key: 'reviewed', className: 'bg-chart-2' },
+  { key: 'rejected', className: 'bg-chart-3' },
 ] as const
 
 function VolumeChart({ daily }: { daily: DayVolume[] }) {
   const { t, i18n } = useTranslation()
   const peak = Math.max(1, ...daily.map((d) => d.auto_approved + d.reviewed + d.rejected))
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-medium">{t('dashboard.volume.title')}</h2>
         <ul className="flex gap-4 text-xs text-muted-foreground">
@@ -230,7 +230,7 @@ function VolumeChart({ daily }: { daily: DayVolume[] }) {
               className="flex h-full min-w-0 flex-1 flex-col justify-end"
             >
               <div
-                className="flex flex-col-reverse"
+                className="mx-auto flex w-full max-w-6 flex-col-reverse gap-0.5 overflow-hidden rounded-t"
                 style={{ height: `${String((total / peak) * 100)}%` }}
               >
                 {segments.map((segment) =>
@@ -259,7 +259,7 @@ function TopIssues({ issues }: { issues: AnalyticsSummary['top_issues'] }) {
   const { t, i18n } = useTranslation()
   const peak = Math.max(1, ...issues.map((i) => i.count))
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <h2 className="font-medium">{t('dashboard.issues.title')}</h2>
       {issues.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('dashboard.issues.empty')}</p>
@@ -273,9 +273,9 @@ function TopIssues({ issues }: { issues: AnalyticsSummary['top_issues'] }) {
                   : issue.rule_code}
               </span>
               <span className="text-sm text-muted-foreground tabular-nums">{issue.count}</span>
-              <div className="col-span-2 h-1.5 rounded-full bg-muted">
+              <div className="col-span-2 h-2 rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-amber-500"
+                  className="h-full rounded-full bg-chart-4"
                   style={{ width: `${String((issue.count / peak) * 100)}%` }}
                 />
               </div>

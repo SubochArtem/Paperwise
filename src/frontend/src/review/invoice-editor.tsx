@@ -101,7 +101,7 @@ export function InvoiceEditor({ form, original, issues, serverErrors, onChange }
           <p className="text-sm text-muted-foreground">{t('review.lines.empty')}</p>
         )}
         {form.lines.map((line, index) => (
-          <div key={line.key} className="flex flex-col gap-2 rounded-lg border p-3">
+          <div key={line.key} className="flex flex-col gap-2 rounded-lg border bg-card p-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium">
                 {t('review.fields.lineN', { n: index + 1 })}
@@ -163,9 +163,7 @@ export function InvoiceEditor({ form, original, issues, serverErrors, onChange }
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h2>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
   )
@@ -202,7 +200,7 @@ function FieldInput({
         {label}
         {changed && (
           <span
-            className="size-1.5 rounded-full bg-blue-500"
+            className="size-1.5 rounded-full bg-chart-2"
             title={t('review.changed')}
             aria-label={t('review.changed')}
           />
@@ -214,10 +212,7 @@ function FieldInput({
         value={value}
         readOnly={readOnly}
         aria-invalid={error || undefined}
-        className={cn(
-          warning && 'border-amber-500 dark:border-amber-400',
-          readOnly && 'bg-muted/40 focus-visible:ring-0',
-        )}
+        className={cn(warning && 'border-chart-4', readOnly && 'bg-muted/40 focus-visible:ring-0')}
         onChange={(event) => {
           onChange(event.target.value)
         }}

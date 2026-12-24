@@ -51,7 +51,7 @@ export function RunsPage({ page, onPage }: Props) {
     <section className="flex max-w-6xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t('nav.evals')}</h1>
+          <h1 className="text-3xl font-bold">{t('nav.evals')}</h1>
           <p className="text-muted-foreground">{t('pages.evals')}</p>
         </div>
         {baseRun && otherRun ? (
@@ -74,7 +74,7 @@ export function RunsPage({ page, onPage }: Props) {
         <p className="text-sm text-muted-foreground">{t('evals.empty')}</p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-muted-foreground">
                 <tr>
@@ -132,7 +132,7 @@ function RunRow({ run, language, checked, disabled, onToggle }: RowProps) {
   const { t } = useTranslation()
   const title = run.label ?? run.model
   return (
-    <tr className="border-t hover:bg-muted/30">
+    <tr className="border-t hover:bg-accent/60">
       <td className="px-3 py-2">
         <input
           type="checkbox"

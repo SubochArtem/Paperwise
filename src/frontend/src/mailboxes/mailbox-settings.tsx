@@ -159,12 +159,12 @@ function MailboxRow({ mailbox, onEdit }: { mailbox: MailboxOut; onEdit: () => vo
   const busy = toggle.isPending || remove.isPending
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg border p-4">
+    <li className="flex flex-col gap-2 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{mailbox.name}</span>
-            <Badge variant={mailbox.enabled ? 'secondary' : 'outline'}>
+            <Badge variant={mailbox.enabled ? 'success' : 'outline'}>
               {mailbox.enabled ? t('mailboxes.enabled') : t('mailboxes.disabled')}
             </Badge>
           </div>
@@ -253,7 +253,7 @@ function MailboxForm({
 
   return (
     <form
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4"
       aria-label={initial ? t('mailboxes.editTitle') : t('mailboxes.newTitle')}
       onSubmit={(event) => {
         event.preventDefault()

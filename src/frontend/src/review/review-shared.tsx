@@ -30,8 +30,8 @@ export function CompletedBanner({ detail }: { detail: ReviewDetail }) {
     <div
       className={
         rejected
-          ? 'rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm'
-          : 'rounded-lg border bg-muted/40 p-3 text-sm'
+          ? 'rounded-lg bg-danger p-3 text-sm text-danger-foreground'
+          : 'rounded-lg bg-success p-3 text-sm text-success-foreground'
       }
     >
       <p className="font-medium">
@@ -42,9 +42,7 @@ export function CompletedBanner({ detail }: { detail: ReviewDetail }) {
       {rejected && detail.rejection_reason && (
         <p>{t('review.completed.reason', { reason: detail.rejection_reason })}</p>
       )}
-      {!rejected && detail.corrections.length === 0 && (
-        <p className="text-muted-foreground">{t('review.completed.noCorrections')}</p>
-      )}
+      {!rejected && detail.corrections.length === 0 && <p>{t('review.completed.noCorrections')}</p>}
     </div>
   )
 }
@@ -90,7 +88,7 @@ export function ReviewActions({
             onChange={(event) => {
               setReason(event.target.value)
             }}
-            className="w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+            className="w-full rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
           />
           <div className="flex gap-2">
             <Button

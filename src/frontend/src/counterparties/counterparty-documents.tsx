@@ -32,7 +32,7 @@ export function CounterpartyDocuments({ counterpartyId }: { counterpartyId: stri
   }
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-muted-foreground">
             <tr>

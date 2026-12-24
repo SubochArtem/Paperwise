@@ -55,7 +55,7 @@ function ContractView({ contract }: { contract: ContractDetail }) {
       <div className="flex min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">{t('contracts.title')}</p>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-3xl font-bold">
             {shown?.number
               ? t('contracts.numbered', { number: shown.number })
               : (contract.filename ?? t('contracts.title'))}

@@ -49,7 +49,7 @@ function CounterpartiesPage() {
     <section className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t('nav.counterparties')}</h1>
+          <h1 className="text-3xl font-bold">{t('nav.counterparties')}</h1>
           <p className="text-muted-foreground">{t('pages.counterparties')}</p>
         </div>
         <Link to="/counterparties/new" className={buttonVariants()}>
@@ -77,7 +77,7 @@ function CounterpartiesPage() {
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-muted-foreground">
                 <tr>
@@ -89,7 +89,7 @@ function CounterpartiesPage() {
               </thead>
               <tbody>
                 {list.items.map((item) => (
-                  <tr key={item.id} className="border-t hover:bg-muted/30">
+                  <tr key={item.id} className="border-t hover:bg-accent/60">
                     <td className="max-w-72 truncate px-3 py-2">
                       <Link
                         to="/counterparties/$counterpartyId"

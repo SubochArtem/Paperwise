@@ -3,17 +3,17 @@ import { useTranslation } from 'react-i18next'
 import type { DocumentStatus } from '@/api/generated/model'
 import { Badge } from '@/components/ui/badge'
 
-type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
+type BadgeVariant = 'attention' | 'success' | 'info' | 'danger' | 'outline'
 
 const variants: Record<DocumentStatus, BadgeVariant> = {
   received: 'outline',
   extracting: 'outline',
   validating: 'outline',
-  needs_review: 'default',
-  approved: 'secondary',
-  exported: 'secondary',
-  rejected: 'destructive',
-  failed: 'destructive',
+  needs_review: 'attention',
+  approved: 'success',
+  exported: 'info',
+  rejected: 'danger',
+  failed: 'danger',
 }
 
 const inProgress = new Set<DocumentStatus>(['received', 'extracting', 'validating'])

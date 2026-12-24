@@ -32,7 +32,7 @@ export function ContractIssues({ issues }: { issues: ContractIssueOut[] }) {
                 className={
                   issue.severity === 'error'
                     ? 'mt-0.5 size-4 shrink-0 text-destructive'
-                    : 'mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400'
+                    : 'mt-0.5 size-4 shrink-0 text-warning'
                 }
                 aria-label={t(`review.severity.${issue.severity}`)}
               />

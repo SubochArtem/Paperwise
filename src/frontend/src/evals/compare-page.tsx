@@ -14,8 +14,8 @@ import {
 } from '@/evals/metrics'
 
 const verdictStyle: Record<Verdict, string> = {
-  better: 'text-emerald-600 dark:text-emerald-400',
-  worse: 'text-rose-600 dark:text-rose-400',
+  better: 'text-success-foreground',
+  worse: 'text-danger-foreground',
   same: 'text-muted-foreground',
 }
 
@@ -36,7 +36,7 @@ export function ComparePage({ base, other }: Props) {
       <Link to="/evals" className="text-sm text-muted-foreground hover:underline">
         ← {t('nav.evals')}
       </Link>
-      <h1 className="text-2xl font-semibold">{t('evals.compareTitle')}</h1>
+      <h1 className="text-3xl font-bold">{t('evals.compareTitle')}</h1>
       {a.isPending || b.isPending ? (
         <p className="text-sm text-muted-foreground">{t('evals.loading')}</p>
       ) : !runA || !runB ? (
@@ -76,9 +76,9 @@ function Comparison({ base, other }: { base: EvalRunDetail; other: EvalRunDetail
   return (
     <>
       {differentDatasets ? (
-        <p className="text-sm text-amber-600 dark:text-amber-400">{t('evals.differentDatasets')}</p>
+        <p className="text-sm text-warning">{t('evals.differentDatasets')}</p>
       ) : null}
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-muted-foreground">
             <tr>
@@ -147,7 +147,7 @@ function SampleList({
 }) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <h2 className="font-medium">
         {title} ({changes.length})
       </h2>

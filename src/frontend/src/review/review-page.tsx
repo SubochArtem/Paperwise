@@ -64,7 +64,7 @@ function ReviewWorkspace({ detail }: { detail: ReviewDetail }) {
       <div className="flex min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-2">
           <BackLink />
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-3xl font-bold">
             {detail.supplier_name ?? detail.filename ?? t('nav.review')}
           </h1>
           {detail.invoice_number && (

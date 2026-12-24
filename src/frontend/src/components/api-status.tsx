@@ -7,6 +7,6 @@ export function ApiStatus() {
   const { isPending, isError } = useHealth({ query: { refetchInterval: 30_000 } })
 
   if (isPending) return <Badge variant="outline">{t('apiStatus.checking')}</Badge>
-  if (isError) return <Badge variant="destructive">{t('apiStatus.offline')}</Badge>
-  return <Badge variant="secondary">{t('apiStatus.online')}</Badge>
+  if (isError) return <Badge variant="danger">{t('apiStatus.offline')}</Badge>
+  return <Badge variant="success">{t('apiStatus.online')}</Badge>
 }

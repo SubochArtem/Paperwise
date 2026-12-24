@@ -13,7 +13,7 @@ export function DocumentPreview({ documentId, mimeType, filename }: Props) {
   const url = getGetDocumentFileUrl(documentId)
   const title = filename ?? t('review.preview.title')
   return (
-    <div className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border">
+    <div className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-xl border bg-card">
       <div className="flex items-center justify-between gap-2 border-b bg-muted/50 px-3 py-2 text-sm">
         <span className="truncate font-medium" title={title}>
           {title}
