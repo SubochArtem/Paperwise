@@ -145,9 +145,38 @@ Link a chat from Settings with a one-time link, then send invoices to the bot as
 
 #### Billing
 
-When the free documents run out, a user can buy a package: 400 documents for $5, 2,000 for $20 or 6,000 for $50. It is a one-time payment in cryptocurrency on the NOWPayments page, without a subscription. Documents are credited once the payment is confirmed, do not expire and are not stopped by the shared daily demo limit. The $5 package cannot be paid in USDT TRC20, whose minimum payment is higher. The page shows the balance and the orders; the upload area, the dashboard and the Telegram bot link to it. Purchases are off until `PAYMENT_PROVIDER` is set.
+When the free documents run out, a user can buy a package: 400 documents for $5, 2,000 for $20 or 6,000 for $50. It is a one-time payment in cryptocurrency on the NOWPayments page, without a subscription. Documents are credited once the payment is confirmed, do not expire and are not stopped by the shared daily demo limit. The $5 package cannot be paid in USDT TRC20, whose minimum payment is higher. The page shows the balance and the orders; the upload area, the dashboard and the Telegram bot link to it.
 
 ![Billing](docs/screenshots/en/21-billing.png)
+
+The upload area shows how many documents are left and how many of them are purchased.
+
+![Balance in the inbox](docs/screenshots/en/22-inbox-balance.png)
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant P as Paperwise
+    participant N as NOWPayments
+    U->>P: Choose a package
+    P->>N: Create an invoice in USD
+    P-->>U: Redirect to the payment page
+    U->>N: Pay in a chosen coin
+    N-)P: Signed webhook
+    P->>P: Check signature and amount, credit once
+```
+
+Money that comes short or as a second transfer is not credited automatically: an administrator checks it and runs `uv run python -m app.modules.billing.cli settle <order id>`.
+
+Settings in `.env` (purchases are off until `PAYMENT_PROVIDER` is set):
+
+| Variable | Purpose |
+| --- | --- |
+| `PAYMENT_PROVIDER` | `nowpayments`, or `fake` for local development |
+| `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET` | Keys from the NOWPayments account |
+| `NOWPAYMENTS_SANDBOX` | `true` for test payments without real money; refused in production |
+| `BILLING_TEST_PACKAGE` | `true` also sells 10 documents for $0.10, to check live payments |
+| `SUPPORT_EMAIL` | Contact shown to buyers |
 
 #### API access
 
@@ -202,6 +231,10 @@ The UI comes in light and dark themes, in English and Russian.
 | Dashboard | Counterparties |
 | --- | --- |
 | ![Dashboard](docs/screenshots/en/09-dashboard.png) | ![Counterparties](docs/screenshots/en/06-counterparties.png) |
+
+| Billing | Balance in the inbox |
+| --- | --- |
+| ![Billing](docs/screenshots/en/21-billing.png) | ![Balance in the inbox](docs/screenshots/en/22-inbox-balance.png) |
 
 | Eval run | Dark theme |
 | --- | --- |
@@ -331,6 +364,7 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - PostgreSQL, SQLAlchemy (async), Alembic
 - Redis + arq (background jobs, transactional outbox), SeaweedFS (S3)
 - DeepSeek behind the `LLMProvider` port, PyMuPDF
+- NOWPayments (crypto payments) behind the `PaymentProvider` port
 - aiogram (Telegram), imap-tools (email), openpyxl (XLSX)
 
 **Frontend**
